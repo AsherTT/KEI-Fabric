@@ -1,0 +1,90 @@
+{
+  "stage": "S1.1",
+  "phase": "developer_check",
+  "branch": "dev",
+  "head": "7508bae79caf0d2aa9365c60c3cc1a52a6889f0c",
+  "candidate_id": "s1-a-candidate-01",
+  "implementation": {
+    "path": "docs/development/stages/s1/evidence/s1-a-candidate-01.json",
+    "sha256": "ce35b4faf6f8c0071e917bc61034b495d69066a4876763b4e5890a616016c028"
+  },
+  "baseline_member_count": 74,
+  "candidate_member_count": 99,
+  "developer_model": "gpt-6.2-sol",
+  "developer_turn": "01a218e9-f1fb-70f3-b941-a8da63a1206c",
+  "checks": {
+    "web": 0,
+    "routing": 0,
+    "sample-workflows": 0,
+    "browser": 0,
+    "motion": 0
+  },
+  "logs": [
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-a/dev-check-01/web-final.log",
+      "sha256": "5e697c205617e3f228e39240f5a8b3c79f018a6a893bf3d172238a75e00f1177"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-a/dev-check-01/browser-final.log",
+      "sha256": "e8d999ecc69eaad9199a7ef2fb0cadb39c36286031c5c0dfa441f6b4e992c1d1"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-a/dev-check-01/backend.log",
+      "sha256": "5af0178993ce27ca9eb9abb071787085b207817f1b00cbc75b40d4129c33049c"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-a/dev-check-01/browser-artifacts/home.png",
+      "sha256": "05b3dc33480c54a5d9fc0febd2cfddd098dda525837b6eb23c95e43d84bf78c8"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-a/dev-check-01/browser-artifacts/home-390.png",
+      "sha256": "a0393c6a4b2d06e8a1c5a9e0495d14816dd134acce83f5d752e977bb61dcd397"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-a/dev-check-01/browser-artifacts/portal-1440.png",
+      "sha256": "0cc418171db0a38eaeedbf1b406ea0ba155f21dfe442f48fc15c470aaaad6bbc"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-a/dev-check-01/browser-artifacts/portal-390.png",
+      "sha256": "5099b18df2d752b3b279b9285c13c52e5689461d17ea9460bf424cbcfd0223c0"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-a/dev-check-01/browser-artifacts/evidence-drawer-390.png",
+      "sha256": "4ea72cab05f17c5822c6349a24105d5d4b43e7d40454ecaf6d167c0970d71f6b"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-a/dev-check-01/browser-artifacts/empty.png",
+      "sha256": "1d48cd6e7573b89429067c5251b4250ae39123b7c00fc20bed092b38bc37b930"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-a/dev-check-01/browser-artifacts/save-error.png",
+      "sha256": "6a90884e14c7e57d279afb9cea2fa187784ff735216d0c6a561b6e1713d10c15"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-a/dev-check-01/browser-artifacts/health-error.png",
+      "sha256": "1df84be8c582733759de8c51000a8e4537c7d622cce3a86c6cdfc4136e642c01"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-a/dev-check-01/browser-artifacts/paper-turn-mid.png",
+      "sha256": "41ab4997d0cc769c9426a3dbb475e34aa0f5f6ec43d377ad277291b56bab0e8b"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-a/dev-check-01/browser-artifacts/paper-turn-result.json",
+      "sha256": "689a7d14b5d8048e0e59da08f9fbb324bdc6f83f18734a6fea46c5926624039e"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-a/dev-check-01/browser-artifacts/paper-turn-frames.json",
+      "sha256": "d3752d4153f95c808d3ad534173883552f7521c3fadd75be9e0cdcf2c859af3d"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-a/dev-check-01/browser-artifacts/deck-result.json",
+      "sha256": "827a4a2c4c96620ce6db15a2e6c307546b79cf5714f51170e0bdf59020946b0f"
+    }
+  ],
+  "s0_delta": {
+    "path": "E:/Codex存储/KEI-Fabric-audits/s1-a/dev-check-01/scope-from-s0.json",
+    "sha256": "bd8433feb7a9f4b4139f0489aeb7265e5efff2dfbcebedb8661105c89fbbc7a2"
+  }
+}

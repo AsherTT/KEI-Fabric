@@ -1,0 +1,53 @@
+{
+  "request_id": "a5319ae2-dc98-5d52-8f8f-ef76789f7811",
+  "stage": "S1.1",
+  "candidate_sha256": "ce35b4faf6f8c0071e917bc61034b495d69066a4876763b4e5890a616016c028",
+  "actor": "deepseek-native-s1-a-01",
+  "session_id": "session-0f697364-9a7c-4d5a-8ef5-bd79d927ae3f",
+  "turn_id": "12",
+  "checks": {
+    "web": 0,
+    "routing": 0,
+    "sample-workflows": 0,
+    "browser": 0,
+    "motion": 0
+  },
+  "evidence": [
+    {
+      "path": "docs/development/stages/s1/reports/s1-a-candidate-01-deepseek.md",
+      "sha256": "df1b10243b3af98be86e273bf5365e68bf464e994f52c86a4c1503dfee20d849"
+    },
+    {
+      "path": "docs/development/stages/s1/evidence/s1-a-candidate-01-acceptance/execution-evidence.json",
+      "sha256": "bf6a048378cd537683e3c5bb05a19c6c8290596a229918fb3dd60c0ec635b689"
+    },
+    {
+      "path": "docs/development/stages/s1/evidence/s1-a-candidate-01-acceptance/dsh-native-events.json",
+      "sha256": "9bff818b71e1c7140a2c11026a4f9fa9efc643a0d0ab61ee3de06c4fbb92af35"
+    },
+    {
+      "path": ".tmp/collaboration-relay/requests/a5319ae2-dc98-5d52-8f8f-ef76789f7811/dsh-receipt.json",
+      "sha256": "d19ba61e1b3fa19e23de8711377767ecc7bc5614a68c09b9ea95d57cc828b3c3"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-a/independent-candidate-01/logs/web.log",
+      "sha256": "54a359c23311c2ba4662ee8ef61237b8e470cb8d788753fc8ee8c43ab06ddefa"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-a/independent-candidate-01/logs/browser-suite.log",
+      "sha256": "c547ff0d6e1ed4af99213b2837c495d552fa37a0fceb04a10a3c5faa218de20f"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-a/independent-candidate-01/screens/portal-1440-final.png",
+      "sha256": "3b7fbdde2817184f436c89cef730cddd21c3dba6439e8f27fe0cdb162af2e6e0"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-a/independent-candidate-01/screens/portal-390-final.png",
+      "sha256": "0be3f5309b26865d5291de7ef40f11ef55a5e33144a429dec2881cc8c097031d"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-a/independent-candidate-01/motion/paper-turn-mid.png",
+      "sha256": "a64bd564597efffd7ee4b515797c2523e650ef354be998a585b140709328e9aa"
+    }
+  ]
+}

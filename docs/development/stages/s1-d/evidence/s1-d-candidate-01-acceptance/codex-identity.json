@@ -1,0 +1,10 @@
+{
+  "actor": "codex-s1-d-review-01",
+  "model_family": "gpt",
+  "session_id": "01a21c5e-70cc-7ef0-aa40-b741919026a5",
+  "source": "host_record",
+  "evidence": {
+    "path": "docs/development/stages/s1-d/evidence/s1-d-candidate-01-acceptance/codex-native.json",
+    "sha256": "99b2147690d158e009f11a4e34852c59a124b19f787621beac35f96367a447d2"
+  }
+}

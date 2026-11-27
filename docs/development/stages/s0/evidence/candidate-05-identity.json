@@ -1,0 +1,84 @@
+{
+  "candidate": "candidate-05",
+  "candidate_sha256": "20a766d17f8153a964700aa0b57ff279a6308e8b40b360eed85f67519ec5349e",
+  "previous_candidate": "candidate-04",
+  "scope": "developer self-check",
+  "directory": "E:\\Codex存储\\KEI-Fabric-audits\\s0\\candidate-05\\developer-evidence",
+  "files": [
+    {
+      "file": "backend.log",
+      "sha256": "f9f8b072951e4ca376e6b8780f17d4870d42f5175615fa0a5e54b2f559391251",
+      "bytes": 5951
+    },
+    {
+      "file": "browser.log",
+      "sha256": "1cd994ead9b55907645ed45f4770eec37e0c74ce29aff8f9c04da3e5cd5c69eb",
+      "bytes": 981
+    },
+    {
+      "file": "codex-native-probe-identity.json",
+      "sha256": "7effb283ee8ae5a52348f152267a27fe897614369e469251231699144b9a79b1",
+      "bytes": 315
+    },
+    {
+      "file": "codex-native-probe.json",
+      "sha256": "ab1993bcd06fcf0bbea5361588643502401797e065365b7192430ba17206c1d2",
+      "bytes": 241
+    },
+    {
+      "file": "compose.log",
+      "sha256": "6b7c7a6a3cbc3255bee980a202c12aa9099436907d5f0be4012ade25b52f75d5",
+      "bytes": 30
+    },
+    {
+      "file": "deepseek-native-probe-identity.json",
+      "sha256": "a999733438507a6a0418407843b41efb5098622099b07805f097ba686d17b25e",
+      "bytes": 334
+    },
+    {
+      "file": "deepseek-native-probe.json",
+      "sha256": "30bf907582901ce9bd9bdd637849c5d0f8c3250e994789fca75afe04e6b2bdea",
+      "bytes": 220
+    },
+    {
+      "file": "frontend.log",
+      "sha256": "689b1c65dc420a0b07868c5a547a1d32850be31e1a4672e36066479d5ee72eda",
+      "bytes": 1084
+    },
+    {
+      "file": "k8s-render.yaml",
+      "sha256": "5e8bcbccc85c4e2a6bf21c84ff3c6c3a2853552523e283c45e0c8e928b501788",
+      "bytes": 2440
+    },
+    {
+      "file": "native-after.log",
+      "sha256": "1418273c25c590ec38f282d4c461338c30a323b32e7970e474fce77d8778395c",
+      "bytes": 584
+    },
+    {
+      "file": "native-before.log",
+      "sha256": "5e25fdb9d243b66081cbc20544c887e1677d12725eaf520ec4454229b4430e92",
+      "bytes": 1832
+    },
+    {
+      "file": "native-source-probe.log",
+      "sha256": "3c32ef7fdae8261b462d2cc6b2d5e99035ffcf367ef52e994a27c5b4c927b9aa",
+      "bytes": 115
+    },
+    {
+      "file": "skills.log",
+      "sha256": "c6bb00b005df730da1d24efd23a67f3663c483fd7f516bd81f7490ed2b9a3a64",
+      "bytes": 31
+    },
+    {
+      "file": "state-revision-12.json",
+      "sha256": "064d55e34323fb4fce724fcebf27997cbba8fbfef86a9727d900fb98d04fa2e0",
+      "bytes": 2559
+    },
+    {
+      "file": "workflow-lint.log",
+      "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0",
+      "bytes": 20
+    }
+  ]
+}

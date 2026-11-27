@@ -1,0 +1,22 @@
+{
+  "candidate_sha256": "20a766d17f8153a964700aa0b57ff279a6308e8b40b360eed85f67519ec5349e",
+  "actor": "codex-tmpdir-fix",
+  "session_id": "01a2132a-5fe6-7ff0-acdc-7cf5a7d4b41a",
+  "turn_id": "01a21887-6172-7d52-9137-70ca73495d87",
+  "test_receipt_sha256": "3e372b28cfd7a7eb41c8d234bc11ad3c9b08e2f908d3df6919f7eb431e427bbf",
+  "verdict": "passed",
+  "evidence": [
+    {
+      "path": "docs/development/stages/s0/reports/candidate-05-codex-review.md",
+      "sha256": "c0cf866db920d55ea996c9d13c916d266e93f360110108bb5d89838e7a86e6fd"
+    },
+    {
+      "path": "docs/development/stages/s0/evidence/candidate-05-acceptance/execution-evidence.json",
+      "sha256": "63c45e0db552c5b34d3b739a85f2fdde170b2e5fd9053cd1be0d27b2f444d65b"
+    },
+    {
+      "path": ".tmp/collaboration-relay/requests/bace7723-d1ca-5077-8c05-1a39e3166edd/codex-received.json",
+      "sha256": "4355bdb53ad88a5c014d9a8de60f3688bfe03feff84b4aa9b91ee4c124f498b8"
+    }
+  ]
+}

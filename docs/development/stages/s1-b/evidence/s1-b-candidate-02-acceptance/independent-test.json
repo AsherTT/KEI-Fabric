@@ -1,0 +1,74 @@
+{
+  "request_id": "01ee1b6d-982f-584d-8d43-2a17f2cd9d76",
+  "stage": "S1.2",
+  "candidate_sha256": "e4500da3021c7ea9a857d6a19e91c4ba174315b47e537f3ab1e065bcfdae0e92",
+  "actor": "deepseek-native-s1-b-02",
+  "session_id": "session-0f697364-9a7c-4d5a-8ef5-bd79d927ae3f",
+  "turn_id": "14",
+  "checks": {
+    "migration": 0,
+    "registry": 0,
+    "access": 0,
+    "web": 0,
+    "browser": 0,
+    "skills": 0
+  },
+  "evidence": [
+    {
+      "path": "docs/development/stages/s1-b/reports/s1-b-candidate-02-deepseek.md",
+      "sha256": "ea22b5ca8c3d2213a467dc776f47bfb854427d8faeb7a628e0bfd9d604608c6a"
+    },
+    {
+      "path": "docs/development/stages/s1-b/evidence/s1-b-candidate-02-acceptance/execution-evidence.json",
+      "sha256": "d753244450a3a9c160eaf54c63c60fc8a9226ea088696bd3a8e5b318431e6298"
+    },
+    {
+      "path": "docs/development/stages/s1-b/evidence/s1-b-candidate-02-acceptance/dsh-native-events.json",
+      "sha256": "919d75653a1432786f8ccdddc56f61a348b7783e7de9dab35459b83f4706304e"
+    },
+    {
+      "path": ".tmp/collaboration-relay/requests/01ee1b6d-982f-584d-8d43-2a17f2cd9d76/request.json",
+      "sha256": "b025350c75b63432ef764ae8192b078ed9f4f49ea055d3a389bdcf91ad0af177"
+    },
+    {
+      "path": ".tmp/collaboration-relay/requests/01ee1b6d-982f-584d-8d43-2a17f2cd9d76/dsh-admitted.json",
+      "sha256": "da97fab3a63d0305cd615657b4cc10ba86c6e88fdbf43e4ac54f7117bf1c4a0d"
+    },
+    {
+      "path": ".tmp/collaboration-relay/requests/01ee1b6d-982f-584d-8d43-2a17f2cd9d76/dsh-receipt.json",
+      "sha256": "386db351f732fcfc294aabe58fbcfd7c2e17671e1c4a64755a7b5045300d7f99"
+    },
+    {
+      "path": ".tmp/collaboration-relay/requests/01ee1b6d-982f-584d-8d43-2a17f2cd9d76/codex-queue.json",
+      "sha256": "5cc412a853ad53777a268e114c7199eea518eb21aebbf1832f37015f738aa429"
+    },
+    {
+      "path": ".tmp/collaboration-relay/requests/01ee1b6d-982f-584d-8d43-2a17f2cd9d76/codex-received.json",
+      "sha256": "3c632be8c6746d69b62814c659bd7e8bb9e4f3057a612a1788cd184db4ed12e5"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/independent-candidate-02/EVIDENCE-SHA256.txt",
+      "sha256": "55a5145b0ef4393343e2e68a8437a4c22948ff09750c5cb17f4c06cf92331f9f"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/independent-candidate-02/logs/auth-check.log",
+      "sha256": "5a339e1058502b9f84769b5d5448dd82849dbebebc3f6bc2588d35dbdbf6feb1"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/independent-candidate-02/logs/uvicorn.log",
+      "sha256": "c37c0d842ea4c27d277e067cf68b4f72954371f48142f9c0cd4b5efca6ee79bd"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/independent-candidate-02/logs/uvicorn-member2.log",
+      "sha256": "c2836418f5b64217de7aa846f4cd94360a47f221c236d6145e1e88a26004eef0"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/independent-candidate-02/logs/uvicorn-empty.log",
+      "sha256": "9546965a7b5095af5796a625e7ef235d608c91c7831d02dd74f273a5ebdc4ebf"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/independent-candidate-02/proof/registry-browser/registry-真实项目和-Agent-版本可刷新，拒绝跨项目并能从错误恢复/registered-project-390.png",
+      "sha256": "d0e7ff37e93e6d7a1a038399c9a8e37149d8ce82679339fa95a84e09a5b29041"
+    }
+  ]
+}

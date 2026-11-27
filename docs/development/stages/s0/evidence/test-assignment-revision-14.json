@@ -1,0 +1,11 @@
+{
+  "decision": "replace_glm",
+  "stage": "S0.1",
+  "model_family": "deepseek",
+  "candidate_id": "candidate-05",
+  "candidate_sha256": "20a766d17f8153a964700aa0b57ff279a6308e8b40b360eed85f67519ec5349e",
+  "evidence": {
+    "path": "docs/development/stages/coordination-decision-20261126.md",
+    "sha256": "fd4184079096849f38b43e5079d156b46dd0fc9c7dea94c25d15ed6f09f59282"
+  }
+}

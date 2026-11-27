@@ -1,0 +1,31 @@
+{
+  "project": {
+    "id": "tradeagent",
+    "name": "TradeAgent"
+  },
+  "subject": "local-operator",
+  "environment": {
+    "id": "local-test",
+    "name": "本地测试登记"
+  },
+  "agent": {
+    "id": "research",
+    "name": "专业研究 Agent",
+    "framework": "LangGraph"
+  },
+  "version": {
+    "id": "source-aab5e7aecd0c",
+    "name": "aab5e7aecd0c",
+    "agent_id": "research",
+    "environment_id": "local-test",
+    "source_commit": "aab5e7aecd0c6cce80420d1eb6904e0f9ead7c71",
+    "build_sha256": "256d0489bd7efe1062640c94f41b547fc47592c965697f5c5698332809d94a63",
+    "mode": "registration_only",
+    "model_ref": "git:backend/app/ai/gateway/policy.py@aab5e7aecd0c6cce80420d1eb6904e0f9ead7c71",
+    "prompt_ref": "git:backend/app/graph/synthesis.py@aab5e7aecd0c6cce80420d1eb6904e0f9ead7c71",
+    "tool_ref": "git:backend/app/contracts/research.py@aab5e7aecd0c6cce80420d1eb6904e0f9ead7c71",
+    "source_ref": "git:backend/app/product/research_sources.py@aab5e7aecd0c6cce80420d1eb6904e0f9ead7c71"
+  },
+  "entry_ref": "git:backend/app/api/research.py@aab5e7aecd0c6cce80420d1eb6904e0f9ead7c71",
+  "credential_ref": null
+}

@@ -1,0 +1,19 @@
+{
+  "status": "human-review-required",
+  "stage": "S0",
+  "revision": 19,
+  "head": "7508bae79caf0d2aa9365c60c3cc1a52a6889f0c",
+  "candidate": "candidate-05",
+  "manifest": {
+    "path": "docs/development/stages/s0/evidence/candidate-05.json",
+    "sha256": "20a766d17f8153a964700aa0b57ff279a6308e8b40b360eed85f67519ec5349e"
+  },
+  "independentTest": {
+    "path": "docs/development/stages/s0/evidence/candidate-05-s0-close/independent-test.json",
+    "sha256": "3dd46b60c8a222d40903fa758c13c312de7495e6caf94453feff8f90f17bee46"
+  },
+  "technicalReview": {
+    "path": "docs/development/stages/s0/evidence/candidate-05-s0-close/codex-review.json",
+    "sha256": "96fe406b7e9c3466de5c9abd449b084d5b90577d6d165a0754dcdb9b2e7ab7ed"
+  }
+}

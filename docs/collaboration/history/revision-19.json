@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "state_revision": 19,
+  "branch": "dev",
+  "head": "7508bae79caf0d2aa9365c60c3cc1a52a6889f0c",
+  "actors": {
+    "codex-dev": {
+      "model_family": "gpt",
+      "session_id": "01a20c04-15b9-7482-b566-4cf6111748fb",
+      "identity": "unverified",
+      "identity_evidence": null
+    },
+    "codex-tmpdir-fix": {
+      "model_family": "gpt",
+      "session_id": "01a2132a-5fe6-7ff0-acdc-7cf5a7d4b41a",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s0/evidence/candidate-05-acceptance/codex-identity.json",
+        "sha256": "e5543974e51939215723f73d85d27cbe144bad284d5f74a2364e836e5932f8b1"
+      }
+    },
+    "deepseek-native-c05": {
+      "model_family": "deepseek",
+      "session_id": "session-0f697364-9a7c-4d5a-8ef5-bd79d927ae3f",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s0/evidence/candidate-05-acceptance/dsh-identity.json",
+        "sha256": "aa1bc9b252d5d41319505d4de8607d8c11fd3eef964a303cfd288859006758bb"
+      }
+    },
+    "deepseek-native-s0-c05": {
+      "model_family": "deepseek",
+      "session_id": "session-0f697364-9a7c-4d5a-8ef5-bd79d927ae3f",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s0/evidence/candidate-05-s0-close/dsh-identity.json",
+        "sha256": "0cda5958fb791bb167b1473bb2a3da2773601d60d5ac042749b48239be78a497"
+      }
+    },
+    "codex-s0-c05-review": {
+      "model_family": "gpt",
+      "session_id": "01a218ad-234f-74f1-b713-0242d4380705",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s0/evidence/candidate-05-s0-close/codex-identity.json",
+        "sha256": "31d85f62091ef683a14c71a7219db0990cb8db9aedf5b17b6c65261de7a5662e"
+      }
+    }
+  },
+  "tasks": [
+    {
+      "stage": "S0",
+      "title": "工程底座收口与提交前人审",
+      "state": "accepted",
+      "spec": {
+        "path": "docs/development/stages/s0/spec.md",
+        "sha256": "b2bc233dd813391250311c05996b9a9e3216f6bb32699b27a7d00f2184152418"
+      },
+      "handoff": "docs/development/stages/s0/handoff-s0-close-candidate-05.md",
+      "candidate_id": "candidate-05",
+      "base": "7508bae79caf0d2aa9365c60c3cc1a52a6889f0c",
+      "head": "7508bae79caf0d2aa9365c60c3cc1a52a6889f0c",
+      "implementation": {
+        "path": "docs/development/stages/s0/evidence/candidate-05.json",
+        "sha256": "20a766d17f8153a964700aa0b57ff279a6308e8b40b360eed85f67519ec5349e"
+      },
+      "developers": [
+        "codex-dev",
+        "codex-tmpdir-fix"
+      ],
+      "required_checks": [
+        "full-suite",
+        "api",
+        "web",
+        "browser",
+        "collaboration",
+        "packaging-config",
+        "standards-review",
+        "spec-review"
+      ],
+      "test": {
+        "status": "passed",
+        "actor": "deepseek-native-s0-c05",
+        "receipt": {
+          "path": "docs/development/stages/s0/evidence/candidate-05-s0-close/independent-test.json",
+          "sha256": "3dd46b60c8a222d40903fa758c13c312de7495e6caf94453feff8f90f17bee46"
+        },
+        "reason": null
+      },
+      "review": {
+        "status": "passed",
+        "actor": "codex-s0-c05-review",
+        "receipt": {
+          "path": "docs/development/stages/s0/evidence/candidate-05-s0-close/codex-review.json",
+          "sha256": "96fe406b7e9c3466de5c9abd449b084d5b90577d6d165a0754dcdb9b2e7ab7ed"
+        }
+      },
+      "tester_family": "deepseek",
+      "replacement_authorization": {
+        "path": "docs/development/stages/s0/evidence/test-assignment-s0-candidate-05.json",
+        "sha256": "f0c6f0d35b91faf7f4ad7a83d796c41af0da72548baabe98db2746f5eccf4db7"
+      },
+      "next_action": "提交前停在用户人工审查 candidate-05，按用户授权处理后续 Git 操作。",
+      "notes": [
+        "S0.1 已验收记录归档为 revision 15。整号 S0 沿用同一冻结候选及开发参与记录。",
+        "DeepSeek 在 DSH 原生第 11 轮完成八项独立验收。Codex 已核对原始测试、浏览器证据、两轴和回执。",
+        "本次完成 Docker Compose 配置与 Kubernetes 清单验证。真实部署属 S5。S1-A 设计基线为 8211。"
+      ]
+    }
+  ],
+  "milestones": []
+}

@@ -1,0 +1,20 @@
+{
+  "stage": "S0",
+  "state_revision": 19,
+  "head": "7508bae79caf0d2aa9365c60c3cc1a52a6889f0c",
+  "candidate": "candidate-05",
+  "candidate_sha256": "20a766d17f8153a964700aa0b57ff279a6308e8b40b360eed85f67519ec5349e",
+  "decision": "approved_to_continue",
+  "message": "我看着没啥问题，可以继续",
+  "chat_id": "01a218ad-234f-74f1-b713-0242d4380705",
+  "turn_id": "01a218e9-f1fb-70f3-b941-a8da63a1206c",
+  "message_id": "msg_01a218e9-f256-76b0-9458-837a08c28753",
+  "message_time_utc": "2026-11-26T17:31:54.838Z",
+  "scope": "S0 人审确认，继续 S1-A 开发",
+  "git_authorization": null,
+  "previous_state_sha256": "d2cc0aee644496df7467bbae9d1a1968479e4cebf017b4f1fd4181f00de43a84",
+  "human_review_gate": {
+    "path": "docs/development/stages/s0/evidence/candidate-05-s0-close/human-review-required.json",
+    "sha256": "aa7e84c47f15e312398015388a9b163fa2270e48fbfdef1f7525c7e991271fe2"
+  }
+}

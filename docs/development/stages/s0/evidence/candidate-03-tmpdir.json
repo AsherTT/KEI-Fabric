@@ -1,0 +1,132 @@
+{
+  "candidate": "candidate-03",
+  "manifest_sha256": "cc036414f0385af027bd5264307739105f6be40ad69dd75b157ea0dd59662e72",
+  "scope": "developer self-check",
+  "verified_members": 74,
+  "changed_candidate_files": [
+    "scripts/project-env.ps1"
+  ],
+  "developer": {
+    "session_id": "01a2132a-5fe6-7ff0-acdc-7cf5a7d4b41a",
+    "turn_id": "01a21375-df20-7b41-9b6e-947d77b5fe28",
+    "model": "gpt-6.2-sol",
+    "effort": "max"
+  },
+  "result": {
+    "reproduction_before": "backend exit 1, 6/10 hook preflight tests fail with inherited TMPDIR alias",
+    "reproduction_after": "backend exit 0, 10/10 hook preflight tests pass; effective temp directory anchored on E",
+    "checks": {
+      "api": "pass; Ruff 通过、后端 3、协作 34、预检 10",
+      "web": "pass; 两端按锁离线安装，前端单测 1、类型、OpenAPI 及构建通过",
+      "browser": "pass; Edge 开发自检 3，查看窄屏和桌面截图",
+      "collaboration": "pass; 43 技能/719 文件，本机钩子 4/4",
+      "packaging_config": "pass; Compose 配置与 Kustomize 渲染"
+    },
+    "independent_test": "not run",
+    "formal_review": "not run"
+  },
+  "scratch_cleanup": {
+    "frontend_clean_install_removed": true,
+    "inherited_alias_removed": true,
+    "backend_scratch_path": "E:\\Codex存储\\评测集中台\\.tmp\\s0-candidate-03-tmpdir\\locked-backend",
+    "backend_scratch_reason": "Windows 拒绝删除测试副本中的共用 pydantic_core 硬链接，后续批量清理触发命令安全审查拒绝。保留原运行环境。"
+  },
+  "directory": "E:\\Codex存储\\KEI-Fabric-audits\\s0\\candidate-03\\developer-evidence",
+  "files": [
+    {
+      "file": "backend-after.log",
+      "sha256": "667d58fe9b3e8667588f78eaa4b191db3553ec66fd8a8f59adf1b1fe1102d2fb",
+      "bytes": 5470
+    },
+    {
+      "file": "backend-before.log",
+      "sha256": "866b997ecb41a59d4e703f4e6862f2d278408358aeaf0dff526efdf7e5131fb4",
+      "bytes": 9622
+    },
+    {
+      "file": "browser-after.log",
+      "sha256": "0cc274c82a2839a7aeaa869dfab6cef956f8c373d94fccc352d9da127d8d5370",
+      "bytes": 1034
+    },
+    {
+      "file": "candidate-02-dsh-origin.json",
+      "sha256": "2051ffdab781dc414db4f8428d82699f6a2d80d970f3d17f3416f1c95fda71fb",
+      "bytes": 775
+    },
+    {
+      "file": "compose-config.log",
+      "sha256": "418acbadedb579340decdaf7db6107cfc43bbdb3b4a86b97fd4ad2952e18e240",
+      "bytes": 23
+    },
+    {
+      "file": "frontend-after.log",
+      "sha256": "10ccbdd3d14f6cb59ab762ff074a8f3b7b61621d71a9904fdf75f46c33ce74a7",
+      "bytes": 1084
+    },
+    {
+      "file": "host-handoff-check.json",
+      "sha256": "f20a7c7724e99e3eac7d2d5c5f01096cfbab216a78ff4d9c4bd0efd3ba555098",
+      "bytes": 1182
+    },
+    {
+      "file": "k8s-render.exit",
+      "sha256": "047b3686c1a47e5297b2f639b007922f9aa59717fbee71f6b051baef40baa662",
+      "bytes": 18
+    },
+    {
+      "file": "k8s-render.yaml",
+      "sha256": "5e8bcbccc85c4e2a6bf21c84ff3c6c3a2853552523e283c45e0c8e928b501788",
+      "bytes": 2440
+    },
+    {
+      "file": "locked-backend.log",
+      "sha256": "e01f39f1d72bcdff28e79a913c04839007dc456fdd29972d59ba432c7fe1a047",
+      "bytes": 1194
+    },
+    {
+      "file": "locked-frontend.log",
+      "sha256": "0d9d4b168a3b802b17a2136799b63344273fd1296a4db7b9c280bb5db7df133d",
+      "bytes": 28
+    },
+    {
+      "file": "preflight-canonical-control.log",
+      "sha256": "d9fceaa7e99690ef377b7248cf3b803dee3db51cfe2a94cb18fc0d46f86d9ff1",
+      "bytes": 1368
+    },
+    {
+      "file": "screens/home-mobile.png",
+      "sha256": "c00d48d37181baf8380409e16e02b342cd5dbf880a33ff279eb79ce61eb74fd6",
+      "bytes": 59154
+    },
+    {
+      "file": "screens/home.png",
+      "sha256": "c6fa9ed2687209c00c0a814544bb88df3919ee5747f6cb8268c837e0dbb696f6",
+      "bytes": 78599
+    },
+    {
+      "file": "screens/portal.png",
+      "sha256": "9768bd0b41b6ee4a1ea52e94d278668ce48c63503a5a9e28b00f0a051d053b32",
+      "bytes": 33911
+    },
+    {
+      "file": "skills-check.log",
+      "sha256": "c6bb00b005df730da1d24efd23a67f3663c483fd7f516bd81f7490ed2b9a3a64",
+      "bytes": 31
+    },
+    {
+      "file": "state-revision-4.json",
+      "sha256": "0cc25b80567ad8949a7f0c2a5bcb63cd119f9ea36a6cd94c4ca98541c133d36e",
+      "bytes": 1922
+    },
+    {
+      "file": "tempdir-after.log",
+      "sha256": "a98743acc7454182a1d819a0ea490db15d69e56e18841368ffed12ece7581ab1",
+      "bytes": 218
+    },
+    {
+      "file": "tempdir-before.log",
+      "sha256": "8c78050d61835acd83ef50d292b68d5ba13c178cdc27ac79188986d0b627c6c3",
+      "bytes": 219
+    }
+  ]
+}

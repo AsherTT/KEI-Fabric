@@ -1,0 +1,72 @@
+{
+  "request_id": "9ec1bdfd-7aeb-599c-82c9-79ef7ff795fa",
+  "stage": "S1",
+  "candidate_sha256": "f605d24a5cc9a4908cfba220daa0fa54aa90c5bcb0d862b29f52450c04fd9fb5",
+  "actor": "codex-s1-close-review-01",
+  "session_id": "01a21c5e-70cc-7ef0-aa40-b741919026a5",
+  "turn_id": "01a21cfb-4165-79b1-9c11-c9a4030e10a5",
+  "test_receipt_sha256": "c98b8aa5231a997a35744c099a2ce20476b8fd78636ddceedf51a1d3535dc55a",
+  "verdict": "passed",
+  "evidence": [
+    {
+      "path": "docs/development/stages/s1-close/reports/s1-close-candidate-01-codex-review.md",
+      "sha256": "fcc3cc7719198b419b228455ae330919b4a93d255c36c04600e795164c89c35c"
+    },
+    {
+      "path": "docs/development/stages/s1-close/evidence/s1-close-candidate-01-acceptance/dsh-native-events.json",
+      "sha256": "9cb8e1590f03ac6bb51a5ab7826da8413517d5e17c4fc200700079c8ddb881a4"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-close/codex-review-candidate-01/axis-originals-native.json",
+      "sha256": "a0f628f8dd87009eb661a04d36038463221926cc27b863f5fce092b2a29785ce"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-close/codex-review-candidate-01/axis-native-standards.md",
+      "sha256": "b27257361180d42861f71f1c644a205d8ad442316360ec02f148563e57a419e6"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-close/codex-review-candidate-01/axis-native-spec.md",
+      "sha256": "c4f39065809b0fbff0ec388445e0049e8664dd374f19576af419bfcb7bb2f55a"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-close/codex-review-candidate-01/skills-bootstrap-result.json",
+      "sha256": "46a09212545b73167351876791d1f095585f25819d3dd4821835752c50f462a9"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-close/codex-review-candidate-01/skills-current.log",
+      "sha256": "872e68675e787b98219b2687bf88e1a3de78e0ea51002868ed0ab62a54f211ec"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-close/codex-review-candidate-01/skills-restored-check.log",
+      "sha256": "872e68675e787b98219b2687bf88e1a3de78e0ea51002868ed0ab62a54f211ec"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-close/codex-review-candidate-01/dispatch-before-restore.log",
+      "sha256": "092567f143998bdb566d3f7a51722c67647dfe60609ef71b545771945bc073e2"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-close/codex-review-candidate-01/dispatch-after-restore.log",
+      "sha256": "33bc283beb7a269a1cf367f51986960f9f8942a786c8c3810fc05d49da6b30a9"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c/codex-s1-close-rollback-01/rollback.log",
+      "sha256": "c438cccd6e9143a4c459bb1196bcd0ce52227822d10d567f16d92fbe1a8683b8"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c/codex-s1-close-rollback-01/run-queue.log",
+      "sha256": "70abcba67d10102f29a93e60e62867c73079cf56fe872dccd7b098dc80082a4f"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c/codex-s1-close-rollback-01/result.json",
+      "sha256": "c7b7e591f68137a192fc8972fa19ed7ffa2afe5aae232d1983e4abbfece36204"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c/codex-s1-close-rollback-01/postgres-stop.log",
+      "sha256": "3589d2bd01f8295cc7c9ec3f5e07625fcd347ccb6f33f2d80edafe5f5217c1fb"
+    },
+    {
+      "path": ".tmp/collaboration-relay/s1-close/requests/9ec1bdfd-7aeb-599c-82c9-79ef7ff795fa/codex-received.json",
+      "sha256": "a4c3df4d910868a58d668bacfaf3177371ab14a4906eaad8c2aae70765f58846"
+    }
+  ]
+}

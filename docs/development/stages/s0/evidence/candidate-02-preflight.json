@@ -1,0 +1,56 @@
+{
+  "candidate": "candidate-02",
+  "manifest_sha256": "55fb82adcb49cd41dfed21f8be0cce182a22efd14e6bf24ad82acc636825f214",
+  "scope": "developer self-check",
+  "directory": "E:\\Codex存储\\KEI-Fabric-audits\\s0\\candidate-02\\developer-evidence",
+  "files": [
+    {
+      "file": "regressions.log",
+      "sha256": "e08610302a6609c8da5bb222ed4836a0a0808d4a7bac191187ab3152ccf91328"
+    },
+    {
+      "file": "runtime-tests.log",
+      "sha256": "d8a7808b5b8a00d2facecb98aea5388de5652b32900e70f7b0966e4d98e26cba"
+    },
+    {
+      "file": "portability.log",
+      "sha256": "afef519290c5b7c9d57899be50fa530141d8d9900b3a1f30eaa0a927dacd1523"
+    },
+    {
+      "file": "backend-final.log",
+      "sha256": "f11a515698a18f3c0d2ae175c2bbfad8cd648ca6e41927d1be775e60c8550938"
+    },
+    {
+      "file": "frontend-final.log",
+      "sha256": "540cfad90911606eb90e3310e95532d864e440ba5ef734bde081285c51afd1b7"
+    },
+    {
+      "file": "browser-final.log",
+      "sha256": "273727ead7c9e8ef7d79fadfcd96117ee5b291163a7e73b72a5476d289372d43"
+    },
+    {
+      "file": "restore-final.log",
+      "sha256": "f5e4ecad98a3d442ffa64e454ce50bba8bb3760e7b6c7b360a4512e4a5e10a8b"
+    },
+    {
+      "file": "live.json",
+      "sha256": "74a1671e24fe81251c55b74e3399f29def17eab96588a24b275b958e9b340735"
+    },
+    {
+      "file": "known-review.json",
+      "sha256": "9532a78213883e28930fe614807e685f245812b649627f0bfd13e6ad579a2927"
+    },
+    {
+      "file": "compose.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "k8s-render.yaml",
+      "sha256": "5e8bcbccc85c4e2a6bf21c84ff3c6c3a2853552523e283c45e0c8e928b501788"
+    },
+    {
+      "file": "candidate-01-state-before.json",
+      "sha256": "c3da4164acd70a4361b7eb223ccc130e6db02b84c82f0958742d43ed66bd7e92"
+    }
+  ]
+}

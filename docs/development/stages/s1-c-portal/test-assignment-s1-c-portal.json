@@ -1,0 +1,11 @@
+{
+  "decision": "replace_glm",
+  "stage": "S1.4",
+  "model_family": "deepseek",
+  "candidate_id": "s1-c-portal-candidate-01",
+  "evidence": {
+    "path": "docs/development/stages/coordination-decision-20261126.md",
+    "sha256": "fd4184079096849f38b43e5079d156b46dd0fc9c7dea94c25d15ed6f09f59282"
+  },
+  "scope": "沿用用户指定的 DeepSeek 独立验收与原生回传，覆盖集中台现有 Portal 本地运行。"
+}

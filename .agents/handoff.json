@@ -1,0 +1,7 @@
+{
+  "store": ".tmp/context-handoff",
+  "ratio": 0.7,
+  "signal_name": "KEI_HANDOFF_REQUIRED",
+  "skill_path": ".agents/skills/context-handoff/SKILL.md",
+  "startup_context": "先运行 scripts/collaboration.ps1 context，再按固定 Spec 和交接领取任务。等待独立验收时 park；自动创建接续会话需相应授权。"
+}

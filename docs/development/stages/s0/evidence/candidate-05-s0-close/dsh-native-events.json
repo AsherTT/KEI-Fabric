@@ -1,0 +1,216 @@
+{
+  "request_id": "560c44c1-7b7b-5d71-8b20-023f289eb3cc",
+  "candidate": "candidate-05",
+  "candidate_sha256": "20a766d17f8153a964700aa0b57ff279a6308e8b40b360eed85f67519ec5349e",
+  "session_id": "session-0f697364-9a7c-4d5a-8ef5-bd79d927ae3f",
+  "model": "deepseek-v4.1-flash",
+  "reasoning_effort": "max",
+  "turn": 11,
+  "native_turn_start": 4056,
+  "native_input": 4059,
+  "native_input_count": 1,
+  "model_selection_event": 4,
+  "tool_calls": 105,
+  "return_events": [
+    4454,
+    4458
+  ],
+  "turn_end": [
+    {
+      "turn": 11,
+      "reason": {
+        "kind": "completed"
+      }
+    }
+  ],
+  "latest_seq": 4486,
+  "status": "ended",
+  "log_sha256": "cbe41a40072abb6844ae9b6417f44cdc565133092388d88a5b170464ca80e8b1",
+  "axe_spawns": {
+    "standards": {
+      "agent": "s0-std",
+      "spawn_event": 4116,
+      "dispatch_parent": "call_00_ET_yHGKOHZkFBI18SSf6iF71708"
+    },
+    "spec": {
+      "agent": "s0-spec",
+      "spawn_event": 4118,
+      "dispatch_parent": "call_00_ET_yHGKOHZkFBI18SSf6iF71708"
+    }
+  },
+  "parallel_snapshot_event": 4257,
+  "viewed_images": [
+    {
+      "event": 4231,
+      "file": "home-1440.png"
+    },
+    {
+      "event": 4233,
+      "file": "portal-1440.png"
+    },
+    {
+      "event": 4235,
+      "file": "portal-1440-error.png"
+    },
+    {
+      "event": 4237,
+      "file": "home-390.png"
+    },
+    {
+      "event": 4239,
+      "file": "portal-320-menu.png"
+    }
+  ],
+  "browser_checks": {
+    "home-actions": {
+      "event": 4203,
+      "result": {
+        "home": {
+          "apiCalls": 0,
+          "consoleErrors": [
+            "network|Failed to load resource: net::ERR_CONNEC|http://127.0.0.1:8481/api/v1/health",
+            "network|Failed to load resource: the server resp|http://127.0.0.1:8491/favicon.ico"
+          ],
+          "notFound": [
+            "404 /favicon.ico"
+          ],
+          "viewport": {
+            "w": 1440,
+            "h": 900,
+            "sw": 1440
+          }
+        },
+        "initialExpanded": "true",
+        "degrade": 1,
+        "fix": [
+          "本期支出"
+        ],
+        "all": 4,
+        "tabOrder": [
+          "BUTTON|退化 1",
+          "BUTTON|修复 1",
+          "BUTTON|本期收入120 万元21",
+          "BUTTON|本期支出3 万元30 万",
+          "BUTTON|引用位置第 2 页第 2",
+          "BUTTON|缺少利润数据资料不足资料"
+        ],
+        "keyboardFilter": {
+          "rows": 1,
+          "pressed": "true"
+        },
+        "keyboardExpand": "true"
+      }
+    },
+    "home-fresh-tab": {
+      "event": 4210,
+      "result": {
+        "apiCalls": 0,
+        "consoleErrors": [],
+        "notFound": [],
+        "domFocus": "BODY",
+        "tabOrder": [
+          "A|KEI Fabric",
+          "A|回归示例",
+          "A|进入工作台",
+          "A|进入工作台",
+          "BUTTON|全部 4",
+          "BUTTON|退化 1",
+          "BUTTON|修复 1"
+        ]
+      }
+    },
+    "portal-api-and-recovery": {
+      "event": 4217,
+      "result": {
+        "apiCalls": [
+          "GET http://127.0.0.1:8491/api/v1/health"
+        ],
+        "apiStatus": [
+          200
+        ],
+        "health": "API 连接已连接 · kei-fabric重新检查",
+        "viewport": {
+          "w": 1440,
+          "h": 900,
+          "sw": 1440
+        },
+        "focus1440": {
+          "cls": "skip",
+          "outline": "3px solid rgb(41, 143, 133)",
+          "w": 112,
+          "h": 40
+        },
+        "errText": "API 连接连接失败，请检查 API 服务后重试。重试连接",
+        "btn": "重试连接",
+        "recovered": "API 连接已连接 · kei-fabric重新检查",
+        "deepLink": {
+          "url": "/portal/overview",
+          "health": "API 连接已连接 · kei-fabric重新检查"
+        }
+      }
+    },
+    "narrow-viewports": {
+      "event": 4224,
+      "result": {
+        "320": {
+          "home": {
+            "sw": 320,
+            "iw": 320,
+            "sh": 1122
+          },
+          "h1": 2,
+          "portal": {
+            "sw": 320,
+            "iw": 320
+          },
+          "focus": {
+            "cls": "skip",
+            "outline": "3px solid rgb(41, 143, 133)",
+            "w": 112,
+            "h": 40
+          },
+          "menu": {
+            "before": "false",
+            "after": "true",
+            "closed": "false",
+            "sb": "sidebar opened",
+            "box": {
+              "w": 20,
+              "h": 20
+            }
+          }
+        },
+        "390": {
+          "home": {
+            "sw": 390,
+            "iw": 390,
+            "sh": 1066
+          },
+          "h1": 2,
+          "portal": {
+            "sw": 390,
+            "iw": 390
+          },
+          "focus": {
+            "cls": "skip",
+            "outline": "3px solid rgb(41, 143, 133)",
+            "w": 112,
+            "h": 40
+          },
+          "menu": {
+            "before": "false",
+            "after": "true",
+            "closed": "false",
+            "sb": "sidebar opened",
+            "box": {
+              "w": 20,
+              "h": 20
+            }
+          }
+        }
+      }
+    }
+  },
+  "return_result_event": 4458,
+  "codex_queue_message_id": "01a218c2-1cb0-70b2-b1b5-2d0085af2930"
+}

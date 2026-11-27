@@ -1,0 +1,135 @@
+{
+  "stage": "S0.1",
+  "candidate_id": "candidate-01",
+  "candidate_sha256": "4cab1853cabde7c4304c5e30bb8b41a48f540feb513147de884f11cf2da378b7",
+  "base": "7508bae79caf0d2aa9365c60c3cc1a52a6889f0c",
+  "captured_at": "2026-11-24T08:36:00.667711+00:00",
+  "session": "Codex developer self-check",
+  "evidence_directory": "E:\\Codex存储\\KEI-Fabric-audits\\s0\\candidate-01\\developer-evidence",
+  "checks": {
+    "backend_api": 3,
+    "frontend_unit": 1,
+    "edge_playwright": 3,
+    "collaboration_behavior": 34
+  },
+  "skills": {
+    "directories": 43,
+    "verified_files": 718
+  },
+  "packaging": {
+    "compose_config": "passed",
+    "kust_render": "passed",
+    "digest_bundle_fixture": "passed",
+    "real_docker": "not run; local Engine is offline",
+    "real_kubernetes": "not run; no current context"
+  },
+  "independent_glm": "not run",
+  "gpt_report_review": "not run",
+  "evidence": [
+    {
+      "file": "frontend.log",
+      "bytes": 1083,
+      "sha256": "cb816f021031b926db01caedc69ecc8d3c509f459148760e4d5233f6fcd27198"
+    },
+    {
+      "file": "backend.log",
+      "bytes": 4102,
+      "sha256": "9dd67a754af181d06ae612e31e82997bc76d79bf8082ee18c1e6b8cca627d781"
+    },
+    {
+      "file": "browser.log",
+      "bytes": 898,
+      "sha256": "d1f7f32a283bc2fe474511f7c585f5dd615189e2a8cb5d0814f9f1d3615e0efd"
+    },
+    {
+      "file": "npm-ci.log",
+      "bytes": 28,
+      "sha256": "db5a3726f2253fb195ffbe5df0df584c465deac799c2a6c4dffb7392cb930b45"
+    },
+    {
+      "file": "uv-sync.log",
+      "bytes": 60,
+      "sha256": "66f3eae7163cf0c213abf0bca477d80dd356fc0ad7c9d89023966ff5bd4a9033"
+    },
+    {
+      "file": "skills.log",
+      "bytes": 31,
+      "sha256": "a9da8d5557dd85f03ac91ccd48471d4e813f8b43f31fe5d63b88d1997b685917"
+    },
+    {
+      "file": "skills-restore.log",
+      "bytes": 93,
+      "sha256": "88bb4b3bd7a30ab8784600f88aa5abfc202c2d55741b5ccc6a7b877fd268c82a"
+    },
+    {
+      "file": "compose.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "kubernetes.yaml",
+      "bytes": 2440,
+      "sha256": "5e8bcbccc85c4e2a6bf21c84ff3c6c3a2853552523e283c45e0c8e928b501788"
+    },
+    {
+      "file": "package-check.json",
+      "bytes": 272,
+      "sha256": "e0ab2b71f0c02ec24816c35e8d7bf4788e3b92595210a3fdb78b82ab087c5b2d"
+    },
+    {
+      "file": "container-capability.json",
+      "bytes": 152,
+      "sha256": "082b0467e86bb69d0be6159858f1d850ce7279f7337361c57e70bc68e5326136"
+    },
+    {
+      "file": "docker-engine.log",
+      "bytes": 227,
+      "sha256": "b091bf6843123dd14028fe412dcdd18b85fabd91bbf9c94a763121d11c9a76e1"
+    },
+    {
+      "file": "kube-context.log",
+      "bytes": 35,
+      "sha256": "1ccb378d3b5fa749a6a5c4e4dfb62953335cac6d89eb8c31f0c76a462176a4b2"
+    },
+    {
+      "file": "preview.json",
+      "bytes": 106,
+      "sha256": "77ad632f41d9a2ed0d2bde2b6358a65afed7b917a1886dba7581fa1aa54cd552"
+    },
+    {
+      "file": "hook-context.json",
+      "bytes": 729,
+      "sha256": "a45c748e8571ccc4d24087aad767f443c25df338997be6bcf36ba155ea0b5fae"
+    },
+    {
+      "file": "hook-capacity.json",
+      "bytes": 298,
+      "sha256": "88ed2b91524b4b303fbf08f06fe14735b0b53910145dcb108619b0aed513dded"
+    },
+    {
+      "file": "portal.png",
+      "bytes": 33911,
+      "sha256": "9768bd0b41b6ee4a1ea52e94d278668ce48c63503a5a9e28b00f0a051d053b32"
+    },
+    {
+      "file": "home-mobile.png",
+      "bytes": 59154,
+      "sha256": "c00d48d37181baf8380409e16e02b342cd5dbf880a33ff279eb79ce61eb74fd6"
+    },
+    {
+      "file": "home.png",
+      "bytes": 78599,
+      "sha256": "c6fa9ed2687209c00c0a814544bb88df3919ee5747f6cb8268c837e0dbb696f6"
+    },
+    {
+      "file": "k8s-fixture.tgz",
+      "bytes": 1000,
+      "sha256": "1ae438081091cee6e37379536e2a8b075c9f94bb0bed2bbb9404d110e9096c7e"
+    },
+    {
+      "file": "unpinned-rejected.log",
+      "bytes": 76,
+      "sha256": "5f55bfdb02da6f3ae6c97916b3d7483a4bcf5e6a5212a5fad7bafba95b3eb007"
+    }
+  ]
+}

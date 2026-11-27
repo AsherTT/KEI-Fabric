@@ -1,0 +1,71 @@
+{
+  "request_id": "d2432214-a8f1-5d17-8dec-eeeb5b43afb6",
+  "session_id": "session-0f697364-9a7c-4d5a-8ef5-bd79d927ae3f",
+  "workspace": "E:\\Codex存储\\评测集中台",
+  "turn_id": "13",
+  "start_seq": 5265,
+  "input_seq": 5268,
+  "request_headers": [
+    {
+      "seq": 5383,
+      "provider": "workbuddy",
+      "model": "deepseek-v4.1-flash",
+      "reasoningEffort": "max"
+    },
+    {
+      "seq": 5767,
+      "provider": "workbuddy",
+      "model": "deepseek-v4.1-flash",
+      "reasoningEffort": "max"
+    }
+  ],
+  "compaction_end_seq": 5761,
+  "finished_seq": 6219,
+  "candidate_check_events": [
+    5284,
+    6119,
+    6169
+  ],
+  "checkpoint_events": [
+    5318,
+    5425,
+    6139
+  ],
+  "browser_events": {
+    "initial_pending": [
+      5905,
+      5912,
+      5919,
+      5967
+    ],
+    "auth_entry_provided": 6000,
+    "viewport390": 6011,
+    "retry503": 6018,
+    "injected401": 6025,
+    "keyboard": [
+      6067,
+      6074
+    ],
+    "images": [
+      {
+        "seq": 6045,
+        "name": "registry-1440.png"
+      },
+      {
+        "seq": 6047,
+        "name": "registry-390.png"
+      },
+      {
+        "seq": 6049,
+        "name": "registry-need-auth.png"
+      },
+      {
+        "seq": 6051,
+        "name": "registry-error.png"
+      }
+    ]
+  },
+  "returned_seq": 6160,
+  "received_queue_id": "01a21b8d-36a4-7082-a089-586468d574c2",
+  "log_sha256": "1596f42a33093f07f1f7ed006b7d06af6dd4f9f5f7ccb6d195a598c135b5846d"
+}

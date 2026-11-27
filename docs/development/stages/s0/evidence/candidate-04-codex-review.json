@@ -1,0 +1,59 @@
+{
+  "candidate": "candidate-04",
+  "candidate_sha256": "2293d8f047f529331c77f12d1fdce6b1d422401aa371105f9954b83b184145e4",
+  "verified_members": 74,
+  "scope": "technical review and targeted developer verification",
+  "directory": "E:\\Codex存储\\KEI-Fabric-audits\\s0\\candidate-04-gpt-review",
+  "files": [
+    {
+      "file": "frontend-recheck.log",
+      "sha256": "c8c0b36beb45a44490e2a81e29ecaea6b35213a8013aa27648492c8f8205bae8",
+      "bytes": 1085
+    },
+    {
+      "file": "api-browser-probe.log",
+      "sha256": "0ddc14c3ed0b70117214c8ee1c9de782994a418293154b860c5398d0766c9680",
+      "bytes": 175
+    },
+    {
+      "file": "browser-keyboard.json",
+      "sha256": "693aa5be07a0b062433e1ecd2fd734a1f0b2fc60b7775a79141e77fde8db472b",
+      "bytes": 1096
+    },
+    {
+      "file": "skills-probe.log",
+      "sha256": "a72c26b4962782b3e02530636647aa13607f4c7f9add9173fc2ac12a459f6c2a",
+      "bytes": 190
+    },
+    {
+      "file": "preflight-direct.log",
+      "sha256": "d235aaf2b3003b120d8f723951abae2ae10f66e2dc0d4e13a00a35684c4580b8",
+      "bytes": 1368
+    },
+    {
+      "file": "receipts-recheck.json",
+      "sha256": "c230b798270525b8e6c7e7e35e517ab10d03d1833724f2cd472811becf45cd47",
+      "bytes": 1332
+    },
+    {
+      "file": "browser-console-source.json",
+      "sha256": "6884e8e599d7aec1e57e277cf3da2a5b580bea37ad3c71a70f9c9da7742eb4a3",
+      "bytes": 339
+    },
+    {
+      "file": "browser-console-source.log",
+      "sha256": "ae06798b5b8719cb640ff8e0cb4e6e3c2fb370e9fb95b3bd93bb768fa6c08aeb",
+      "bytes": 964
+    },
+    {
+      "file": "approved-portal-check.json",
+      "sha256": "c793c29af2c38f80b6f1557d8b4d574defc3512c310700ecc4de7733bafdc68c",
+      "bytes": 176
+    },
+    {
+      "file": "native-dsh-observations.json",
+      "sha256": "93ce9cee24319960302716b02e7404728ed5d6e7210db51104e09f07263e7ada",
+      "bytes": 1698
+    }
+  ]
+}

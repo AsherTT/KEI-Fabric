@@ -1,0 +1,105 @@
+{
+  "stage": "S1.2",
+  "phase": "developer_check",
+  "recorded_at": "2026-11-27T13:13:56+08:00",
+  "branch": "dev",
+  "head": "7508bae79caf0d2aa9365c60c3cc1a52a6889f0c",
+  "candidate_id": "s1-b-candidate-01",
+  "implementation": {
+    "path": "docs/development/stages/s1-b/evidence/s1-b-candidate-01.json",
+    "sha256": "6a558ae3bc55c5d3a806816bc6fa050ac99b1bee5c790a0d37c91dfb80827ef8"
+  },
+  "archive": {
+    "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/s1-b-candidate-01/manifest.json",
+    "sha256": "6a558ae3bc55c5d3a806816bc6fa050ac99b1bee5c790a0d37c91dfb80827ef8"
+  },
+  "members": 112,
+  "developer_identity": {
+    "codex-s1-b": {
+      "path": "docs/development/stages/s1-b/evidence/s1-b-candidate-01-codex-s1-b-identity.json",
+      "sha256": "e41a6349a8b1df73bddaaac3a6e00102a4039ce05836312acf5f6cbb398c0275"
+    },
+    "codex-s1-b-successor": {
+      "path": "docs/development/stages/s1-b/evidence/s1-b-candidate-01-codex-s1-b-successor-identity.json",
+      "sha256": "013c727527442dc92b2466a5ed10da7c84bc3d23357ea1d04a27500a2e7a8ab7"
+    }
+  },
+  "handoff_receipt": {
+    "path": ".tmp/context-handoff/packets/01a218ad-234f-74f1-b713-0242d4380705/successor-receipt.json",
+    "sha256": "7aaedf0adba0d14361e5f7f1ec85ba26b6e48b89ec26d8615f91c3e9c5499236"
+  },
+  "native_log_digest": "SHA-256 of the exact native turn_context JSONL line including its line ending",
+  "checks": {
+    "migration": "passed",
+    "registry": "passed",
+    "access": "passed",
+    "web": "passed",
+    "browser_developer_playwright": "passed",
+    "browser_independent_dsh": "not run",
+    "skills": "passed"
+  },
+  "skills": {
+    "count": 45,
+    "files": 734,
+    "lock": {
+      "path": "docs/collaboration/skills-lock.json",
+      "sha256": "aca52099b6fd1db9be221e9981c8c605d675d62bc7d83ca4125bacd19d821610"
+    }
+  },
+  "logs": [
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/dev-check-01/backend-final.log",
+      "sha256": "33e85455ded49f0164247fcaf871e2a8793ba82cdecdac6bd3306dcb87ea79a9"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/dev-check-01/web-final.log",
+      "sha256": "a8957bcda208ce10433ed8e5c0e388422db28ec02548dc6165021f65af69a95f"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/dev-check-01/browser-regression.log",
+      "sha256": "4d914ba1deee75ede3c2c4402fc95ebd65a9c72de99e8dae9ebdcf2f52b28333"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/dev-check-02-verify/postgres-init.log",
+      "sha256": "186e58ea2c6e8783cd1a6b43c647a416abe0994ba78b0d5154b76f4f2922fe6a"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/dev-check-02-verify/migration.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/dev-check-02-verify/migration-consistency.log",
+      "sha256": "adfdf8c417ef31380a4dd8a695b7d2707cdf16a67225a06157898f271b6421e1"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/dev-check-02-verify/register-1.log",
+      "sha256": "7765294aa91585b7e7442fa5232b568dbbdfb4c34ee2db226c155e5d68c634b6"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/dev-check-02-verify/register-2.log",
+      "sha256": "7765294aa91585b7e7442fa5232b568dbbdfb4c34ee2db226c155e5d68c634b6"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/dev-check-02-verify/registry-result.json",
+      "sha256": "aac1aa751c27adf242c73aa4e4823050cef766a07071f1a14e8a8d7c2fe054f1"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/dev-check-02-verify/registry-browser.log",
+      "sha256": "c872579f81fc0900470938708b85aa9d55589a37cae2d0b7b11e9f35ada322ba"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/dev-check-02-verify/postgres-stop.log",
+      "sha256": "3589d2bd01f8295cc7c9ec3f5e07625fcd347ccb6f33f2d80edafe5f5217c1fb"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/dev-check-02-verify/registry-browser/registry-真实项目和-Agent-版本可刷新，拒绝跨项目并能从错误恢复/registered-project-390.png",
+      "sha256": "d0e7ff37e93e6d7a1a038399c9a8e37149d8ce82679339fa95a84e09a5b29041"
+    }
+  ],
+  "verification_entry": {
+    "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/verify-candidate.py",
+    "sha256": "3a3a8f14a2a1a63835e8d99ac671e9f37dc4265ef259cfa49792fee339b14b0e"
+  }
+}

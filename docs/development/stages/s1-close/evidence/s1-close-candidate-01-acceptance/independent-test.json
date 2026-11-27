@@ -1,0 +1,95 @@
+{
+  "request_id": "9ec1bdfd-7aeb-599c-82c9-79ef7ff795fa",
+  "stage": "S1",
+  "candidate_sha256": "f605d24a5cc9a4908cfba220daa0fa54aa90c5bcb0d862b29f52450c04fd9fb5",
+  "actor": "deepseek-native-s1-close-01",
+  "session_id": "session-0f697364-9a7c-4d5a-8ef5-bd79d927ae3f",
+  "turn_id": "23",
+  "checks": {
+    "full-suite": 0,
+    "standards-review": 0,
+    "spec-review": 0
+  },
+  "evidence": [
+    {
+      "path": "docs/development/stages/s1-close/reports/s1-close-candidate-01-deepseek.md",
+      "sha256": "63adc9d1f357518a69e740858ceb3befe1db2dcc6648780bde6f2b468abc9fb0"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-close/comparison/review-scope.json",
+      "sha256": "5e7c4c3c8a29fe32e99e0a4d8727d2716e40b49da9dfaac2076ca3195504428b"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-close/comparison/s1-comparison.diff",
+      "sha256": "3602b40f9c442348a6fc2af3941ab563c13191c24e3220e66eca25506ff53bab"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-close/independent-candidate-01/EVIDENCE-SHA256.txt",
+      "sha256": "e0527e53e132df6a13877966889138d22941126a9dcc8a52d15cfdae5c6d6d47"
+    },
+    {
+      "path": "docs/development/stages/s1-close/evidence/s1-close-candidate-01-acceptance/dsh-native-events.json",
+      "sha256": "9cb8e1590f03ac6bb51a5ab7826da8413517d5e17c4fc200700079c8ddb881a4"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-close/codex-review-candidate-01/axis-originals-native.json",
+      "sha256": "a0f628f8dd87009eb661a04d36038463221926cc27b863f5fce092b2a29785ce"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-close/codex-review-candidate-01/axis-native-standards.md",
+      "sha256": "b27257361180d42861f71f1c644a205d8ad442316360ec02f148563e57a419e6"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-close/codex-review-candidate-01/axis-native-spec.md",
+      "sha256": "c4f39065809b0fbff0ec388445e0049e8664dd374f19576af419bfcb7bb2f55a"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-close/independent-candidate-01/events/browser-console.json",
+      "sha256": "5c82df146ed8778b0fe395b0563d51887bf86e742f04fb7e6111fff86070a05c"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-close/independent-candidate-01/logs/worker.log",
+      "sha256": "6d875546d2b4513ccbfec90308affa571449d0ddf27db77513dd6c00a2785d4b"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-close/independent-candidate-01/logs/shutdown.log",
+      "sha256": "0518d5ceb9212aa70ed0dda879a9aef0ad04a5ec3379b7a071c83c72530665dd"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c/s1close-queue/result.json",
+      "sha256": "79a4a0ed65ae76bf7fec50b1cedee9c6af738550fc94afadd0490e7ea3707c8b"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c-portal/s1close-local-runs/browser.log",
+      "sha256": "d165ab62d256d9c7d2fd152180bb6324c3c2966d6656e85dc16509d938dd999f"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-d/s1close-registry/registry-regression/registry-spec.log",
+      "sha256": "d822330bb836470c709170ac47d08a73b755da80da97868c01bb138506aa762d"
+    },
+    {
+      "path": ".tmp/collaboration-relay/s1-close/requests/9ec1bdfd-7aeb-599c-82c9-79ef7ff795fa/request.json",
+      "sha256": "3c588072e7234aff1cad0e98594b34a8e261e713cceb2f80a7780a6ae38a4cf9"
+    },
+    {
+      "path": ".tmp/collaboration-relay/s1-close/requests/9ec1bdfd-7aeb-599c-82c9-79ef7ff795fa/dsh-review-start.json",
+      "sha256": "94a48a0ccff1db7764eac5ae18ef4e7fe34384fa4d532691a7e97df487cdba1c"
+    },
+    {
+      "path": ".tmp/collaboration-relay/s1-close/requests/9ec1bdfd-7aeb-599c-82c9-79ef7ff795fa/dsh-review-launches.json",
+      "sha256": "d1c1dbfa3bd6a46758578ac94793984f6174d1c9e98d8e87f8dffc2b32b0e80e"
+    },
+    {
+      "path": ".tmp/collaboration-relay/s1-close/requests/9ec1bdfd-7aeb-599c-82c9-79ef7ff795fa/dsh-receipt.json",
+      "sha256": "e823258e7a328e216aad7925c91d0d009f3f827c38cec32c03dc9610b009df85"
+    },
+    {
+      "path": ".tmp/collaboration-relay/s1-close/requests/9ec1bdfd-7aeb-599c-82c9-79ef7ff795fa/codex-queue.json",
+      "sha256": "07220e56b14b6e45b539b802b44257f95e506964a6df27ed00de141b36b0e66a"
+    },
+    {
+      "path": ".tmp/collaboration-relay/s1-close/requests/9ec1bdfd-7aeb-599c-82c9-79ef7ff795fa/codex-received.json",
+      "sha256": "a4c3df4d910868a58d668bacfaf3177371ab14a4906eaad8c2aae70765f58846"
+    }
+  ]
+}

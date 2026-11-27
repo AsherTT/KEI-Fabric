@@ -1,0 +1,378 @@
+{
+  "scope": "git-worktree-v1",
+  "specs": [
+    "docs/development/stages/s0/spec.md"
+  ],
+  "files": [
+    {
+      "path": ".agents/handoff.json",
+      "sha256": "56b1b10695cf4ad7ab6d465212df2c2fcbc1f0cd6f830fc791da0d1bc24e3d48",
+      "bytes": 338
+    },
+    {
+      "path": ".codex/config.toml",
+      "sha256": "3dd41651e4ef9abd5c22402cbb0f3329526ff4ee07e84d45a46b3e99d02f897c",
+      "bytes": 52
+    },
+    {
+      "path": ".codex/hooks.json",
+      "sha256": "4fb3a7e712eea8953df48559baaef1ff63e6a0765e67021a0c496b3616395957",
+      "bytes": 1076
+    },
+    {
+      "path": ".dockerignore",
+      "sha256": "d19688ac60b0a03a1422f92a03d651cba47f6035723b0e15233b2db118a4b15a",
+      "bytes": 399
+    },
+    {
+      "path": ".gitattributes",
+      "sha256": "8d75fbed0329d55480242ea79c61cbdd3da312c700298bfba9572b81ec325cc6",
+      "bytes": 45
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "02a1f868f7b1c21ed7b96f276143fbb0ae280ef18862569e8d3ee7573157d1bf",
+      "bytes": 250
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "d58b508a26f31c6bc553c93e426561dc91c7a46a22915b867dcabb4f5b3c8fdf",
+      "bytes": 1883
+    },
+    {
+      "path": "AI工程中台-整合实施方案.md",
+      "sha256": "d4a67cad30b57e9e451ff8f2be119a9e2fa1d1c23b4226e3248ac4a48da77a72",
+      "bytes": 18510
+    },
+    {
+      "path": "AI工程中台总体设计与选型.md",
+      "sha256": "5f9780ade4ac629300720c2f48c6d54a569d465c5f04f6dc1b0aa2e816d8b76e",
+      "bytes": 19891
+    },
+    {
+      "path": "Dockerfile",
+      "sha256": "23ed56c192b6d56317e7bc753b33e5fdd05c25cfae1e2c5b23f76b298a91a2c6",
+      "bytes": 1067
+    },
+    {
+      "path": "PRODUCT.md",
+      "sha256": "a9d843fedc9d390e9cbdb09f79717b3d5b3b2d5b4082f58438a4b87afa377374",
+      "bytes": 634
+    },
+    {
+      "path": "README.md",
+      "sha256": "6045f4b10ddaa10090fcd3a7296ee935644806261bdcf909a50b0b6f9dc5f6c0",
+      "bytes": 1741
+    },
+    {
+      "path": "backend/pyproject.toml",
+      "sha256": "424ad198f842309c5f7e400ce833d41cfb110619b18e9a39c2c87db1abe250f2",
+      "bytes": 600
+    },
+    {
+      "path": "backend/src/kei_hub/__init__.py",
+      "sha256": "d4dd647ebd35ee52dd410f358c280684d7c3db367b8b8200c1d709f6fd2b530c",
+      "bytes": 38
+    },
+    {
+      "path": "backend/src/kei_hub/api/__init__.py",
+      "sha256": "3db743f4cbd4aa9a372c5bb025d18cbfc5d74c527832fffd7e73e4655b367995",
+      "bytes": 31
+    },
+    {
+      "path": "backend/src/kei_hub/api/app.py",
+      "sha256": "349087001c4e39fcf903c012392f542175e496552eec28499aff976c483bfa57",
+      "bytes": 1487
+    },
+    {
+      "path": "backend/tests/test_api.py",
+      "sha256": "32b3345e48285ca10292142b3afdd258a53fae45a58e76a580d5b97f7d22e7bd",
+      "bytes": 1072
+    },
+    {
+      "path": "backend/tests/test_contract.py",
+      "sha256": "0890933b9b2fcc386c949bc6efc6f1eb2886bab53c5e2e1362ed3ed3b5cba326",
+      "bytes": 275
+    },
+    {
+      "path": "backend/uv.lock",
+      "sha256": "8beb9bd0ea851afc74ff2e3a257e0951fad34bc5a18740e89f9e923bb3bcbdee",
+      "bytes": 43675
+    },
+    {
+      "path": "compose.yaml",
+      "sha256": "556460e6a91850f0ed42ffbcf63e41c04ee2b6adffa9a011a25c255dab954045",
+      "bytes": 494
+    },
+    {
+      "path": "deploy/k8s/api.yaml",
+      "sha256": "0d5b984bc0876761d56744a6c264f57ea377cd20d94c370dbeaa18500425d983",
+      "bytes": 944
+    },
+    {
+      "path": "deploy/k8s/kustomization.yaml",
+      "sha256": "a43736bb134ee83aabb84e7b4c6b3dc18d423f07829df461a3c69d311ca3e05a",
+      "bytes": 193
+    },
+    {
+      "path": "deploy/k8s/namespace.yaml",
+      "sha256": "e8a9b8e4630603ac0e7e9921202f81014a260e29a8eb71daf5a3f988ee14557b",
+      "bytes": 65
+    },
+    {
+      "path": "deploy/k8s/smoke.yaml",
+      "sha256": "90e27bee430537a5b8874ab7941dbaa4e41a613e6e5fb26291e2a2def238e972",
+      "bytes": 1150
+    },
+    {
+      "path": "docs/collaboration/README.md",
+      "sha256": "8fcc3298633ae06a2b002d071dc160574fea851e4b72773dee50aa88bab5c9cd",
+      "bytes": 2279
+    },
+    {
+      "path": "docs/collaboration/roles-and-workflow.md",
+      "sha256": "2a33173a02b8e865a523186a42adffea29b81bcf8faa252f2c66aa0bbe2163e8",
+      "bytes": 4236
+    },
+    {
+      "path": "docs/collaboration/skills-lock.json",
+      "sha256": "fab1b4f796d5421745e2a281d3ae63dbd3b863f0f3bc3e7d8a22e1f484e3f98a",
+      "bytes": 7587
+    },
+    {
+      "path": "docs/collaboration/skills.md",
+      "sha256": "13dbbb3b12d5aa7516c113377b76df61082faa8bb3bfcd781dd1c726e922e07d",
+      "bytes": 2024
+    },
+    {
+      "path": "docs/collaboration/state.schema.json",
+      "sha256": "33232256493168c73cdd36ad9fe3d3fb2dbb9fb2b1b0ab792e009dd50ca1aeef",
+      "bytes": 8794
+    },
+    {
+      "path": "docs/collaboration/templates/code-review.md",
+      "sha256": "a6039c6905516f07f1bdd5977f09cb8b8ad31fa9b32f0a5fbf6fbbfb45c18c12",
+      "bytes": 3159
+    },
+    {
+      "path": "docs/collaboration/templates/handoff.md",
+      "sha256": "2d70546b8b16a207b6889bba15571a30b68fdc84d63d63fe23d56de8dc89f750",
+      "bytes": 3204
+    },
+    {
+      "path": "docs/collaboration/templates/test-report.md",
+      "sha256": "af463b92ee688ca12b2cd21c841ac50dcc640ce85675fd0e7368d8a8ff8f4b03",
+      "bytes": 3222
+    },
+    {
+      "path": "docs/development/release.md",
+      "sha256": "1e80d88ac533f73e201bcd83c08fcf806225bc2e7504c6ef8759cb77cd3613de",
+      "bytes": 2379
+    },
+    {
+      "path": "docs/development/roadmap.md",
+      "sha256": "8bb040912fde5ca119733d3810bfb2c16149ea167e5e736c0f2ad8b6e05ccb2f",
+      "bytes": 3005
+    },
+    {
+      "path": "docs/development/stages/s0/spec.md",
+      "sha256": "b2bc233dd813391250311c05996b9a9e3216f6bb32699b27a7d00f2184152418",
+      "bytes": 1302
+    },
+    {
+      "path": "frontend/components.json",
+      "sha256": "3f7f0f4f93775bdd72ff59a2e41cd984171f0b8e7bfc9c6ab90442fea812ea48",
+      "bytes": 412
+    },
+    {
+      "path": "frontend/index.html",
+      "sha256": "5900f98eb1e3558cb292a317cc5909f61a96c0db4a684eaa69372121b6e1ffc2",
+      "bytes": 354
+    },
+    {
+      "path": "frontend/openapi.json",
+      "sha256": "6944700b463cd7f3f83e86951e829240120dd8431747f59dcb74fbfcff1e21f6",
+      "bytes": 1013
+    },
+    {
+      "path": "frontend/package-lock.json",
+      "sha256": "78497e57b960f48f104f298ddb9f888859c1c9736e1fd5ee2eed2c093e6b0b9e",
+      "bytes": 146138
+    },
+    {
+      "path": "frontend/package.json",
+      "sha256": "f0f6f8f1ecfa3f7374634563746219ca818e5143a8996b23dc99109b3e0a7f21",
+      "bytes": 1058
+    },
+    {
+      "path": "frontend/playwright.config.ts",
+      "sha256": "12f960630006cf9c29efbc2281c5ee09130ac9ffaa6aaf091f761847f93cd9fc",
+      "bytes": 804
+    },
+    {
+      "path": "frontend/src/api/client.ts",
+      "sha256": "4c669882e1ac3175677999d1e5fefc6be773f9c04f2a8ffd86fc3e184dea5076",
+      "bytes": 433
+    },
+    {
+      "path": "frontend/src/api/generated.ts",
+      "sha256": "4529137a27e9c916a980a22e746e44c483263b15d2ca7f7ad113022a1960b01a",
+      "bytes": 1671
+    },
+    {
+      "path": "frontend/src/app/App.tsx",
+      "sha256": "7a0040b0bebd77644514d478acce459faaa3fdd075d71d8b872775a81247a91e",
+      "bytes": 836
+    },
+    {
+      "path": "frontend/src/components/Brand.tsx",
+      "sha256": "5da2793a212d490ed250807168e61fb931607488f02fe5e585e06aa21719f5ba",
+      "bytes": 357
+    },
+    {
+      "path": "frontend/src/components/ui/button.tsx",
+      "sha256": "c437507bc19a2113f7216970fe78297f8c8e5544a5093ae72fa3a20be3cca870",
+      "bytes": 709
+    },
+    {
+      "path": "frontend/src/features/home/Home.tsx",
+      "sha256": "69b09440a2563c358cc0ec3f309f1e89428734c4b794c7cd2ce256da437cbfa0",
+      "bytes": 5806
+    },
+    {
+      "path": "frontend/src/features/home/cases.ts",
+      "sha256": "1f971d294013ca425b407a18668d3ced3424e9538754039b4052b6f98e2c319f",
+      "bytes": 1299
+    },
+    {
+      "path": "frontend/src/features/portal/Portal.tsx",
+      "sha256": "d1c4b735c748de1848a739f03c5ecb837e82457152549ceb785099dd98086f7d",
+      "bytes": 3111
+    },
+    {
+      "path": "frontend/src/main.tsx",
+      "sha256": "914dcd0fbe6fa3fe64e332880fc7b200c69b5f8177b7949bcc57102defcaa48d",
+      "bytes": 585
+    },
+    {
+      "path": "frontend/src/styles.css",
+      "sha256": "aada9a4b8ca0ba4365c479aae472ccd40bd995789a245bbb901844702e2f9374",
+      "bytes": 8081
+    },
+    {
+      "path": "frontend/tests/browser/portal.spec.ts",
+      "sha256": "410e4b42ea460f33803fdf8558021cb5aefd8246b716d4af0eb8ea8a9c8fda3d",
+      "bytes": 2810
+    },
+    {
+      "path": "frontend/tests/unit/cases.test.ts",
+      "sha256": "ef8cfb6b8710e11c282be50e585b016fbeafa336cfb0f9d5a31909e89f0cc75c",
+      "bytes": 387
+    },
+    {
+      "path": "frontend/tsconfig.json",
+      "sha256": "f1f564569596b4a5d7187fced354ff99eb85d6e1bf915fb56f8d0df663abbf00",
+      "bytes": 591
+    },
+    {
+      "path": "frontend/vite.config.ts",
+      "sha256": "6c0e0981fc53b28b5b3cafbb7e962c3167bd42bb90e1d2cdf4c10a8247684694",
+      "bytes": 517
+    },
+    {
+      "path": "scripts/backend.ps1",
+      "sha256": "beaa988293cae69e96ee72d8a4494a8a7277a03617ee92632223e344a5cb11af",
+      "bytes": 1044
+    },
+    {
+      "path": "scripts/collaboration.ps1",
+      "sha256": "3c43f638b84c8d6c3635f87eb0edf0add51bd2d8c6aa72cde7e203f376af70b1",
+      "bytes": 970
+    },
+    {
+      "path": "scripts/collaboration/candidate.py",
+      "sha256": "6b5ce885ab40fc9bc20d1b41b312cc91a0c0146d6b446c3cb4435eadef95bead",
+      "bytes": 3041
+    },
+    {
+      "path": "scripts/collaboration/runtime.py",
+      "sha256": "088b8b6a15217b99cf1af8525d1b7ebfc67a5c1da7d9f6144e430283b787bf4a",
+      "bytes": 26228
+    },
+    {
+      "path": "scripts/collaboration/test_runtime.py",
+      "sha256": "82d1ad302463962bdf96f3cd0a77b3eb63dd059e8d7c7505796d99d9504055b1",
+      "bytes": 22440
+    },
+    {
+      "path": "scripts/export-openapi.py",
+      "sha256": "8a5cac9a6827ddad2036906408cbb208b462d42c51e0e10ce13ecb466250bf8a",
+      "bytes": 343
+    },
+    {
+      "path": "scripts/frontend.ps1",
+      "sha256": "5496de5c8aa9436e43cfa2d64732922084c9fddd4cea12909a75078d54d212a2",
+      "bytes": 1219
+    },
+    {
+      "path": "scripts/hook.ps1",
+      "sha256": "a2375e7d4675d0d54d1d5a9f9ca6aae7949e2b0c0071738801f3924069a9ebd2",
+      "bytes": 578
+    },
+    {
+      "path": "scripts/package_k8s.py",
+      "sha256": "267ee4c580f5e27bd6ca46ca034a93c310e83bae9a118f1c2546ca916a22e31d",
+      "bytes": 3695
+    },
+    {
+      "path": "scripts/project-env.ps1",
+      "sha256": "708c597d6398aee2a608c167f0af167a68c81f162dccd1f86643d033af23adf6",
+      "bytes": 908
+    },
+    {
+      "path": "scripts/skill-updates/context-handoff/check_hooks.py",
+      "sha256": "e2c4e55ec4a527fe56c78ee45b80ead20264589a03348417a7ad7a059aa8cfd1",
+      "bytes": 10831
+    },
+    {
+      "path": "scripts/skill-updates/context-handoff/preflight.md",
+      "sha256": "8741be832b9d58adce2e6c7171307055bd5f72b18dfa96c6111a7cbe34da2715",
+      "bytes": 1761
+    },
+    {
+      "path": "scripts/skill-updates/test_handoff_preflight.py",
+      "sha256": "9b801c47c28a35e980cd7f8fde6b17a42c83b3234f1ef2eaf9ab05fb2ef1fdb6",
+      "bytes": 9070
+    },
+    {
+      "path": "scripts/skills.py",
+      "sha256": "7abbe98d22358bd183d5a5ea3667e714286f7ffe60347fd312735b58b58a9da7",
+      "bytes": 5444
+    },
+    {
+      "path": "方案一-已有Agent统一接入与诊断.md",
+      "sha256": "0da25e185fb93375b57f67d2a491e0c6b0f394bab295a5a79c55b78796fa2c45",
+      "bytes": 15911
+    },
+    {
+      "path": "方案一-首页与Portal及开发脚手架.md",
+      "sha256": "080857f52eb4d642df5764713be468798b19c7325fc5bde1c864d5755a68b8df",
+      "bytes": 17148
+    },
+    {
+      "path": "方案三-多项目任务调度与恢复.md",
+      "sha256": "0846a612dfaf70821ba27d4a07fddddddb046a2a3d077916955957c650950429",
+      "bytes": 6428
+    },
+    {
+      "path": "方案二-可视化搭建与运行.md",
+      "sha256": "94e07a0cde80c0033ff6b868df29d6bfbb3c7e03240d72653d77c8e9947ae286",
+      "bytes": 5727
+    },
+    {
+      "path": "评测集中台需求与三套架构方案.md",
+      "sha256": "59f01b870def3f17ad33dbf86cab635a530c52beb5116e07583ead3b1ea46c52",
+      "bytes": 18235
+    }
+  ]
+}

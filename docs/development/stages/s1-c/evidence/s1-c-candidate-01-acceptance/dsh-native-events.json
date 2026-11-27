@@ -1,0 +1,35 @@
+{
+  "request_id": "6068e36b-c3e8-5d49-8f97-3f948349f0ef",
+  "session_id": "session-0f697364-9a7c-4d5a-8ef5-bd79d927ae3f",
+  "workspace": "E:\\Codex存储\\评测集中台",
+  "turn_id": "15",
+  "start_seq": 6622,
+  "input_seq": 6625,
+  "end_seq": 6942,
+  "native_input_count": 1,
+  "native_config": {
+    "seq": 6628,
+    "provider": "trae",
+    "model": "deepseek-v4.1-flash",
+    "reasoning_effort": "xhigh"
+  },
+  "model_response_count": 31,
+  "model_seq_first": 6630,
+  "model_seq_last": 6939,
+  "test_events": {
+    "candidate_before": 6643,
+    "isolated_helper": 6720,
+    "schema_check": 6729,
+    "independent_probe": 6840,
+    "contract_probe": 6878,
+    "skills_check": 6858,
+    "candidate_after": 6887,
+    "checkpoints": [
+      6691,
+      6898
+    ]
+  },
+  "report_return": 6914,
+  "native_queue_id": "01a21c21-54c3-7133-a30b-c6866ca90c0f",
+  "log_sha256": "ad1c130dbe631918fd7d790f463bb948c7d0e520a607622e97c66d6e9d53473e"
+}

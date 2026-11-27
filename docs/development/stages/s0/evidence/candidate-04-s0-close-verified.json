@@ -1,0 +1,81 @@
+{
+  "candidate": "candidate-04",
+  "candidate_sha256": "2293d8f047f529331c77f12d1fdce6b1d422401aa371105f9954b83b184145e4",
+  "verified_members": 74,
+  "request_id": "63e7fc71-20da-50a7-8bdf-56e02f5477f3",
+  "report_path": "docs/development/stages/s0/reports/deepseek-candidate-04-s0-close-review.md",
+  "report_sha256": "f46b4b19954e3930f0b1e790da8326e8d0d1505b22f99acd23ae1a963079c708",
+  "evidence_directory": "E:\\Codex存储\\KEI-Fabric-audits\\s0\\s0-close-review",
+  "evidence": [
+    {
+      "path": "baseline-to-candidate.diff",
+      "bytes": 416141,
+      "sha256": "7f3ef736fff367f3ff0a6a3d25a2344a740b470bbf12f48c4883c99799b6a21c"
+    },
+    {
+      "path": "change-scope.txt",
+      "bytes": 2247,
+      "sha256": "34149546e97d897f7c35867416383b4e61022746d1a7cabe35fc521883e93cc5"
+    },
+    {
+      "path": "logs/standards-axis.md",
+      "bytes": 2765,
+      "sha256": "7537bc5a9fc7a8bc626fcb3d3b8940db5bf1276ad70aa4b65bbe46ea56ef6bff"
+    },
+    {
+      "path": "logs/spec-axis.md",
+      "bytes": 2564,
+      "sha256": "a8fd7bff09895872e68333b1f1e22d306c23e776b0b8261b8ad0121bfc09d9fc"
+    },
+    {
+      "path": "logs/api.log",
+      "bytes": 5470,
+      "sha256": "8ddbe414a553bfe015a1b3260471df92d3cb9bc9c9ec5dc747f5e95b1fac9053"
+    },
+    {
+      "path": "logs/web.log",
+      "bytes": 1178,
+      "sha256": "0269a38d4470e464948ddd4b29313be9e5c658857f121d21d11b61c1641eda55"
+    },
+    {
+      "path": "logs/browser.log",
+      "bytes": 895,
+      "sha256": "40608c6b2a2b231a35a92754ec29b10e47953120d618f2da7499a709f526de2a"
+    },
+    {
+      "path": "screens/home-1440.png",
+      "bytes": 88620,
+      "sha256": "3292a9919c8b6cd4869b8a2195ef5d46c79a011980364d8a9e552e2b57f65963"
+    },
+    {
+      "path": "screens/portal-1440.png",
+      "bytes": 43783,
+      "sha256": "9409cd7ae5a41ed1c1d7b2e224011908a8f2469c3cb018795b8fc49c2d98fd23"
+    },
+    {
+      "path": "screens/portal-320-menu.png",
+      "bytes": 30990,
+      "sha256": "91b087a1eefc22f167a7eb05f274f854d8fb679bb3c5da4fa5ee8b41474e92f5"
+    }
+  ],
+  "dsh_session": "session-0f697364-9a7c-4d5a-8ef5-bd79d927ae3f",
+  "model": "deepseek-v4.1-flash",
+  "native_turn": 9,
+  "native_input": 3116,
+  "dual_axis_actual": 3345,
+  "suite_console_event": 3277,
+  "screenshots_opened": [
+    3304,
+    3306,
+    3308
+  ],
+  "report_delivery_event": 3637,
+  "queued_message_id": "01a21819-e8f2-73f0-96c7-f23e6183921c",
+  "report_conclusion": {
+    "full-suite": "pass",
+    "standards-review": "no blocking finding",
+    "spec-review": "no blocking finding"
+  },
+  "noted_evidence_correction": "Suite remainder written path not present; original native event 3277 verified.",
+  "formal_status": "pending human verification of tester and reviewer identities"
+}

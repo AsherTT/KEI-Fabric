@@ -1,0 +1,22 @@
+{
+  "candidate_sha256": "6a558ae3bc55c5d3a806816bc6fa050ac99b1bee5c790a0d37c91dfb80827ef8",
+  "actor": "codex-s1-b-review-01",
+  "session_id": "01a21b60-fa3d-7520-afcb-e086eb60dd35",
+  "turn_id": "01a21b8d-512e-7321-a581-86695053c749",
+  "test_receipt_sha256": "d7a36798f1988d8c51cda23ee581aec153a2e1e44d83e3c401243575d96ad0b1",
+  "verdict": "failed",
+  "evidence": [
+    {
+      "path": "docs/development/stages/s1-b/reports/s1-b-candidate-01-codex-review.md",
+      "sha256": "1f8a609e125abcb100cad5a5913b976f9196f3d2e02111ad9d7a526e83177c6f"
+    },
+    {
+      "path": "docs/development/stages/s1-b/evidence/s1-b-candidate-01-review/execution-evidence.json",
+      "sha256": "f166124ed0fe875cda24d385f3072105783358fe72731a5fcde381485b31b86f"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/review-candidate-01/targeted-01/targeted-result.json",
+      "sha256": "d3a6fd968839ff6e2abcb98ea851278ad42d4ba4eeac958877d139f1da1160ef"
+    }
+  ]
+}

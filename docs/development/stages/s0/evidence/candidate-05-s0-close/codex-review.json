@@ -1,0 +1,36 @@
+{
+  "request_id": "560c44c1-7b7b-5d71-8b20-023f289eb3cc",
+  "stage": "S0",
+  "candidate_sha256": "20a766d17f8153a964700aa0b57ff279a6308e8b40b360eed85f67519ec5349e",
+  "actor": "codex-s0-c05-review",
+  "session_id": "01a218ad-234f-74f1-b713-0242d4380705",
+  "turn_id": "01a218ad-240f-7253-a68e-4d5cf9749693",
+  "test_receipt_sha256": "3dd46b60c8a222d40903fa758c13c312de7495e6caf94453feff8f90f17bee46",
+  "verdict": "passed",
+  "evidence": [
+    {
+      "path": "docs/development/stages/s0/reports/candidate-05-s0-codex-review.md",
+      "sha256": "5f037e2ee7109925456a7dc45fd226a1bde9ceb56ac403315a9aa1c190069ceb"
+    },
+    {
+      "path": "docs/development/stages/s0/evidence/candidate-05-s0-close/execution-evidence.json",
+      "sha256": "d210d4637cd1b0120744c8cd7252dfa18591bc613c488c7fb6bcbc3f12848565"
+    },
+    {
+      "path": "docs/development/stages/s0/evidence/candidate-05-s0-close/dsh-native-events.json",
+      "sha256": "f9c8a3a76f68cb46aa24bf2d6a480b9427f62f7a2deb36a3c075b501df7f6674"
+    },
+    {
+      "path": "docs/development/stages/s0/evidence/candidate-05-s0-close/codex-native-queue.json",
+      "sha256": "4180036e7c622405c251f474179f38ec4530fef762e5f9d8b8631d4ca7ea08af"
+    },
+    {
+      "path": "docs/development/stages/s0/reports/candidate-05-s0-human-review.md",
+      "sha256": "cc222cd6ea7cb29bf89c5efe3123e20a4baf49c8d77018c4d9a21f148b6bfa09"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s0/review-candidate-05/codex/placeholder-digest-probe.tgz",
+      "sha256": "3af27e1d10d59f1f7411f317a563fd1a296d8b2b8b2924c9c8a3bb91825d1faa"
+    }
+  ]
+}

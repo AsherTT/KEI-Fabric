@@ -1,0 +1,163 @@
+{
+  "candidate": "candidate-04",
+  "manifest_sha256": "2293d8f047f529331c77f12d1fdce6b1d422401aa371105f9954b83b184145e4",
+  "scope": "technical review of previous report and developer self-check of new candidate",
+  "developer": {
+    "model": "gpt-6.2-sol",
+    "effort": "max",
+    "session_id": "01a2132a-5fe6-7ff0-acdc-7cf5a7d4b41a",
+    "turn_id": "01a213f3-64c0-7072-91dc-e01fb9ba3ff5"
+  },
+  "fixed_upstream": "E:\\Codex存储\\KEI-Fabric-audits\\s0\\candidate-04\\skill-upstream",
+  "upstream_matches_full_original_pin": true,
+  "directory": "E:\\Codex存储\\KEI-Fabric-audits\\s0\\candidate-04\\developer-evidence",
+  "independent_test": "not run",
+  "formal_review": "not run",
+  "files": [
+    {
+      "file": "approved-portal-verification.json",
+      "sha256": "84699b995eb60145bcc18454ce84f3015f9917267a4621fd3e69faeec3e17f12",
+      "bytes": 571
+    },
+    {
+      "file": "backend-after.log",
+      "sha256": "66a0b3af6fbc3776d6e81ee0f1f3afc56e76308fae7b060e68503591f11d4858",
+      "bytes": 5470
+    },
+    {
+      "file": "browser-after.log",
+      "sha256": "001f85cec23850eb7e457d83832e2029e5feadeaa6724c30d940998463ee2bd8",
+      "bytes": 1037
+    },
+    {
+      "file": "candidate-03-native-review.json",
+      "sha256": "a2ddbf02da2f2f6b10824dc2e2de5b90846a84233be5ba0ed4f540bf169aac60",
+      "bytes": 1779
+    },
+    {
+      "file": "changed-scripts-lint.log",
+      "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0",
+      "bytes": 20
+    },
+    {
+      "file": "compose-config.log",
+      "sha256": "418acbadedb579340decdaf7db6107cfc43bbdb3b4a86b97fd4ad2952e18e240",
+      "bytes": 23
+    },
+    {
+      "file": "direct-after.log",
+      "sha256": "d208217f5c1c40c36d82ad5618f04de9bdd6f7f2fec872592423b5046c32b409",
+      "bytes": 1368
+    },
+    {
+      "file": "direct-before-utf8.log",
+      "sha256": "809b1effede73b22d56dce40c997da274b62c0ebb512c84b525d43b9c863c1a2",
+      "bytes": 5198
+    },
+    {
+      "file": "direct-before.log",
+      "sha256": "a3460222791258289e16601e68a1d6ea64a0de520000041a302b445eef1ff794",
+      "bytes": 6654
+    },
+    {
+      "file": "engineering-browser-screens/home-mobile.png",
+      "sha256": "c00d48d37181baf8380409e16e02b342cd5dbf880a33ff279eb79ce61eb74fd6",
+      "bytes": 59154
+    },
+    {
+      "file": "engineering-browser-screens/home.png",
+      "sha256": "c6fa9ed2687209c00c0a814544bb88df3919ee5747f6cb8268c837e0dbb696f6",
+      "bytes": 78599
+    },
+    {
+      "file": "engineering-browser-screens/portal.png",
+      "sha256": "9768bd0b41b6ee4a1ea52e94d278668ce48c63503a5a9e28b00f0a051d053b32",
+      "bytes": 33911
+    },
+    {
+      "file": "frontend-after.log",
+      "sha256": "aebd717e287fc76041664108d39872f094baf82a96dda0bb9da80fc7267b683c",
+      "bytes": 1085
+    },
+    {
+      "file": "handoff-portability.log",
+      "sha256": "4a73771fe9988ab8307e73cb51e4be577af08f284262e50d5f8a511fe521651f",
+      "bytes": 188
+    },
+    {
+      "file": "handoff-runtime.log",
+      "sha256": "30f153e5c412919b53f2971d9e9e0e9f2d1a0b0b44696d59ee4f956c706793d6",
+      "bytes": 2698
+    },
+    {
+      "file": "historical-input-check.log",
+      "sha256": "ca7a9e4949a53a1dc2ea296732a2215c761a5167e479427ae52b079f3d6152a0",
+      "bytes": 39
+    },
+    {
+      "file": "historical-input-sha256.json",
+      "sha256": "64ffabb20c8c279388641bdc6c4817ccb9574be82196633c4d59171914b0ada7",
+      "bytes": 885
+    },
+    {
+      "file": "k8s-render.exit",
+      "sha256": "047b3686c1a47e5297b2f639b007922f9aa59717fbee71f6b051baef40baa662",
+      "bytes": 18
+    },
+    {
+      "file": "k8s-render.yaml",
+      "sha256": "5e8bcbccc85c4e2a6bf21c84ff3c6c3a2853552523e283c45e0c8e928b501788",
+      "bytes": 2440
+    },
+    {
+      "file": "legacy-after.json",
+      "sha256": "4300b9a6ba11a36f790ac2a9aee4d956bef727d1db2d86c46922a9d9b0cddb14",
+      "bytes": 1182
+    },
+    {
+      "file": "legacy-before.json",
+      "sha256": "fbfacea601d701dd857d358fcceffb705183b4eb58a160df0a0bbf30ebc17fec",
+      "bytes": 130
+    },
+    {
+      "file": "locked-backend.log",
+      "sha256": "96769c3a705b8a5d28a132acfab23c63d8f8216df4a8ebea7ffecfbfb12fb939",
+      "bytes": 1179
+    },
+    {
+      "file": "locked-frontend.log",
+      "sha256": "299e73935944361f0607c04ed3ca1695d9ef52f55261838ba9ae5b9087a6a442",
+      "bytes": 27
+    },
+    {
+      "file": "object-after.json",
+      "sha256": "f20a7c7724e99e3eac7d2d5c5f01096cfbab216a78ff4d9c4bd0efd3ba555098",
+      "bytes": 1182
+    },
+    {
+      "file": "object-before.json",
+      "sha256": "f20a7c7724e99e3eac7d2d5c5f01096cfbab216a78ff4d9c4bd0efd3ba555098",
+      "bytes": 1182
+    },
+    {
+      "file": "receipt-regression-before.log",
+      "sha256": "610325c7872ff11d05b47797e584902dbb9cfc99bd021935810f76b4f3ec9ee5",
+      "bytes": 4015
+    },
+    {
+      "file": "skill-install.log",
+      "sha256": "09f92827ed1258c6822de0d61432f0cbe349de73155514e33398fa4fcd466ecc",
+      "bytes": 129
+    },
+    {
+      "file": "skill-migration.log",
+      "sha256": "c5d554de0212e39a1f3df30340b838232dcdd479467ec499a1c7736ea167b1ac",
+      "bytes": 288
+    },
+    {
+      "file": "state-revision-6.json",
+      "sha256": "2f5b996dc1b952adbe1400467932c732657a8bee2a6a9f56d49ffe0276c7c001",
+      "bytes": 2350
+    }
+  ]
+}

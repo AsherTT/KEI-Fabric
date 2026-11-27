@@ -1,0 +1,101 @@
+{
+  "candidate": "s1-c-portal-candidate-01",
+  "head": "7508bae79caf0d2aa9365c60c3cc1a52a6889f0c",
+  "manifest": {
+    "path": "docs/development/stages/s1-c-portal/evidence/s1-c-portal-candidate-01.json",
+    "sha256": "b1ec5a66ff7d9e41704fccc118be1bd55bfeaa3cf937a6950ea6def59ac34169"
+  },
+  "fixed_copy": {
+    "path": "E:/Codex存储/KEI-Fabric-audits/s1-c-portal/s1-c-portal-candidate-01/manifest.json",
+    "sha256": "b1ec5a66ff7d9e41704fccc118be1bd55bfeaa3cf937a6950ea6def59ac34169"
+  },
+  "spec": {
+    "path": "docs/development/stages/s1-c-portal/spec.md",
+    "sha256": "9b03ce0a52a51173eff5dac03d71f9aace0fda0fed2a8fc0bf65b348154caad9"
+  },
+  "developer": {
+    "path": "docs/development/stages/s1-c-portal/evidence/s1-c-portal-candidate-01-codex-identity.json",
+    "sha256": "44b7cdb0a3b29fed82e43136cfcb387e0831c7be5a98720546cef209a045bb49"
+  },
+  "members": 119,
+  "changed": [
+    "backend/src/kei_hub/api/projects.py",
+    "backend/src/kei_hub/modules/projects.py",
+    "backend/src/kei_hub/modules/run_queue.py",
+    "backend/src/kei_hub/modules/run_worker.py",
+    "frontend/openapi.json",
+    "frontend/src/api/client.ts",
+    "frontend/src/api/generated.ts",
+    "frontend/src/features/portal/AssetViews.tsx",
+    "frontend/src/features/portal/Portal.tsx",
+    "frontend/src/features/portal/ProjectRegistry.tsx",
+    "frontend/src/features/portal/shared.tsx",
+    "scripts/backend.ps1"
+  ],
+  "added": [
+    "docs/development/stages/s1-c-portal/handoff.md",
+    "docs/development/stages/s1-c-portal/spec.md",
+    "docs/development/stages/s1-c-portal/test-assignment-s1-c-portal.json",
+    "frontend/src/features/portal/LocalRuns.tsx",
+    "frontend/tests/browser/local-runs.spec.ts"
+  ],
+  "recorded_at": "2026-11-27T17:03:25+08:00",
+  "checks": {
+    "workflow": "passed",
+    "status": "passed",
+    "access": "passed",
+    "browser_developer": "passed",
+    "browser_independent": "not run",
+    "baseline_browser_count": 8
+  },
+  "raw": [
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c-portal/dev-check-02/backend.log",
+      "sha256": "693092942c639cdbce87100014b8376578b07e3db2916deeaba455bace066c74"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c-portal/dev-check-02/generate.log",
+      "sha256": "fd1e58623343e300d4049ad5d1238d4ac720e3ea57080eded4a5520eabce4796"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c-portal/dev-check-02/web-final.log",
+      "sha256": "7f9e15ac62398bc6746884d0f4b498951d30bd81e81c436c08d1229daa3aae45"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c-portal/dev-check-02/browser.log",
+      "sha256": "db8ccced8d7821d6af8221083c10fb7ac8976a5ddde77ab724d75fbcc052d53d"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c-portal/dev-browser-02/result.json",
+      "sha256": "2fc06e5b4698073992335381c76a3c8eab35bd1c7ce10a8d05bcd62e3e44d6ec"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c-portal/dev-browser-02/browser.log",
+      "sha256": "e4388b218b980b0f9342e3ee7f150e1fdef2771263ec437c0c18ff0c141f42cd"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c-portal/dev-browser-02/postgres-stop.log",
+      "sha256": "3589d2bd01f8295cc7c9ec3f5e07625fcd347ccb6f33f2d80edafe5f5217c1fb"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c/s1-c-portal-queue-verify-01/result.json",
+      "sha256": "02ccee1d2ce929fee6746e499d297f441748701fe1f951e4832b3ad713efcfea"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c/s1-c-portal-queue-verify-01/postgres-stop.log",
+      "sha256": "3589d2bd01f8295cc7c9ec3f5e07625fcd347ccb6f33f2d80edafe5f5217c1fb"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c-portal/verify-portal-local.py",
+      "sha256": "ed32067c3d2464c252f53de0d67cd79663db775e856f6bcfc3602ea06d9af3d9"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c-portal/dev-browser-02/browser/local-runs-登记版本的草稿可重试、刷新、完成和取消/local-run-done-390.png",
+      "sha256": "d3152a12be0a3018d8ecab25afdccd8de4554f9f84eb8134a1130b6a72b8e479"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c-portal/dev-browser-02/browser/local-runs-登记版本的草稿可重试、刷新、完成和取消/local-run-queued-390.png",
+      "sha256": "020d5d0ce8af3ae827c7d2629da355f0529819c6fc38393465016266af812391"
+    }
+  ]
+}

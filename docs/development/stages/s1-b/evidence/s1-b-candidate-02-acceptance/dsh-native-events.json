@@ -1,0 +1,113 @@
+{
+  "request_id": "01ee1b6d-982f-584d-8d43-2a17f2cd9d76",
+  "session_id": "session-0f697364-9a7c-4d5a-8ef5-bd79d927ae3f",
+  "workspace": "E:\\Codex存储\\评测集中台",
+  "turn_id": "14",
+  "start_seq": 6221,
+  "input_seq": 6224,
+  "end_seq": 6619,
+  "native_input_count": 1,
+  "actual_model": {
+    "provider": "workbuddy",
+    "model": "deepseek-v4.1-flash",
+    "assistant_messages": 38,
+    "first_message_seq": 6226,
+    "last_message_seq": 6616
+  },
+  "effective_reasoning": {
+    "effort": "max",
+    "previous_config_seq": 5767,
+    "subsequent_config_changes": 0
+  },
+  "preflight_candidate_check": [
+    6236,
+    6239
+  ],
+  "last_candidate_check": 6560,
+  "checkpoints": [
+    6293,
+    6575
+  ],
+  "browser": {
+    "first_visit": {
+      "seq": 6405,
+      "first_response": 403,
+      "loading": false,
+      "challenges": 0,
+      "login_href": "/registry-access"
+    },
+    "top_level_login": {
+      "seq": 6416,
+      "challenges": 1,
+      "final_path": "/portal/catalog",
+      "member_listed": true
+    },
+    "selection_refresh": {
+      "seq": 6423,
+      "selected_url": "?project=tradeagent&agent=research&version=source-aab5e7aecd0c",
+      "stable_digest": true,
+      "no_private_fields": true
+    },
+    "retry_after_503": {
+      "seq": 6430,
+      "recovered": true
+    },
+    "no_member": {
+      "seq": 6450,
+      "visible": true,
+      "sample_navigation": true
+    },
+    "native_390": {
+      "seq": 6464,
+      "width": 390,
+      "scroll_width": 390,
+      "tab_order": [
+        "A|跳到工作区",
+        "A|KEI",
+        "BUTTON|查找评测集Ctrl K",
+        "A|首页",
+        "A|目录",
+        "A|评测集",
+        "A|草稿",
+        "A|首页",
+        "A|资产目录",
+        "INPUT|",
+        "A|财报问答评测集FIN-SET-01 ",
+        "A|客服质检评测集CS-SET-01 ·",
+        "BUTTON|重新检查",
+        "A|KEI Fabric",
+        "BODY|跳到工作区KEIFabric评测工作",
+        "A|跳到工作区"
+      ]
+    },
+    "viewed_images": [
+      {
+        "seq": 6471,
+        "basename": "first-visit-signin.png"
+      },
+      {
+        "seq": 6473,
+        "basename": "after-signin.png"
+      },
+      {
+        "seq": 6475,
+        "basename": "empty-operator.png"
+      },
+      {
+        "seq": 6477,
+        "basename": "empty-operator-390.png"
+      },
+      {
+        "seq": 6481,
+        "basename": "registry-503.png"
+      },
+      {
+        "seq": 6539,
+        "basename": "registry-selected-1440.png"
+      }
+    ]
+  },
+  "return_seq": 6591,
+  "native_queue_id": "01a21bc8-0d8d-7613-974b-ca3029923636",
+  "log_sha256": "896685b904b55aeadc9a62957e3bc0fa4887cf1a5c5522d8903e3c4e8ec61fa0"
+}

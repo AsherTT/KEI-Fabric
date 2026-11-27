@@ -1,0 +1,254 @@
+{
+  "schema": 1,
+  "digest_format": "For each member, SHA-256 over ordered UTF-8 relative paths, NUL, hexadecimal file SHA-256 and LF",
+  "sources": {
+    "mattpocock-zh": "vinvcn/mattpocock-skills-zh-CN@5b57718666917f8a6a0ff3066ae8d5ec386baef4",
+    "huashu-design": "alchaincyf/huashu-design@e8d1148a80d5a281d4247cffe320add3df017928",
+    "impeccable": "pbakaus/impeccable@c1e0e5492fbb524f5df84d635ecfae7dc438ec45",
+    "ui-ux-pro-max": "nextlevelbuilder/ui-ux-pro-max-skill@6ae86f61f520d6ca229d2f40e070410638c908c5",
+    "shadcn": "shadcn-ui/ui@dd41d19e2f80ff6891951f7ced74c2c9a650b065",
+    "context-handoff": "KEICurator fixed distribution + KEI Fabric project command-hook preflight",
+    "common_project_skills": {
+      "path": "E:/Codex存储/通用技能",
+      "members": [
+        "codex-dsh-report-relay",
+        "context-handoff",
+        "dsh-context-handoff"
+      ]
+    }
+  },
+  "members": {
+    "LICENSE-mattpocock.txt": {
+      "files": 1,
+      "bytes": 1089,
+      "sha256": "6d9be6885a19142d01c7d0f9d2734fbdcbcce790d8c661c70c30c5ee6ce22e36"
+    },
+    "ask-matt": {
+      "files": 3,
+      "bytes": 17117,
+      "sha256": "2f3bbaea39cf92f8f0b367146ca8f31ec222d5c9c0a7512f15462d459e759e88"
+    },
+    "chief-of-staff": {
+      "files": 2,
+      "bytes": 4076,
+      "sha256": "29a67c70c20a52f432aae17953c320c97a35a567fa7016622799e685f4c05a86"
+    },
+    "claude-handoff": {
+      "files": 2,
+      "bytes": 1501,
+      "sha256": "b48d407c701e0e2cba6b0a1d85ce91ed8d848dbec89326b715accafb630be6b8"
+    },
+    "code-review": {
+      "files": 2,
+      "bytes": 6563,
+      "sha256": "196ffda0cedee6352d3b0b837f24ac09cee819dfb95128051c8159cfeb56e57e"
+    },
+    "codebase-design": {
+      "files": 4,
+      "bytes": 11311,
+      "sha256": "c91f3b5e4229f6774d134c0b5064b621c72d36635d5f22e920ba01bb8a3c4768"
+    },
+    "codex-dsh-report-relay": {
+      "files": 7,
+      "bytes": 29406,
+      "sha256": "060ab75d0d66c5458623ebf33c883a80cba2772b08b325c9a86bbde3a7c97ef6"
+    },
+    "context-handoff": {
+      "files": 8,
+      "bytes": 63842,
+      "sha256": "b7a8f7780963c9016c6c522ad74e0d6213b51e392297520381bc98b69d78628a"
+    },
+    "diagnosing-bugs": {
+      "files": 3,
+      "bytes": 10068,
+      "sha256": "86a66acc1539187f788013e1b57a4b254dabfb889e66feb859b8e3ddfba08d20"
+    },
+    "domain-modeling": {
+      "files": 4,
+      "bytes": 7855,
+      "sha256": "ee21c626c7409664aace814d361373ea7a383b3c9b4e39b253047748af4c161b"
+    },
+    "dsh-context-handoff": {
+      "files": 8,
+      "bytes": 31700,
+      "sha256": "f15557f45dc5581bc5d9de377257dfacdc8b639433bfc309225f9b7435f257b3"
+    },
+    "git-guardrails-claude-code": {
+      "files": 3,
+      "bytes": 2931,
+      "sha256": "378d76c3395a01c2b2bb846118740bc80dd429133c941129b4ddbc9880d220bd"
+    },
+    "grill-me": {
+      "files": 2,
+      "bytes": 301,
+      "sha256": "a3d517a30e5010e5c3aad7e42206c1da0f59416eaabfc16cb60f9de1def551d4"
+    },
+    "grill-with-docs": {
+      "files": 2,
+      "bytes": 411,
+      "sha256": "2b1a5cbb72b9f7e153412b3bec9fa465528244c1027dcacb77f3363a5e71147e"
+    },
+    "grilling": {
+      "files": 2,
+      "bytes": 2108,
+      "sha256": "585e004d1b14eb73bfd7f207aecaeb6dadd6b360e42cf9e87e2a0f72f99e017c"
+    },
+    "handoff": {
+      "files": 2,
+      "bytes": 1021,
+      "sha256": "ad66d9f7ec9aa59d6d03dc01a8a62e443bb9cb1a07e4078b365fa73ccd181e83"
+    },
+    "huashu-design": {
+      "files": 445,
+      "bytes": 43450899,
+      "sha256": "df945c5a4f68ead80e49bae83e3892c0ded4a60fb4f021b4acb8704f8f335f6a"
+    },
+    "impeccable": {
+      "files": 64,
+      "bytes": 2280854,
+      "sha256": "83cca2252fdf55f2fb1572433f929484585a7661ffc76b49109a5745894afc9a"
+    },
+    "implement": {
+      "files": 2,
+      "bytes": 767,
+      "sha256": "a008d4ef0fca17576e59cb281eca7ba38a423bab9ada2f89a69e16b621d1b71f"
+    },
+    "implement-spec": {
+      "files": 2,
+      "bytes": 2892,
+      "sha256": "a6de084a11932d2fb6801d161cae5c0483c2e8513c5c34f4f031e4d6ee9efdfd"
+    },
+    "improve-codebase-architecture": {
+      "files": 3,
+      "bytes": 12617,
+      "sha256": "25113bf85481567db870fef2f53d26928059b721b07dfd39449bcf069ca09a0b"
+    },
+    "loop-me": {
+      "files": 2,
+      "bytes": 2727,
+      "sha256": "c54c44aa4a85168da91a7dcbd9c7e953b447b4bc7613359b9752d213c0f24f64"
+    },
+    "migrate-to-shoehorn": {
+      "files": 2,
+      "bytes": 2988,
+      "sha256": "26df417c36f9acfa2316d7239feac46656bc6a5413fac9f68fd8979587c0c4c1"
+    },
+    "pr": {
+      "files": 3,
+      "bytes": 4756,
+      "sha256": "9f1aadd52f6bef0c40821cf2c80d1aa453c33ac0b48880ee394386e45eef1278"
+    },
+    "prototype": {
+      "files": 4,
+      "bytes": 15371,
+      "sha256": "1d0d6c9fcb79b65c03fbe5a7f300a5e3c304051647205dfa15d64db216d4ab9b"
+    },
+    "research": {
+      "files": 2,
+      "bytes": 842,
+      "sha256": "19d3020ec7d8d64b896fe4c3d02a086a7396686d49fce03ed73458b7f928fd52"
+    },
+    "retro": {
+      "files": 2,
+      "bytes": 4462,
+      "sha256": "9a3025eb47050c2142ba68b0cdef28f0a348a7077d67d66762df13580d3cb65a"
+    },
+    "scaffold-exercises": {
+      "files": 2,
+      "bytes": 3796,
+      "sha256": "74874e565297e55367f356eb15aefd13e0fb7bae5fda6d8968b89755a5b02bff"
+    },
+    "setup-matt-pocock-skills": {
+      "files": 7,
+      "bytes": 21712,
+      "sha256": "00caf70a88ce2fd1b77eebea763caadbea73d67a7dcca19e0bcf30d40bc73e19"
+    },
+    "setup-pre-commit": {
+      "files": 2,
+      "bytes": 2408,
+      "sha256": "188b425ee201fe2800166fc6a278281d833e9be3ba04bc45d424f1379034b00f"
+    },
+    "setup-ts-deep-modules": {
+      "files": 3,
+      "bytes": 11246,
+      "sha256": "19f2f730bb53a16c7291158eece3930a57e1ae755115e3153579249c0b2dba5a"
+    },
+    "shadcn": {
+      "files": 22,
+      "bytes": 159746,
+      "sha256": "86f244fb2d2d9649b6960260dd2879d06461fff6b894b38ecf62e56f6ea9a253"
+    },
+    "tdd": {
+      "files": 4,
+      "bytes": 7359,
+      "sha256": "a574bf2be5f33d949b8c7c872a10934b99a5604af1316704642146d61a04702e"
+    },
+    "teach": {
+      "files": 6,
+      "bytes": 17740,
+      "sha256": "35a62630c766d499060cc0f373cbce11f46752cc029844933bdc7fe395f19732"
+    },
+    "to-questionnaire": {
+      "files": 2,
+      "bytes": 3072,
+      "sha256": "7f5378412610c1295ebe4dd0587254c1709653dbcf1c07661b04db87883f1305"
+    },
+    "to-spec": {
+      "files": 2,
+      "bytes": 2803,
+      "sha256": "647d4aa87159ad2b26ca901fa95565fd3c6c8190f06d5765ef06c97539a91e81"
+    },
+    "to-tickets": {
+      "files": 2,
+      "bytes": 5709,
+      "sha256": "bab6bb301f87d26fb3ba606a7f43bc0a03a469c0e85ea8835d3cc84d577bdb4a"
+    },
+    "triage": {
+      "files": 4,
+      "bytes": 18936,
+      "sha256": "06f73cb351858af481b4dcd957fdd6ca8b4969a9de3d3a767ec2fb1a31a58661"
+    },
+    "ui-ux-pro-max": {
+      "files": 76,
+      "bytes": 3611761,
+      "sha256": "5c03065804bf5c679c0272f4fb7d0ddc13f04d872daf684026b10dc7246be2be"
+    },
+    "wait-what": {
+      "files": 2,
+      "bytes": 641,
+      "sha256": "2ab946fe409fd514ade511de5078c3a5ffbbc376dc0537e57cad32506a5066ad"
+    },
+    "wayfinder": {
+      "files": 2,
+      "bytes": 12290,
+      "sha256": "de1e330b84239073629c6838445b39cb34ad58938bb8f0d91555e77a40032779"
+    },
+    "wizard": {
+      "files": 3,
+      "bytes": 13834,
+      "sha256": "014d4d55daed9c49b02c0f6b1351618601a40d7c3e5d26c456f99066be2c19ed"
+    },
+    "writing-beats": {
+      "files": 2,
+      "bytes": 5264,
+      "sha256": "34f34af5d7c66a00a530a237562c5771ebdfeca3a47b5649cc7d38b196c095ba"
+    },
+    "writing-for-agents": {
+      "files": 3,
+      "bytes": 13909,
+      "sha256": "90ea259ad48f99ab31e2943407207a6d78d6f447955c4f3c80118d0ee6243304"
+    },
+    "writing-fragments": {
+      "files": 2,
+      "bytes": 3694,
+      "sha256": "15667097b18e32619487d09d9c9c85b61ce57582715ff70b39826d0e81c0ed9d"
+    },
+    "writing-shape": {
+      "files": 2,
+      "bytes": 6175,
+      "sha256": "9604fcacca6435c2f3f90b0bb6f7b166a50bcefb38096443b36134babb5862ca"
+    }
+  },
+  "upstream_members": {},
+  "previous_members": {}
+}

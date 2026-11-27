@@ -1,0 +1,36 @@
+{
+  "request_id": "a5319ae2-dc98-5d52-8f8f-ef76789f7811",
+  "stage": "S1.1",
+  "candidate_sha256": "ce35b4faf6f8c0071e917bc61034b495d69066a4876763b4e5890a616016c028",
+  "actor": "codex-s1-a-review",
+  "session_id": "01a218ad-234f-74f1-b713-0242d4380705",
+  "turn_id": "01a2191b-645b-7ef3-8daf-37352809d028",
+  "test_receipt_sha256": "5f03ec37343217040435b873639e65e37ca06bad96dee720821e95412e55bf1d",
+  "verdict": "passed",
+  "evidence": [
+    {
+      "path": "docs/development/stages/s1/reports/s1-a-candidate-01-codex-review.md",
+      "sha256": "fbadc3ced8a8da02ce7865bd5b7c4518a4bfd6a27f92347c1b38b4114d36d82f"
+    },
+    {
+      "path": "docs/development/stages/s1/evidence/s1-a-candidate-01-acceptance/execution-evidence.json",
+      "sha256": "bf6a048378cd537683e3c5bb05a19c6c8290596a229918fb3dd60c0ec635b689"
+    },
+    {
+      "path": ".tmp/collaboration-relay/requests/a5319ae2-dc98-5d52-8f8f-ef76789f7811/codex-received.json",
+      "sha256": "6ba0458024e2480cd05fa7db0603e2ad203162c0d1189fb996ff574b741caa17"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-a/codex-review-candidate-01/projection-loop.json",
+      "sha256": "72b55f103c9549b89264983e8958d95a498f790c98923f0c56f2f692fae04b46"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-a/codex-review-candidate-01/drawer-escape.log",
+      "sha256": "75ffa7acfc2f5365d7eaa8d61461500b022c1eaf2e6ee79b58429d14e13f29fd"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-a/codex-review-candidate-01/browser-artifacts/drawer-390px-来源快照和证据抽屉按打开的逆序关闭/escape-restores-drawer.png",
+      "sha256": "1dbffee734dc1b7d1f8959d08093fd55d6dfe44b7fd7a0ab1f11f3e06869107b"
+    }
+  ]
+}

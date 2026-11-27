@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "state_revision": 15,
+  "branch": "dev",
+  "head": "7508bae79caf0d2aa9365c60c3cc1a52a6889f0c",
+  "actors": {
+    "codex-dev": {
+      "model_family": "gpt",
+      "session_id": "01a20c04-15b9-7482-b566-4cf6111748fb",
+      "identity": "unverified",
+      "identity_evidence": null
+    },
+    "codex-tmpdir-fix": {
+      "model_family": "gpt",
+      "session_id": "01a2132a-5fe6-7ff0-acdc-7cf5a7d4b41a",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s0/evidence/candidate-05-acceptance/codex-identity.json",
+        "sha256": "e5543974e51939215723f73d85d27cbe144bad284d5f74a2364e836e5932f8b1"
+      }
+    },
+    "deepseek-native-c05": {
+      "model_family": "deepseek",
+      "session_id": "session-0f697364-9a7c-4d5a-8ef5-bd79d927ae3f",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s0/evidence/candidate-05-acceptance/dsh-identity.json",
+        "sha256": "aa1bc9b252d5d41319505d4de8607d8c11fd3eef964a303cfd288859006758bb"
+      }
+    }
+  },
+  "tasks": [
+    {
+      "stage": "S0.1",
+      "title": "工程底座与首页、Portal 可操作原型",
+      "state": "accepted",
+      "spec": {
+        "path": "docs/development/stages/s0/spec.md",
+        "sha256": "b2bc233dd813391250311c05996b9a9e3216f6bb32699b27a7d00f2184152418"
+      },
+      "handoff": "docs/development/stages/s0/handoff.md",
+      "candidate_id": "candidate-05",
+      "base": "7508bae79caf0d2aa9365c60c3cc1a52a6889f0c",
+      "head": "7508bae79caf0d2aa9365c60c3cc1a52a6889f0c",
+      "implementation": {
+        "path": "docs/development/stages/s0/evidence/candidate-05.json",
+        "sha256": "20a766d17f8153a964700aa0b57ff279a6308e8b40b360eed85f67519ec5349e"
+      },
+      "developers": [
+        "codex-dev",
+        "codex-tmpdir-fix"
+      ],
+      "required_checks": [
+        "api",
+        "web",
+        "browser",
+        "collaboration",
+        "packaging-config"
+      ],
+      "test": {
+        "status": "passed",
+        "actor": "deepseek-native-c05",
+        "receipt": {
+          "path": "docs/development/stages/s0/evidence/candidate-05-acceptance/independent-test.json",
+          "sha256": "3e372b28cfd7a7eb41c8d234bc11ad3c9b08e2f908d3df6919f7eb431e427bbf"
+        },
+        "reason": null
+      },
+      "review": {
+        "status": "passed",
+        "actor": "codex-tmpdir-fix",
+        "receipt": {
+          "path": "docs/development/stages/s0/evidence/candidate-05-acceptance/codex-review.json",
+          "sha256": "2b26451609d011d8a4d7a3237938525acaab88b155d6805fab8eb99441334f0a"
+        }
+      },
+      "tester_family": "deepseek",
+      "replacement_authorization": {
+        "path": "docs/development/stages/s0/evidence/test-assignment-revision-14.json",
+        "sha256": "24d2e051340bd0213d14def2f9d4ab97dfb1a5ecc813a649483d0e2b3f5288fb"
+      },
+      "next_action": "进入 S0 收口，对同一 candidate-05 完成全量证据与 Standards、Spec 双轴审查。",
+      "notes": [
+        "本次实测和技术复核均依据实际宿主、模型、会话与轮次登记。",
+        "candidate-05 的 S0.1 五项通过。大型阶段仍需同候选全量与双轴，再交用户简要人审。",
+        "S1-A 以用户定稿 8211 版移植。"
+      ]
+    }
+  ],
+  "milestones": []
+}

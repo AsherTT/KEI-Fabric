@@ -1,0 +1,294 @@
+{
+  "session_id": "session-0f697364-9a7c-4d5a-8ef5-bd79d927ae3f",
+  "workspace": "E:/Codex存储/评测集中台",
+  "turns": [
+    {
+      "turn": 20,
+      "logical_request": "a719a9ed-a769-513b-8642-975fdfea57ff",
+      "start": {
+        "seq": 7948,
+        "time": 1795775605047,
+        "type": "turn/start",
+        "sha256": "2cce73bc7e65a6ade716cf74ddbf76e467766cf5a2c74bc3de9e060dd6c1a27d"
+      },
+      "end": {
+        "seq": 8354,
+        "time": 1795777622810,
+        "type": "turn/end",
+        "sha256": "dacf765cbfaf862ca84e6cf3fc425751dcdb3986cd13d4e9a92c9403436d7467",
+        "kind": "error",
+        "http_status": 502
+      },
+      "input": {
+        "seq": 7951,
+        "time": 1795775605078,
+        "type": "user/message",
+        "sha256": "3c28a3e7cfc5d063383a8652f7ee548307aca8f8dc1ae67a74711bc1e2e04c80"
+      },
+      "source_kind": "user",
+      "first_response": {
+        "seq": 7956,
+        "time": 1795775916359,
+        "type": "assistant/message",
+        "sha256": "153c0752a64261a05493414e876eab30e52f40ccee5f3910e76e87eea942a308"
+      },
+      "responses": 34,
+      "model": "deepseek-v4.1-flash",
+      "provider": "trae"
+    },
+    {
+      "turn": 21,
+      "logical_request": "a719a9ed-a769-513b-8642-975fdfea57ff",
+      "start": {
+        "seq": 8357,
+        "time": 1795778189239,
+        "type": "turn/start",
+        "sha256": "f516a17e305a7e627c8db8d853085a3bc96db5300b3cae414b43777932e58886"
+      },
+      "end": {
+        "seq": 8485,
+        "time": 1795779057699,
+        "type": "turn/end",
+        "sha256": "a1b0b9f03ad62cfc7d46eae492f09921a3719256dbae3a9d15c162e668c5c212",
+        "kind": "completed",
+        "http_status": null
+      },
+      "input": {
+        "seq": 8360,
+        "time": 1795778189266,
+        "type": "user/message",
+        "sha256": "ee5901452be92d6aa0eb9d505103a8371a913b8a029fa5c424c18ad2ad14dd6f"
+      },
+      "source_kind": "retry",
+      "first_response": {
+        "seq": 8362,
+        "time": 1795778281717,
+        "type": "assistant/message",
+        "sha256": "0b1a2cea6da2b1ddccdd3cf8c639862b29b636397d0211f947c78cd3abeeaa98"
+      },
+      "responses": 13,
+      "model": "deepseek-v4.1-flash",
+      "provider": "trae"
+    },
+    {
+      "turn": 22,
+      "logical_request": "bfd3d87f-4201-501b-8466-961369e3df26",
+      "start": {
+        "seq": 8487,
+        "time": 1795779547988,
+        "type": "turn/start",
+        "sha256": "a1a711fcecd434befb62f615d9401285d5b019fc90c02c7173c154bddaf81147"
+      },
+      "end": {
+        "seq": 8703,
+        "time": 1795780261113,
+        "type": "turn/end",
+        "sha256": "c940b1bad5bb9a14aa5cdcf5f99abe80084abc279991400092c95cc20052df54",
+        "kind": "completed",
+        "http_status": null
+      },
+      "input": {
+        "seq": 8490,
+        "time": 1795779548014,
+        "type": "user/message",
+        "sha256": "2a4e6f50f71e14e011b1fd7fa62650aa15eb95f48b1429b7500789ce0c17a4fa"
+      },
+      "source_kind": "user",
+      "first_response": {
+        "seq": 8492,
+        "time": 1795779556103,
+        "type": "assistant/message",
+        "sha256": "eacd0e729361df1808f27b8a5f37dc0abd7d930c306240172acc702b2306887d"
+      },
+      "responses": 20,
+      "model": "deepseek-v4.1-flash",
+      "provider": "trae"
+    }
+  ],
+  "browser_supplement": [
+    {
+      "seq": 8588,
+      "time": 1795779794725,
+      "type": "tool/ptc-dispatch",
+      "sha256": "ebddac61bbec843653a951cdadd30409acdf373d61b48f6eb33c2f8e4199e1dd",
+      "topics": [
+        "Runtime.consoleAPICalled",
+        "Runtime.exceptionThrown",
+        "Log.entryAdded",
+        "Network.responseReceived"
+      ],
+      "facts": {
+        "steps": [
+          {
+            "tag": "start",
+            "iw": 980,
+            "sw": 980,
+            "ok": false
+          },
+          {
+            "tag": "catalog",
+            "iw": 390,
+            "sw": 390,
+            "ok": true
+          }
+        ],
+        "events": [
+          {
+            "source": "Log.entryAdded",
+            "level": "error",
+            "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+            "url": "/api/v1/projects"
+          },
+          {
+            "source": "Runtime.consoleAPICalled",
+            "level": "info",
+            "text": "S1D-REG-CONSOLE-MARKER"
+          }
+        ],
+        "net": [
+          "403 /api/v1/projects",
+          "200 /api/v1/health"
+        ],
+        "markerSeen": true
+      }
+    },
+    {
+      "seq": 8599,
+      "time": 1795779817045,
+      "type": "tool/ptc-dispatch",
+      "sha256": "a3626de90592294e1c4615487e38b9ec41edef106c002cb03287fe7c77354712",
+      "topics": [
+        "Runtime.consoleAPICalled",
+        "Runtime.exceptionThrown",
+        "Log.entryAdded",
+        "Network.responseReceived"
+      ],
+      "facts": {
+        "steps": [
+          {
+            "tag": "before-signin",
+            "iw": 390,
+            "sw": 390,
+            "ok": true
+          },
+          {
+            "tag": "signed-in",
+            "iw": 390,
+            "sw": 390,
+            "ok": true
+          },
+          {
+            "tag": "history-normal",
+            "iw": 390,
+            "sw": 390,
+            "ok": true
+          },
+          {
+            "tag": "history-loaded",
+            "iw": 390,
+            "sw": 390,
+            "ok": true
+          }
+        ],
+        "events": [],
+        "net": [
+          "200 /api/v1/health",
+          "200 /api/v1/projects",
+          "200 /api/v1/health",
+          "200 /api/v1/projects/reg-check/runs"
+        ]
+      }
+    },
+    {
+      "seq": 8606,
+      "time": 1795779842898,
+      "type": "tool/ptc-dispatch",
+      "sha256": "a5fdf1f5614879a033139c9bff0e0693401c3d8fb9c948b51ce871864d08845a",
+      "topics": [
+        "Runtime.consoleAPICalled",
+        "Runtime.exceptionThrown",
+        "Log.entryAdded",
+        "Network.responseReceived",
+        "Fetch.fulfillRequest"
+      ],
+      "facts": {
+        "steps": [
+          {
+            "tag": "before-inject",
+            "iw": 390,
+            "sw": 390,
+            "ok": true
+          },
+          {
+            "tag": "injected",
+            "iw": 390,
+            "sw": 390,
+            "ok": true
+          },
+          {
+            "tag": "before-retry",
+            "iw": 390,
+            "sw": 390,
+            "ok": true
+          },
+          {
+            "tag": "recovered",
+            "iw": 390,
+            "sw": 390,
+            "ok": true
+          }
+        ],
+        "events": [
+          {
+            "phase": "inject",
+            "source": "Log.entryAdded",
+            "level": "error",
+            "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+            "url": "/api/v1/projects/reg-check/runs"
+          }
+        ],
+        "net": [
+          "200 /api/v1/health",
+          "503 /api/v1/projects/reg-check/runs",
+          "200 /api/v1/projects/reg-check/runs"
+        ],
+        "recovered": {
+          "statuses": [
+            "200 /api/v1/health",
+            "503 /api/v1/projects/reg-check/runs",
+            "200 /api/v1/projects/reg-check/runs"
+          ],
+          "events": [],
+          "text": "跳到工作区 KEI Fabric 查找评测集 首页 资产目录 运行历史 运行历史 reg-check 最近运行 最多 50 条 运行编号 Agent 版本 提交时间 状态 6aa8400d runner · v1 2026/11/27 19:40:27 已排队 本地运行记录 API 连接 已连接 · kei-fabric 重新检查 KEI Fabric",
+          "hasRun": true
+        }
+      }
+    }
+  ],
+  "reviewed_supplement_images": [
+    {
+      "seq": 8613,
+      "time": 1795779851512,
+      "type": "tool/ptc-dispatch",
+      "sha256": "d30e0ba9bac2d97ad415036c9da48a8dfe3df7da40a4f0d1d8a0d0dba7624b16",
+      "image": "02-history-normal-390.png",
+      "shown": true
+    },
+    {
+      "seq": 8615,
+      "time": 1795779851524,
+      "type": "tool/ptc-dispatch",
+      "sha256": "bb29dcc3059967eadb779a9417c3b2905101186efa99fa72e0a15c293a849e7f",
+      "image": "03-history-503-390.png",
+      "shown": true
+    },
+    {
+      "seq": 8617,
+      "time": 1795779851537,
+      "type": "tool/ptc-dispatch",
+      "sha256": "05705e40a8580f9b49f5f23507c344f6a72a8d55b629c924daa41c3ff065984d",
+      "image": "04-history-recovered-390.png",
+      "shown": true
+    }
+  ]
+}

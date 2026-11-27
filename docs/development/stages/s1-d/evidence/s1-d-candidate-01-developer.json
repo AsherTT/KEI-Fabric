@@ -1,0 +1,123 @@
+{
+  "stage": "S1.5",
+  "candidate_id": "s1-d-candidate-01",
+  "candidate": {
+    "path": "docs/development/stages/s1-d/evidence/s1-d-candidate-01.json",
+    "sha256": "3623d05ea702166308385d72efd16b15911698cd9c3fbab4c59357a6642a379f"
+  },
+  "frozen_copy": {
+    "path": "E:/Codex存储/KEI-Fabric-audits/s1-d/s1-d-candidate-01/manifest.json",
+    "sha256": "3623d05ea702166308385d72efd16b15911698cd9c3fbab4c59357a6642a379f"
+  },
+  "files": 120,
+  "implementation_delta_from_s1_4": [
+    "backend/src/kei_hub/api/runs.py",
+    "backend/src/kei_hub/modules/run_queue.py",
+    "backend/tests/test_run_queue.py",
+    "frontend/openapi.json",
+    "frontend/src/api/client.ts",
+    "frontend/src/api/generated.ts",
+    "frontend/src/features/portal/LocalRuns.tsx",
+    "frontend/src/features/portal/Portal.tsx",
+    "frontend/src/features/portal/ProjectRegistry.tsx",
+    "frontend/src/features/portal/RunHistory.tsx",
+    "frontend/src/features/portal/portal.css",
+    "frontend/src/features/portal/shared.tsx",
+    "frontend/tests/browser/local-runs.spec.ts"
+  ],
+  "checks": {
+    "backend_project": "passed",
+    "frontend_project": "passed",
+    "isolated_postgresql_queue": "passed",
+    "browser_regression": {
+      "passed": 8,
+      "skipped_then_run_separately": 2
+    },
+    "isolated_local_runs_and_history_browser": "passed",
+    "isolated_registry_browser": "passed"
+  },
+  "source_artifacts": [
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-d/developer-01/backend.log",
+      "sha256": "ca9264345e1fdf608da55e89c7fe52d81ed2d7a9c03e6443a5c19f89e86b31a5"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-d/developer-01/frontend-final.log",
+      "sha256": "e56b47cc0f4b044e46128f90ba68442c34623d030793b4664779d3e925523f1a"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-d/developer-01/browser-final.log",
+      "sha256": "696debc40c6cb0c48f8f5817b92be2dc87b80d81cac2b612727df8f08134dae3"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c/s1-d-developer-queue-01/result.json",
+      "sha256": "802c89dca4de083eb08daae261dc9eab999fda623d7faa09ee2f7c4022bc86f4"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c/s1-d-developer-queue-01/run-queue.log",
+      "sha256": "70abcba67d10102f29a93e60e62867c73079cf56fe872dccd7b098dc80082a4f"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c/s1-d-developer-queue-01/postgres-stop.log",
+      "sha256": "3589d2bd01f8295cc7c9ec3f5e07625fcd347ccb6f33f2d80edafe5f5217c1fb"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c-portal/s1-d-developer-browser-02/result.json",
+      "sha256": "79b21114ec38f307fc480fa163d861afb6f4bab7b3cac01aa843b505db4e6c3d"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c-portal/s1-d-developer-browser-02/browser.log",
+      "sha256": "9d994aa2b8c88812190c7277aee361dae9e0aa2cade5bd1f76b94ac2df641995"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c-portal/s1-d-developer-browser-02/postgres-stop.log",
+      "sha256": "3a6747065de8c2dbc66a6baa73d5ab09c2c03eb8851704f973ac4b886e6805f2"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-d/developer-01/registry-final/registry-regression/result.json",
+      "sha256": "7974009e27a60c4b989cd925f7ca9bb40e0ca315f8457dae512d8d6bfa007ba6"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-d/developer-01/registry-final/registry-regression/registry-spec.log",
+      "sha256": "177c25a6bf67ff8389cddbd2d37efa18a50beef73c43b1428e071f3928adec78"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-d/developer-01/registry-final/registry-regression/stop.log",
+      "sha256": "3a6747065de8c2dbc66a6baa73d5ab09c2c03eb8851704f973ac4b886e6805f2"
+    }
+  ],
+  "viewed_screenshots": [
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c-portal/s1-d-developer-browser-02/browser/local-runs-登记版本的草稿可重试、刷新、完成和取消/run-record-390.png",
+      "sha256": "8b5d5e4636d5fe1199490a99acb821f39936cc777713176d50fb4a81683e6584",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c-portal/s1-d-developer-browser-02/browser/local-runs-登记版本的草稿可重试、刷新、完成和取消/run-record-1440.png",
+      "sha256": "135b546b4009bed91bc64e46ae1ae7bae6409b8c4227d7831f8ae64fe7667cfa",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c-portal/s1-d-developer-browser-02/browser/local-runs-登记版本的草稿可重试、刷新、完成和取消/run-history-empty-390.png",
+      "sha256": "2f92712f0aed432de58a5594dc1a2b22554ba5e0c17ba5e86b272f28c50a8c79",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c-portal/s1-d-developer-browser-02/browser/local-runs-登记版本的草稿可重试、刷新、完成和取消/run-record-failure-390.png",
+      "sha256": "060de35c5cbe995b466af9f062d5bfa97483e5227be602f1e33e7cfabf769e77",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "isolated_ports_closed": [
+    18187,
+    59943,
+    62745,
+    62748,
+    62754,
+    62761
+  ]
+}

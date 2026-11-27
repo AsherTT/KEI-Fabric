@@ -1,0 +1,48 @@
+{
+  "stage": "S1",
+  "candidate": {
+    "path": "docs/development/stages/s1-close/evidence/s1-close-candidate-01.json",
+    "sha256": "f605d24a5cc9a4908cfba220daa0fa54aa90c5bcb0d862b29f52450c04fd9fb5"
+  },
+  "frozen_copy": {
+    "path": "E:/Codex存储/KEI-Fabric-audits/s1-close/s1-close-candidate-01/manifest.json",
+    "sha256": "f605d24a5cc9a4908cfba220daa0fa54aa90c5bcb0d862b29f52450c04fd9fb5"
+  },
+  "implementation_identity": "identical to accepted S1.5 on all implementation members",
+  "verified_implementation_members": 117,
+  "fixed_manifest_members": 125,
+  "previous_developer_checks": {
+    "path": "docs/development/stages/s1-d/evidence/s1-d-candidate-01-developer.json",
+    "sha256": "bd4d366bdacb80cfe314d286b8893646e179d434354f2de83e115763a18f0738"
+  },
+  "accepted_substage_records": [
+    {
+      "path": "docs/collaboration/history/revision-23.json",
+      "sha256": "7a0f9fe6f196495e49e28e94079206e87c03f330fec53749e28dad4d3a993ee4"
+    },
+    {
+      "path": "docs/collaboration/history/revision-30.json",
+      "sha256": "5b5efaf63c6a57c8c5434d03636d2d96c1ce12478a8436a54535c56bb56739a8"
+    },
+    {
+      "path": "docs/collaboration/history/revision-34.json",
+      "sha256": "fe4819f79a84570aeae52a1c95c5e15eafd317117dcfd7e862e18524f77d1e4b"
+    },
+    {
+      "path": "docs/collaboration/history/revision-38.json",
+      "sha256": "99d5798a93804f967144d5d3f4292990d618a2b400df61932aff075fb2d20473"
+    },
+    {
+      "path": "docs/collaboration/history/revision-42.json",
+      "sha256": "f07ff2e8224b295d8c9b16b7b78558ee2e8f0febec7ab24f7a955228f5c37aba"
+    }
+  ],
+  "comparison_scope": {
+    "path": "E:/Codex存储/KEI-Fabric-audits/s1-close/comparison/review-scope.json",
+    "sha256": "5e7c4c3c8a29fe32e99e0a4d8727d2716e40b49da9dfaac2076ca3195504428b"
+  },
+  "changes": {
+    "added": 44,
+    "modified": 17
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "actor": "codex-tmpdir-fix",
+  "session_id": "01a2132a-5fe6-7ff0-acdc-7cf5a7d4b41a",
+  "model_family": "gpt",
+  "source": "host_record",
+  "evidence": {
+    "path": "docs/development/stages/s0/evidence/candidate-05-acceptance/codex-native.json",
+    "sha256": "dcfd6c8bf1842a4d1b7ff9f8167ebdd48d0d34e35721d3984ff386ad139e2f87"
+  }
+}

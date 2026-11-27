@@ -1,0 +1,15 @@
+{
+  "request_id": "560c44c1-7b7b-5d71-8b20-023f289eb3cc",
+  "queue_message_id": "01a218c2-1cb0-70b2-b1b5-2d0085af2930",
+  "target": "01a218ad-234f-74f1-b713-0242d4380705",
+  "queue_rows": 1,
+  "native_user_input_count": 0,
+  "delivery": "native_queue_pending",
+  "report_sha256": "a5d61b646772966b271abcf1c649e8d242805ee43226901880285c56687a1ec1",
+  "review_turn": "01a218ad-240f-7253-a68e-4d5cf9749693",
+  "review_model": "gpt-6.2-sol",
+  "review_effort": "max",
+  "review_turn_timestamp": "2026-11-26T16:25:31.598Z",
+  "codex_log_file": "rollout-2026-11-27T00-25-29-01a218ad-234f-74f1-b713-0242d4380705.jsonl",
+  "codex_log_sha256": "7d76ba76f30048d600b03850c3af52bd5948ce5c945a98765c3bba7f89ad93ed"
+}

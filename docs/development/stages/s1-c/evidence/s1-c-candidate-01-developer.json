@@ -1,0 +1,88 @@
+{
+  "candidate": "s1-c-candidate-01",
+  "head": "7508bae79caf0d2aa9365c60c3cc1a52a6889f0c",
+  "spec": {
+    "path": "docs/development/stages/s1-c/spec.md",
+    "sha256": "c31a46d563338f146fb638bf9263512aaa3f48d55483a6bb3ab3fcb25fda68d6"
+  },
+  "manifest": {
+    "path": "docs/development/stages/s1-c/evidence/s1-c-candidate-01.json",
+    "sha256": "e94ab4bb420a3b88b38e92b53828753ba41284855fda7e87ddb9bfa6f601c716"
+  },
+  "frozen_copy": {
+    "path": "E:/Codex存储/KEI-Fabric-audits/s1-c/s1-c-candidate-01/manifest.json",
+    "sha256": "e94ab4bb420a3b88b38e92b53828753ba41284855fda7e87ddb9bfa6f601c716"
+  },
+  "members": 117,
+  "created": [
+    "backend/migrations/versions/0002_evaluation_runs.py",
+    "backend/src/kei_hub/api/runs.py",
+    "backend/src/kei_hub/modules/run_queue.py",
+    "backend/src/kei_hub/modules/run_worker.py",
+    "backend/tests/test_run_queue.py",
+    "docs/development/stages/s1-c/handoff.md",
+    "docs/development/stages/s1-c/spec.md",
+    "docs/development/stages/s1-c/test-assignment-s1-c.json",
+    "scripts/collaboration/dispatch_review.mjs",
+    "scripts/collaboration/test_dispatch_review.mjs"
+  ],
+  "changed": [
+    "backend/migrations/env.py",
+    "backend/src/kei_hub/api/app.py",
+    "frontend/openapi.json",
+    "frontend/src/api/generated.ts"
+  ],
+  "developer": {
+    "path": "docs/development/stages/s1-c/evidence/s1-c-candidate-01-codex-identity.json",
+    "sha256": "c442ffa8f5c8963a1567e729410de77564c4dd54a53bc4214aea7190e29f8cfe"
+  },
+  "recorded_at": "2026-11-27T16:03:28+08:00",
+  "checks": {
+    "migration": "passed",
+    "submit": "passed",
+    "worker": "passed",
+    "access": "passed",
+    "contract": "passed",
+    "frontend_regression_count": 8,
+    "dispatch_retry_unit_count": 3,
+    "independent": "not run"
+  },
+  "raw": [
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c/dev-pg-02/result.json",
+      "sha256": "bcfbc411b7e86e9be232a981275a6b8ba5e902b4f67f4fbc6570840e77170505"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c/dev-pg-02/run-queue.log",
+      "sha256": "70abcba67d10102f29a93e60e62867c73079cf56fe872dccd7b098dc80082a4f"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c/dev-pg-02/postgres-stop.log",
+      "sha256": "3589d2bd01f8295cc7c9ec3f5e07625fcd347ccb6f33f2d80edafe5f5217c1fb"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c/dev-check-02/backend.log",
+      "sha256": "6389e3f38a0a85428189e07d269a20aca7c7a1afadf234018d6415b21a91b3bf"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c/dev-check-02/generate.log",
+      "sha256": "e5c1fff07b9c35cda0ac3600fc2665d40e0e9d12f81c60e03dd421a86ee8f972"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c/dev-check-02/web.log",
+      "sha256": "e3366e69b459526e35e40d4e61badf1d20a9963ecce5c3d8e6618e75508d8514"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c/dev-check-02/browser.log",
+      "sha256": "4b7c0cab3bd204c655235d5cc4534fa6b7be00914d6dd5b5076763896d3a1b6f"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c/dev-check-02/dispatch-retry.log",
+      "sha256": "03061120b94aed9c960d7b419ab6375e312f2de962e37faf379f209de7aaa153"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c/verify-local-queue.py",
+      "sha256": "6ba00a7b726bd92ec596d3618d326f3344e67ce6b2dca5e54e87148ea0b01114"
+    }
+  ]
+}

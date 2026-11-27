@@ -1,0 +1,80 @@
+{
+  "stage": "S0.1",
+  "candidate": "candidate-04",
+  "request": "7c4cb5db-87d6-5fb8-8690-3ae33337b4ca",
+  "candidate_sha256": "2293d8f047f529331c77f12d1fdce6b1d422401aa371105f9954b83b184145e4",
+  "verified_candidate_files": 74,
+  "source_report": {
+    "path": "docs/development/stages/s0/reports/deepseek-candidate-04-relay-review.md",
+    "sha256": "320f03ff242ffa4afad0c4b90e5a17d8accfb936b05455bb6ac6c7e92988c6fc"
+  },
+  "source_directory": "E:\\Codex存储\\KEI-Fabric-audits\\s0\\dsh-review-candidate-04",
+  "evidence_list_sha256": "fc675466bc5257d37255f44eeb10b60f59c6bb974401a9c2872daf2bf121f03d",
+  "verified_source_artifacts": 22,
+  "verified_checks": [
+    "api",
+    "web",
+    "browser",
+    "collaboration",
+    "packaging-config"
+  ],
+  "lock_install_event": {
+    "native_dsh_turn": 5,
+    "sequence": 2521,
+    "npm_exit": 0,
+    "uv_exit": 0,
+    "workspace": "E:\\Codex存储\\评测集中台",
+    "candidate": "candidate-04"
+  },
+  "dsh": {
+    "session": "session-0f697364-9a7c-4d5a-8ef5-bd79d927ae3f",
+    "provider": "workbuddy",
+    "model": "deepseek-v4.1-flash",
+    "effort": "max",
+    "native_log_sha256_at_read": "0e0bd6b020d29ccda47edb001ac87f8c255acbe3610d2a2c88ee6443b1f01529",
+    "initial_turn": 7,
+    "continued_turn": 8,
+    "verified_user_events": [
+      2633,
+      2783
+    ],
+    "report_return_event": 3083,
+    "native_opened_screens": [
+      2971,
+      2973,
+      2975,
+      2977,
+      2979,
+      2981
+    ],
+    "browser_events": [
+      2939,
+      2957,
+      2964
+    ],
+    "checkpoint_success_events": [
+      2875,
+      3014
+    ],
+    "second_checkpoint": ".tmp/review-checkpoints/cp-02.md",
+    "second_checkpoint_sha256": "2fe41a6d98e54b0001dd8508991042aaa9164fff9a86b3f2e277408ca46d215d"
+  },
+  "codex": {
+    "session": "01a2132a-5fe6-7ff0-acdc-7cf5a7d4b41a",
+    "model": "gpt-6.2-sol",
+    "effort": "max",
+    "native_log": "rollout-2026-11-26T02-24-07-01a2132a-5fe6-7ff0-acdc-7cf5a7d4b41a_01a213f3-6420-7583-8d35-21599796f425.jsonl",
+    "received": {
+      "requestId": "7c4cb5db-87d6-5fb8-8690-3ae33337b4ca",
+      "receivingSessionId": "01a2132a-5fe6-7ff0-acdc-7cf5a7d4b41a",
+      "receivedAt": "2026-11-26T12:33:34.969Z",
+      "codexTurnId": "01a217d8-d0cc-7543-9b82-e411011e7177",
+      "queuedMessageId": "01a217d8-c0b6-7b11-a0fe-e5a46dc4d21a",
+      "nativeMatchingInputs": 1,
+      "nativeInputId": "msg_01a217d8-d0f9-7ef3-b0cf-caf819346cc3",
+      "reportSha256": "320f03ff242ffa4afad0c4b90e5a17d8accfb936b05455bb6ac6c7e92988c6fc"
+    }
+  },
+  "technical_review": "supported",
+  "formal_registration": "pending human verification of execution identities"
+}

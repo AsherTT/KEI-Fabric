@@ -1,0 +1,190 @@
+{
+  "stage": "S1.2",
+  "candidate": "s1-b-candidate-02",
+  "checked_at": "2026-11-27T15:05:29+08:00",
+  "candidate_sha256": "e4500da3021c7ea9a857d6a19e91c4ba174315b47e537f3ab1e065bcfdae0e92",
+  "manifest": {
+    "path": "docs/development/stages/s1-b/evidence/s1-b-candidate-02.json",
+    "sha256": "e4500da3021c7ea9a857d6a19e91c4ba174315b47e537f3ab1e065bcfdae0e92"
+  },
+  "spec": {
+    "path": "docs/development/stages/s1-b/spec.md",
+    "sha256": "2e6a928759102124eb341421e6737b13019f750a17575989976ffd67f3a87bd6"
+  },
+  "frozen_manifest": {
+    "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/s1-b-candidate-02/manifest.json",
+    "sha256": "e4500da3021c7ea9a857d6a19e91c4ba174315b47e537f3ab1e065bcfdae0e92"
+  },
+  "frozen_members_verified": 112,
+  "source_report": {
+    "path": "docs/development/stages/s1-b/reports/s1-b-candidate-02-deepseek.md",
+    "sha256": "ea22b5ca8c3d2213a467dc776f47bfb854427d8faeb7a628e0bfd9d604608c6a"
+  },
+  "native_events": {
+    "path": "docs/development/stages/s1-b/evidence/s1-b-candidate-02-acceptance/dsh-native-events.json",
+    "sha256": "919d75653a1432786f8ccdddc56f61a348b7783e7de9dab35459b83f4706304e"
+  },
+  "ledger_revision_tested": 28,
+  "relay_records": [
+    {
+      "path": ".tmp/collaboration-relay/requests/01ee1b6d-982f-584d-8d43-2a17f2cd9d76/request.json",
+      "sha256": "b025350c75b63432ef764ae8192b078ed9f4f49ea055d3a389bdcf91ad0af177"
+    },
+    {
+      "path": ".tmp/collaboration-relay/requests/01ee1b6d-982f-584d-8d43-2a17f2cd9d76/dsh-admitted.json",
+      "sha256": "da97fab3a63d0305cd615657b4cc10ba86c6e88fdbf43e4ac54f7117bf1c4a0d"
+    },
+    {
+      "path": ".tmp/collaboration-relay/requests/01ee1b6d-982f-584d-8d43-2a17f2cd9d76/dsh-receipt.json",
+      "sha256": "386db351f732fcfc294aabe58fbcfd7c2e17671e1c4a64755a7b5045300d7f99"
+    },
+    {
+      "path": ".tmp/collaboration-relay/requests/01ee1b6d-982f-584d-8d43-2a17f2cd9d76/codex-queue.json",
+      "sha256": "5cc412a853ad53777a268e114c7199eea518eb21aebbf1832f37015f738aa429"
+    },
+    {
+      "path": ".tmp/collaboration-relay/requests/01ee1b6d-982f-584d-8d43-2a17f2cd9d76/codex-received.json",
+      "sha256": "3c632be8c6746d69b62814c659bd7e8bb9e4f3057a612a1788cd184db4ed12e5"
+    }
+  ],
+  "independent_archive_index": {
+    "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/independent-candidate-02/EVIDENCE-SHA256.txt",
+    "sha256": "55a5145b0ef4393343e2e68a8437a4c22948ff09750c5cb17f4c06cf92331f9f"
+  },
+  "independent_indexed_artifacts_verified": 45,
+  "independent_logs": [
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/independent-candidate-02/proof/migration-consistency.log",
+      "sha256": "adfdf8c417ef31380a4dd8a695b7d2707cdf16a67225a06157898f271b6421e1"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/independent-candidate-02/proof/postgres-stop.log",
+      "sha256": "3589d2bd01f8295cc7c9ec3f5e07625fcd347ccb6f33f2d80edafe5f5217c1fb"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/independent-candidate-02/proof/register-1.log",
+      "sha256": "7765294aa91585b7e7442fa5232b568dbbdfb4c34ee2db226c155e5d68c634b6"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/independent-candidate-02/proof/register-2.log",
+      "sha256": "7765294aa91585b7e7442fa5232b568dbbdfb4c34ee2db226c155e5d68c634b6"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/independent-candidate-02/proof/registry-result.json",
+      "sha256": "7d9026386cd2e196955f5db99392f91a0b2084e28baa9b7c16b6e6877a707091"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/independent-candidate-02/proof/registry-browser.log",
+      "sha256": "0def33652bee193ff3c170b9113941264e1228be093924cd4d1c9a1a2ccfdaaf"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/independent-candidate-02/logs/api.log",
+      "sha256": "478ad40e8a2764f07a6c98b2142b96b537107bb500bec471e9150a6a5d7b7c17"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/independent-candidate-02/logs/web.log",
+      "sha256": "1ed24214e619c4c159a56992b620fba61d99e535c33b3e5ceae90e77badecd0c"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/independent-candidate-02/logs/browser-suite.log",
+      "sha256": "8ec97bc0c1bce53a2b7ba6b789ceda4a51b30cb5acef0684ac50461ffa4eb44d"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/independent-candidate-02/logs/skills.log",
+      "sha256": "872e68675e787b98219b2687bf88e1a3de78e0ea51002868ed0ab62a54f211ec"
+    }
+  ],
+  "offered_login_and_empty_state_server_logs": [
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/independent-candidate-02/logs/auth-check.log",
+      "sha256": "5a339e1058502b9f84769b5d5448dd82849dbebebc3f6bc2588d35dbdbf6feb1"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/independent-candidate-02/logs/uvicorn.log",
+      "sha256": "c37c0d842ea4c27d277e067cf68b4f72954371f48142f9c0cd4b5efca6ee79bd"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/independent-candidate-02/logs/uvicorn-member2.log",
+      "sha256": "c2836418f5b64217de7aa846f4cd94360a47f221c236d6145e1e88a26004eef0"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/independent-candidate-02/logs/uvicorn-empty.log",
+      "sha256": "9546965a7b5095af5796a625e7ef235d608c91c7831d02dd74f273a5ebdc4ebf"
+    }
+  ],
+  "native_browser_images": [
+    {
+      "seq": 6471,
+      "width": 1425,
+      "height": 900,
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/independent-candidate-02/screens/first-visit-signin.png",
+      "sha256": "a1d0712ad18e4097fa6e4de96001ccb17365e76fc4f87705ee43a6912ce3b2eb"
+    },
+    {
+      "seq": 6473,
+      "width": 500,
+      "height": 881,
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/independent-candidate-02/screens/after-signin.png",
+      "sha256": "6a6d08bb7fc2c51531224b9e6526a2f4bad269ad67109759e67d8fbd118f2c06"
+    },
+    {
+      "seq": 6475,
+      "width": 1425,
+      "height": 900,
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/independent-candidate-02/screens/empty-operator.png",
+      "sha256": "be6d603a96748ecdfc577a6e19e340d98c222f8560c609af1d1017cf1104c020"
+    },
+    {
+      "seq": 6477,
+      "width": 390,
+      "height": 844,
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/independent-candidate-02/screens/empty-operator-390.png",
+      "sha256": "45ca2df6e75c2e85cfb849d4946ccca76d769b23eeaca73dacb1ddc583ac5c1d"
+    },
+    {
+      "seq": 6481,
+      "width": 500,
+      "height": 881,
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/independent-candidate-02/screens/registry-503.png",
+      "sha256": "3be01b372f5bdaea607f625ef153bffecb1ab729c442c9c4bdffc8da32255176"
+    },
+    {
+      "seq": 6539,
+      "width": 485,
+      "height": 1340,
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/independent-candidate-02/screens/registry-selected-1440.png",
+      "sha256": "c8b1c868d39928ddd6d462a91d1cb0aebd546981ad0344b561005fc03573e765"
+    }
+  ],
+  "isolated_playwright_registered_project_390": {
+    "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/independent-candidate-02/proof/registry-browser/registry-真实项目和-Agent-版本可刷新，拒绝跨项目并能从错误恢复/registered-project-390.png",
+    "sha256": "d0e7ff37e93e6d7a1a038399c9a8e37149d8ce82679339fa95a84e09a5b29041"
+  },
+  "codex_db_readback": [
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/technical-review-candidate-02/schema-readback.json",
+      "sha256": "d5dec85f3cca1f89ff9699684df6f56394ec0bad03c5c2bbf7f816b679ca93e5"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/technical-review-candidate-02/registry-result.json",
+      "sha256": "e6a85abab6c5f8430059030dc18714d86eeefddc9da8103a52982a68e96c0ab6"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/technical-review-candidate-02/migration-consistency.log",
+      "sha256": "adfdf8c417ef31380a4dd8a695b7d2707cdf16a67225a06157898f271b6421e1"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-b/technical-review-candidate-02/postgres-stop.log",
+      "sha256": "3589d2bd01f8295cc7c9ec3f5e07625fcd347ccb6f33f2d80edafe5f5217c1fb"
+    }
+  ],
+  "technical_notes": {
+    "ds_browser_390": "live PostgreSQL no-membership state",
+    "registered_project_390": "independent Playwright on the frozen candidate and isolated PostgreSQL",
+    "fixture_connection_persisted": true,
+    "fixture_database_removed": true,
+    "fixture_listeners_at_review": 0,
+    "first_visit_transport_scope": "local loopback",
+    "browser_cache_observation_scope": "test operator switch"
+  }
+}

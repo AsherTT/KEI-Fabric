@@ -1,0 +1,35 @@
+{
+  "repository": "E:/Codex存储/TradeAgent",
+  "source_commit": "aab5e7aecd0c6cce80420d1eb6904e0f9ead7c71",
+  "scope": [
+    "backend",
+    "pyproject.toml"
+  ],
+  "files": 320,
+  "algorithm": "SHA-256 of git ls-tree -r -z byte stream",
+  "source_tree_sha256": "256d0489bd7efe1062640c94f41b547fc47592c965697f5c5698332809d94a63",
+  "references": {
+    "entry_ref": {
+      "path": "backend/app/api/research.py",
+      "sha256": "f698ed71f4dfa82086e48785df9b36df36be478a5a6d19a28e534b746115e419"
+    },
+    "model_ref": {
+      "path": "backend/app/ai/gateway/policy.py",
+      "sha256": "82f0b4c8c783598888b3eebcccf2f53dbd0785dac95a4c7b4c4adfb0c63ee423"
+    },
+    "prompt_ref": {
+      "path": "backend/app/graph/synthesis.py",
+      "sha256": "cb65ac52ad9e17f5ab0bb81ee928f78d2c55e267f302b0ffff269ac4122d526a"
+    },
+    "tool_ref": {
+      "path": "backend/app/contracts/research.py",
+      "sha256": "50489ccefd62568ea3a5f786b5f536b520014636aae912b8cfa2d2a31a76d4af"
+    },
+    "source_ref": {
+      "path": "backend/app/product/research_sources.py",
+      "sha256": "0229387721c71880d0b02d0729e8cba198df7a1b83f14207bcf741396481dc23"
+    }
+  },
+  "registration": "source-backed local registry",
+  "call_authorization": null
+}

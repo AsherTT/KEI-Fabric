@@ -1,0 +1,32 @@
+{
+  "candidate": "candidate-04",
+  "candidate_sha256": "2293d8f047f529331c77f12d1fdce6b1d422401aa371105f9954b83b184145e4",
+  "verified_members": 74,
+  "source_report": {
+    "path": "docs/development/stages/s0/reports/deepseek-candidate-04-verify.md",
+    "sha256": "1fc30dfebe3d4b5ce00fda37bab949f905dcb11e652f436c3cac400080a35fe5"
+  },
+  "independent_evidence": {
+    "directory": "E:\\Codex存储\\KEI-Fabric-audits\\s0\\glm-candidate-04",
+    "manifest_sha256": "50e994159ab446e30a631a0ba6a3a82266de74ddcac523dd1f24c09ba434c843",
+    "verified_files": 16
+  },
+  "directory": "E:\\Codex存储\\KEI-Fabric-audits\\s0\\candidate-04-gpt-review\\supplement-20261126",
+  "files": [
+    {
+      "file": "keyboard-sequence.log",
+      "sha256": "6c8ff23541eedcea9712b9d20c8ff1ecd36df565a28b9c8803afb6eac7e81a16",
+      "bytes": 76
+    },
+    {
+      "file": "keyboard-sequence.json",
+      "sha256": "60a487ca0212b6180b8b75839873f3e0341e94b08b0d4c33e1a6fdbd416cc01b",
+      "bytes": 736
+    },
+    {
+      "file": "native-supplement.json",
+      "sha256": "fad448de9c3d26c2386fc8fa9805d2b04752ddab2b77f394775991ffba666484",
+      "bytes": 1279
+    }
+  ]
+}

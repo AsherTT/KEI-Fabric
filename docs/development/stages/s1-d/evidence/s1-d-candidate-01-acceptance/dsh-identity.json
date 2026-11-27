@@ -1,0 +1,10 @@
+{
+  "actor": "deepseek-native-s1-d-01",
+  "model_family": "deepseek",
+  "session_id": "session-0f697364-9a7c-4d5a-8ef5-bd79d927ae3f",
+  "source": "host_record",
+  "evidence": {
+    "path": "docs/development/stages/s1-d/evidence/s1-d-candidate-01-acceptance/dsh-native.json",
+    "sha256": "8ef2dcd87f09f523eb754fa3612a4f5af9ac19c9693dbd33fa2b8afbb9446f78"
+  }
+}

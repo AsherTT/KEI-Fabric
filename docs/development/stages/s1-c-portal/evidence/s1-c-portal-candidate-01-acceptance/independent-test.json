@@ -1,0 +1,104 @@
+{
+  "request_id": "75349974-1e1d-58e1-84b2-561b33129f97",
+  "stage": "S1.4",
+  "candidate_sha256": "b1ec5a66ff7d9e41704fccc118be1bd55bfeaa3cf937a6950ea6def59ac34169",
+  "actor": "deepseek-native-s1-c-portal-01",
+  "session_id": "session-0f697364-9a7c-4d5a-8ef5-bd79d927ae3f",
+  "turn_id": "17",
+  "supplement_turns": [
+    "18",
+    "19"
+  ],
+  "checks": {
+    "workflow": 0,
+    "status": 0,
+    "access": 0,
+    "browser": 0
+  },
+  "evidence": [
+    {
+      "path": "docs/development/stages/s1-c-portal/reports/s1-c-portal-candidate-01-deepseek.md",
+      "sha256": "573a127cfd74684f2ebf4854bb30f11ff0d5aad91949c0a4ecaa852d2cb16a53"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c-portal/independent-candidate-01/EVIDENCE-SHA256.txt",
+      "sha256": "0dbcf6974e5428bdff07143a7c8b6a26d75e326c1812c3f82e0ba956396d4fab"
+    },
+    {
+      "path": ".tmp/collaboration-relay/requests/75349974-1e1d-58e1-84b2-561b33129f97/request.json",
+      "sha256": "e758af26e942a41b4aab8815fbe8b389d9cf015bbafb6025240c138b155d7392"
+    },
+    {
+      "path": ".tmp/collaboration-relay/requests/75349974-1e1d-58e1-84b2-561b33129f97/dsh-receipt.json",
+      "sha256": "903734b50ba70dd1dd8cd91805a429e91002972ac6be82248e55de3d2758569a"
+    },
+    {
+      "path": ".tmp/collaboration-relay/requests/75349974-1e1d-58e1-84b2-561b33129f97/codex-queue.json",
+      "sha256": "2faa959da1f313400a2ef30e0ae8836b4c62bd6c3942a86fd6e5a6dd8fa65d06"
+    },
+    {
+      "path": ".tmp/collaboration-relay/requests/75349974-1e1d-58e1-84b2-561b33129f97/codex-received.json",
+      "sha256": "d317cf9b3b2172661213b7c23c19e233420f0cead3cafd7b846a4ed12bf3c0cf"
+    },
+    {
+      "path": "docs/development/stages/s1-c-portal/reports/s1-c-portal-candidate-01-deepseek-supplement.md",
+      "sha256": "5c31e3456fb42b6d191cc99a16689c0a4a5468e05e5a9bf5182c79825aac9bb6"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c-portal/independent-candidate-01-supplement/EVIDENCE-SHA256.txt",
+      "sha256": "6dfbe154974fbdafe2c983bb4a0606970fc0b5eff0d511e240d9fd7a440fe582"
+    },
+    {
+      "path": ".tmp/collaboration-relay/s1-c-portal-supplement/requests/c4af5eda-26c3-56fa-84a9-b1921ff62cd6/request.json",
+      "sha256": "6b3ebc5a522ba6a622a736dd5fd836b634c84c2d74d8f95f3bdc40af76001115"
+    },
+    {
+      "path": ".tmp/collaboration-relay/s1-c-portal-supplement/requests/c4af5eda-26c3-56fa-84a9-b1921ff62cd6/dsh-receipt.json",
+      "sha256": "83c0a309d4f9d6b8102d543145ec5ba0113ff05fdfab4c713210c4a47282a150"
+    },
+    {
+      "path": ".tmp/collaboration-relay/s1-c-portal-supplement/requests/c4af5eda-26c3-56fa-84a9-b1921ff62cd6/codex-queue.json",
+      "sha256": "a74cc2ca51dbbe159a163ca51076c3583db3dc61f84995b784f9545b2ab3535d"
+    },
+    {
+      "path": ".tmp/collaboration-relay/s1-c-portal-supplement/requests/c4af5eda-26c3-56fa-84a9-b1921ff62cd6/codex-received.json",
+      "sha256": "3ec7a193228d04800d54a07dab77a24bbb0c8ef50f8561871fe66666b9c704b2"
+    },
+    {
+      "path": "docs/development/stages/s1-c-portal/reports/s1-c-portal-candidate-01-deepseek-console.md",
+      "sha256": "cae19e8bcd10879e10ff8abafcc8b2b03fcaf59bcc4921ec33d1c0a14d8eef1d"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-c-portal/independent-candidate-01-console/EVIDENCE-SHA256.txt",
+      "sha256": "2e0cbfce1402c09905e7b8df27e6b3d027410126c38c64265f7963b3e76d56aa"
+    },
+    {
+      "path": ".tmp/collaboration-relay/s1-c-portal-console/requests/6458e5d5-c115-5073-854a-6fa57f366be7/request.json",
+      "sha256": "9cf655b413c8a022213528785855640d2fbf11b36b1ec5c9e5e0e0a1b83ab614"
+    },
+    {
+      "path": ".tmp/collaboration-relay/s1-c-portal-console/requests/6458e5d5-c115-5073-854a-6fa57f366be7/dsh-receipt.json",
+      "sha256": "714f593c5a8b942f5526d875c40c38737e08c2591b498a2edf297213fff3d5d9"
+    },
+    {
+      "path": ".tmp/collaboration-relay/s1-c-portal-console/requests/6458e5d5-c115-5073-854a-6fa57f366be7/codex-queue.json",
+      "sha256": "44a66c0c2a58e98f8ec6fa1bea9c571e6915abbe693e583b3ddf1ff4f44cbd71"
+    },
+    {
+      "path": ".tmp/collaboration-relay/s1-c-portal-console/requests/6458e5d5-c115-5073-854a-6fa57f366be7/codex-received.json",
+      "sha256": "ec17ad876ed68ce2a85eb7cb80c9e88be7861e89a7ee26eee87c834d2988d091"
+    },
+    {
+      "path": "docs/development/stages/s1-c-portal/evidence/s1-c-portal-candidate-01-acceptance/dsh-native-events.json",
+      "sha256": "a81f45e7ee1a09e70479b429e501fc1e1b66b5e47ba6eb7778ff5804c9639993"
+    },
+    {
+      "path": ".tmp/collaboration-relay/requests/75349974-1e1d-58e1-84b2-561b33129f97/dsh-execution-failure-turn-16.json",
+      "sha256": "1f3b0c3af8795ad07f01697cf54aed4cfaccbe279d61e06a5620f5422caa2433"
+    },
+    {
+      "path": ".tmp/collaboration-relay/requests/75349974-1e1d-58e1-84b2-561b33129f97/dsh-review-start.json",
+      "sha256": "36bb04375d0c3d8e91c61c02ec83507206715330a13d1e248d3c728c02d18fb3"
+    }
+  ]
+}

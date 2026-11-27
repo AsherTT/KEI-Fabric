@@ -1,0 +1,19 @@
+{
+  "candidate_sha256": "6a558ae3bc55c5d3a806816bc6fa050ac99b1bee5c790a0d37c91dfb80827ef8",
+  "actor": "deepseek-native-s1-b-01",
+  "session_id": "session-0f697364-9a7c-4d5a-8ef5-bd79d927ae3f",
+  "turn_id": "13",
+  "reported_verdict": "6 passed",
+  "gate_status": "failed",
+  "reason": "原生 DSH 首访登录入口无法出现，且独立记录无真实无成员空态用例。",
+  "evidence": [
+    {
+      "path": "docs/development/stages/s1-b/reports/s1-b-candidate-01-deepseek.md",
+      "sha256": "0f94f6bf6c5ca34053cdad5c621b6dcd1dac5b4ef73efaa071f6e217f7c626f3"
+    },
+    {
+      "path": "docs/development/stages/s1-b/evidence/s1-b-candidate-01-review/execution-evidence.json",
+      "sha256": "f166124ed0fe875cda24d385f3072105783358fe72731a5fcde381485b31b86f"
+    }
+  ]
+}

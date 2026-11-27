@@ -1,0 +1,176 @@
+{
+  "request_id": "a5319ae2-dc98-5d52-8f8f-ef76789f7811",
+  "candidate": "s1-a-candidate-01",
+  "candidate_sha256": "ce35b4faf6f8c0071e917bc61034b495d69066a4876763b4e5890a616016c028",
+  "session_id": "session-0f697364-9a7c-4d5a-8ef5-bd79d927ae3f",
+  "model": "deepseek-v4.1-flash",
+  "reasoning_effort": "max",
+  "turn": 12,
+  "native_turn_start": 4488,
+  "native_input": 4491,
+  "native_input_count": 1,
+  "model_selection_event": 4,
+  "tool_calls": 197,
+  "return_events": [
+    5231,
+    5235
+  ],
+  "turn_end": [
+    {
+      "turn": 12,
+      "reason": {
+        "kind": "completed"
+      }
+    }
+  ],
+  "latest_seq": 5263,
+  "status": "ended",
+  "log_sha256": "5e8904d8007d7095fd42f2d0041edd7c4dba4bd6b5ee9c86a9a275ca95f5c8dc",
+  "return_event": 5235,
+  "codex_queue_message_id": "01a2191b-4ced-7e11-8520-2e3bc88c30b6",
+  "candidate_checks": {
+    "before": {
+      "event": 4524,
+      "text": "manifest sha: ce35b4faf6f8c0071e917bc61034b495d69066a4876763b4e5890a616016c028\r\nmembers: 99\r\nscope: git-worktree-v1 | specs: ['docs/development/stages/s1/spec.md']\r\nworktree missing/mismatch: []\r\nfrozen dir exists: True\r\nfrozen manifest sha: ce35b4faf6f8c0071e917bc61034b495d69066a4876763b4e5890a616016c028\r\nfrozen == evidence: True\r\nfrozen source mismatches: []\r\nworktree candidate files count: 181\r\nHEAD: 7508bae79caf0d2aa9365c60c3cc1a52a6889f0c\r\n"
+    },
+    "after": {
+      "event": 5204,
+      "text": "stopped 8511\r\n=== 执行后候选复核 ===\r\nmanifest sha: ce35b4faf6f8c0071e917bc61034b495d69066a4876763b4e5890a616016c028\r\nmembers: 99\r\nworktree mismatches: []\r\nfrozen mismatches: []\r\n=== 状态 ===\r\npassed revision=21; 候选及投影一致；不授予 Git 权限\r\nworktree entries: 22\r\nrevision: 21\r\n"
+    }
+  },
+  "bcdp": {
+    "space": 4729,
+    "home": 4743,
+    "route_history": 4764,
+    "case_and_source": 4785,
+    "failed_run_prefill": 4813,
+    "draft_save_failure": 4860,
+    "motion_trace": 4897,
+    "keyboard": 4904,
+    "mobile_dialog_layer": 4987,
+    "mobile_dialog_recheck": 4994,
+    "reduced_motion": 5032,
+    "cover_match": 5099,
+    "empty_asset": 5187,
+    "health_retry": 5194
+  },
+  "browser_extracts": {
+    "motion": {
+      "forward": {
+        "label": "quality->schema",
+        "frames": 60,
+        "mid": 44,
+        "dur": [
+          470
+        ],
+        "dir": [
+          "forward"
+        ],
+        "travel": 1054,
+        "maxGap": 0.00010000000000331966
+      },
+      "back": {
+        "label": "schema->quality",
+        "frames": 60,
+        "mid": 40,
+        "dur": [
+          470
+        ],
+        "dir": [
+          "back"
+        ],
+        "travel": 169,
+        "maxGap": 0.00010000000000331966
+      }
+    },
+    "keyboard": {
+      "firstTab": {
+        "tag": "A",
+        "cls": "skip",
+        "text": "跳到工作区",
+        "outline": "2px solid"
+      },
+      "afterSkip": {
+        "active": "MAIN#content",
+        "mainTop": 32
+      },
+      "searchOpen": true,
+      "searchText": "查找评测集评测集 2财报问答评测集FIN-SET-01 · 财报问答4 条用例客服质检评测集CS-SET-01 · 客服质检暂无用例",
+      "searchClosed": true
+    },
+    "mobile_nested_sample": {
+      "opened": true,
+      "box": {
+        "w": 390,
+        "h": 844
+      },
+      "inDialog": false,
+      "closed": false,
+      "focusRestored": "BUTTON:财务摘要 · 第 2 页本期收入为 120 万元"
+    },
+    "mobile_single_sample": {
+      "opened": true,
+      "inDialog": true,
+      "activeBefore": "BUTTON:",
+      "closed": true
+    },
+    "reduced_motion": {
+      "reducedMatch": true,
+      "frames": 0,
+      "path": "/portal/finance/schema"
+    },
+    "health_retry": {
+      "connected": "API 连接 已连接 · kei-fabric重新检查",
+      "failed": "API 连接 连接失败，请检查 API 服务后重试。重试连接",
+      "btnLabel": "重试连接",
+      "recovered": "API 连接 已连接 · kei-fabric重新检查"
+    }
+  },
+  "viewed_images": [
+    {
+      "event": 5108,
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-a/independent-candidate-01/screens/home-1440.png",
+      "sha256": "7ca6601e2eb64006ca3c34d1913607587c51e4224dd1622810d3452af40b71b3"
+    },
+    {
+      "event": 5110,
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-a/independent-candidate-01/screens/portal-1440-final.png",
+      "sha256": "3b7fbdde2817184f436c89cef730cddd21c3dba6439e8f27fe0cdb162af2e6e0"
+    },
+    {
+      "event": 5112,
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-a/independent-candidate-01/screens/portal-390-final.png",
+      "sha256": "0be3f5309b26865d5291de7ef40f11ef55a5e33144a429dec2881cc8c097031d"
+    },
+    {
+      "event": 5142,
+      "path": "E:/Codex存储/KEI-Fabric-audits/design/portal-paper-turn-20261125/preview-recheck-20261126/portal-approved-desktop.png",
+      "sha256": "34dcb05a46eacbd6e1c62c9cd51099534fe0312a6939b5dca9d26ae843ecac34"
+    },
+    {
+      "event": 5144,
+      "path": "E:/Codex存储/KEI-Fabric-audits/design/portal-paper-turn-20261125/preview-recheck-20261126/portal-approved-mobile.png",
+      "sha256": "4f584d95ca8db72668f67cd89010eb51c06cc32d0e03a19305e41f11fa029ee8"
+    },
+    {
+      "event": 5156,
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-a/independent-candidate-01/screens/portal-390-drawer.png",
+      "sha256": "76e5177b3d8e1a9f1e79716d260663e5b92dc8a85b004eb52bfd005e6f038223"
+    },
+    {
+      "event": 5158,
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-a/independent-candidate-01/screens/portal-source-snapshot.png",
+      "sha256": "e3f36bd7d80bd6e70fb0f15d2660e1b48c6f16f5fcb514016f329318101b7413"
+    },
+    {
+      "event": 5160,
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-a/independent-candidate-01/screens/portal-draft-save-failed.png",
+      "sha256": "1169ab3eac34e3af7f791bb0fcb1f6fd1cf2dc7e3f981bc5a3040fefea4fdc41"
+    },
+    {
+      "event": 5162,
+      "path": "E:/Codex存储/KEI-Fabric-audits/s1-a/independent-candidate-01/screens/portal-empty-asset.png",
+      "sha256": "a3ed4d871e0c08ef706d1fd343a97b4f94aaac6697b9ae1cd435957be4560f79"
+    }
+  ]
+}

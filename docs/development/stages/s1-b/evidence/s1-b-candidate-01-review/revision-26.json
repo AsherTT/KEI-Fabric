@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "state_revision": 26,
+  "branch": "dev",
+  "head": "7508bae79caf0d2aa9365c60c3cc1a52a6889f0c",
+  "actors": {
+    "codex-dev": {
+      "model_family": "gpt",
+      "session_id": "01a20c04-15b9-7482-b566-4cf6111748fb",
+      "identity": "unverified",
+      "identity_evidence": null
+    },
+    "codex-tmpdir-fix": {
+      "model_family": "gpt",
+      "session_id": "01a2132a-5fe6-7ff0-acdc-7cf5a7d4b41a",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s0/evidence/candidate-05-acceptance/codex-identity.json",
+        "sha256": "e5543974e51939215723f73d85d27cbe144bad284d5f74a2364e836e5932f8b1"
+      }
+    },
+    "deepseek-native-c05": {
+      "model_family": "deepseek",
+      "session_id": "session-0f697364-9a7c-4d5a-8ef5-bd79d927ae3f",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s0/evidence/candidate-05-acceptance/dsh-identity.json",
+        "sha256": "aa1bc9b252d5d41319505d4de8607d8c11fd3eef964a303cfd288859006758bb"
+      }
+    },
+    "deepseek-native-s0-c05": {
+      "model_family": "deepseek",
+      "session_id": "session-0f697364-9a7c-4d5a-8ef5-bd79d927ae3f",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s0/evidence/candidate-05-s0-close/dsh-identity.json",
+        "sha256": "0cda5958fb791bb167b1473bb2a3da2773601d60d5ac042749b48239be78a497"
+      }
+    },
+    "codex-s0-c05-review": {
+      "model_family": "gpt",
+      "session_id": "01a218ad-234f-74f1-b713-0242d4380705",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s0/evidence/candidate-05-s0-close/codex-identity.json",
+        "sha256": "31d85f62091ef683a14c71a7219db0990cb8db9aedf5b17b6c65261de7a5662e"
+      }
+    },
+    "codex-s1-a": {
+      "model_family": "gpt",
+      "session_id": "01a218ad-234f-74f1-b713-0242d4380705",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s1/evidence/s1-a-candidate-01-codex-identity.json",
+        "sha256": "3018566ca2f2b37877d5ca3cb19a219cdc51801525cf60b17c0909286b76ccbd"
+      }
+    },
+    "deepseek-native-s1-a-01": {
+      "model_family": "deepseek",
+      "session_id": "session-0f697364-9a7c-4d5a-8ef5-bd79d927ae3f",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s1/evidence/s1-a-candidate-01-acceptance/dsh-identity.json",
+        "sha256": "1d98a34f6fc4b6b4c57b9e9f214918fa8e327f43a1e0a1e77e3c35fad47699e7"
+      }
+    },
+    "codex-s1-a-review": {
+      "model_family": "gpt",
+      "session_id": "01a218ad-234f-74f1-b713-0242d4380705",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s1/evidence/s1-a-candidate-01-acceptance/codex-identity.json",
+        "sha256": "2c512a5a177aab13ae799efab073178eeb5472e6766337b88bb47d377a7a2e2f"
+      }
+    },
+    "codex-s1-b": {
+      "model_family": "gpt",
+      "session_id": "01a218ad-234f-74f1-b713-0242d4380705",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s1-b/evidence/s1-b-candidate-01-codex-s1-b-identity.json",
+        "sha256": "e41a6349a8b1df73bddaaac3a6e00102a4039ce05836312acf5f6cbb398c0275"
+      }
+    },
+    "codex-s1-b-successor": {
+      "model_family": "gpt",
+      "session_id": "01a21b60-fa3d-7520-afcb-e086eb60dd35",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s1-b/evidence/s1-b-candidate-01-codex-s1-b-successor-identity.json",
+        "sha256": "013c727527442dc92b2466a5ed10da7c84bc3d23357ea1d04a27500a2e7a8ab7"
+      }
+    },
+    "deepseek-native-s1-b-01": {
+      "model_family": "deepseek",
+      "session_id": "session-0f697364-9a7c-4d5a-8ef5-bd79d927ae3f",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s1-b/evidence/s1-b-candidate-01-review/dsh-identity.json",
+        "sha256": "f8ac80ead4355d52738370cd56fa720bc9db87996f4505e5187f5e4f02891b84"
+      }
+    },
+    "codex-s1-b-review-01": {
+      "model_family": "gpt",
+      "session_id": "01a21b60-fa3d-7520-afcb-e086eb60dd35",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s1-b/evidence/s1-b-candidate-01-review/codex-identity.json",
+        "sha256": "7de19d2c73d148bd880833a205fecfcb10368898281a5583341b076d9134448e"
+      }
+    }
+  },
+  "tasks": [
+    {
+      "stage": "S1.2",
+      "title": "S1-B 项目登记、权限和 Agent 版本",
+      "state": "awaiting_glm",
+      "spec": {
+        "path": "docs/development/stages/s1-b/spec.md",
+        "sha256": "2e6a928759102124eb341421e6737b13019f750a17575989976ffd67f3a87bd6"
+      },
+      "handoff": "docs/development/stages/s1-b/handoff.md",
+      "candidate_id": "s1-b-candidate-01",
+      "base": "7508bae79caf0d2aa9365c60c3cc1a52a6889f0c",
+      "head": "7508bae79caf0d2aa9365c60c3cc1a52a6889f0c",
+      "implementation": {
+        "path": "docs/development/stages/s1-b/evidence/s1-b-candidate-01.json",
+        "sha256": "6a558ae3bc55c5d3a806816bc6fa050ac99b1bee5c790a0d37c91dfb80827ef8"
+      },
+      "developers": [
+        "codex-s1-b",
+        "codex-s1-b-successor"
+      ],
+      "required_checks": [
+        "migration",
+        "registry",
+        "access",
+        "web",
+        "browser",
+        "skills"
+      ],
+      "test": {
+        "status": "failed",
+        "actor": "deepseek-native-s1-b-01",
+        "receipt": {
+          "path": "docs/development/stages/s1-b/evidence/s1-b-candidate-01-review/independent-intake.json",
+          "sha256": "d7a36798f1988d8c51cda23ee581aec153a2e1e44d83e3c401243575d96ad0b1"
+        },
+        "reason": "首访登录入口在原生浏览器无法出现。独立无成员空态用例未执行。"
+      },
+      "review": {
+        "status": "failed",
+        "actor": "codex-s1-b-review-01",
+        "receipt": {
+          "path": "docs/development/stages/s1-b/evidence/s1-b-candidate-01-review/codex-review.json",
+          "sha256": "dc4fc4d8037124a4bbe791fb7f60b4e52bac725790deb353e0f101cf3b1a6ada"
+        }
+      },
+      "tester_family": "deepseek",
+      "replacement_authorization": {
+        "path": "docs/development/stages/s1-b/test-assignment-s1-b.json",
+        "sha256": "c307f0f99cc568435f3c93191b37e9dd9076c64303e6b3cc466cc7a5edf5f994"
+      },
+      "next_action": "修复目录首次访问的验证入口，按同一 Spec 冻结新候选并交 DeepSeek 独立验收。",
+      "notes": [
+        "S1-A 验收已归档为 revision 23。用户要求按新安装的通用接续和报告技能继续工作。",
+        "采用已有方案中的 TradeAgent 做固定源码登记。真实试跑按 S1-C 范围和授权执行。",
+        "开发自检和冻结完成。报告 docs/development/stages/s1-b/reports/s1-b-candidate-01-developer.md，证据 docs/development/stages/s1-b/evidence/s1-b-candidate-01-developer.json。",
+        "2026-11-27T13:13:56+08:00 原开发会话的 Codex 后继续办冻结与流转。容量触发和接棒回执已核实，证据留在 E 盘。",
+        "已核对原生独立执行、112 项候选和 41 份证据。首访验证入口缺陷复现，独立空态缺测。复核报告 docs/development/stages/s1-b/reports/s1-b-candidate-01-codex-review.md。"
+      ]
+    }
+  ],
+  "milestones": []
+}

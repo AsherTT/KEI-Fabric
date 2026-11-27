@@ -1,0 +1,43 @@
+{
+  "request": "bace7723-d1ca-5077-8c05-1a39e3166edd",
+  "candidate": "candidate-05",
+  "candidate_sha256": "20a766d17f8153a964700aa0b57ff279a6308e8b40b360eed85f67519ec5349e",
+  "report": {
+    "path": "docs/development/stages/s0/reports/deepseek-candidate-05-check.md",
+    "sha256": "e4746ba3b2924c8fb2802923e3247efb4a6f48c46a3003d4b17734ac30ceff96"
+  },
+  "raw_directory": "E:\\Codex存储\\KEI-Fabric-audits\\s0\\dsh-review-candidate-05",
+  "raw_index_sha256": "2df9b092a3bac42a59c6ea7689ff04c5d5c0efb927703418e03d8dc407cef032",
+  "verified_artifacts": 15,
+  "verified_candidate_files": 74,
+  "native_dsh_turn": 10,
+  "request_event": 3658,
+  "test_events": {
+    "api": 3760,
+    "web": 3763,
+    "collaboration_packaging": 3788,
+    "browser": [
+      3933,
+      3940,
+      3973
+    ],
+    "report_return": 4026
+  },
+  "original_images_opened": [
+    3947,
+    3949,
+    3951,
+    3953,
+    3955
+  ],
+  "reported_images_viewed": 6,
+  "inherited_lock_install": {
+    "native_turn": 5,
+    "event": 2521,
+    "npm_exit": 0,
+    "uv_exit": 0,
+    "lockfiles_and_install_scripts_identical": true
+  },
+  "native_codex_input": "msg_01a21887-619f-7bc0-b223-5cd674992890",
+  "native_codex_turn": "01a21887-6172-7d52-9137-70ca73495d87"
+}

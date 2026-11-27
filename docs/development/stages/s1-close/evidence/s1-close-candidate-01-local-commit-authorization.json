@@ -1,0 +1,32 @@
+{
+  "stage": "S1",
+  "reviewed_candidate": "s1-close-candidate-01",
+  "candidate_sha256": "f605d24a5cc9a4908cfba220daa0fa54aa90c5bcb0d862b29f52450c04fd9fb5",
+  "accepted_revision": 46,
+  "user_approval": {
+    "sourceThreadId": "01a21c5e-70cc-7ef0-aa40-b741919026a5",
+    "sourceTurnId": "01a21d28-02ae-7cf1-941c-c1c5ba59e0bd",
+    "user_message_id": "msg_01a21d28-02cd-7e93-9fe6-cea3f8460eb6",
+    "user_message_at": "2026-11-27T13:18:11.149Z",
+    "user_message": "继续开发吧，先按照文档开发要求提交代码"
+  },
+  "native_message_utf8_sha256": "36b81f00a87b4861d854ebbda3330cdf1fa62d497006ff89010ba47b90cdc2ab",
+  "authorization": [
+    "dev 本地提交",
+    "继续 S2 开发"
+  ],
+  "implementation_commit": {
+    "sha": "f9fe387f8695196e7b2b4b0179d36b574b04b7d6",
+    "parent": "7508bae79caf0d2aa9365c60c3cc1a52a6889f0c",
+    "files": 83
+  },
+  "review": "docs/development/stages/s1-close/reports/s1-close-candidate-01-human-review.md",
+  "commit_verification": {
+    "candidate_paths_verified": 125,
+    "git_attributes": "按项目约定保存 LF",
+    "accepted_whitespace": [
+      "frontend/src/features/portal/AssetViews.tsx:88",
+      "frontend/src/features/portal/AssetViews.tsx:96"
+    ]
+  }
+}

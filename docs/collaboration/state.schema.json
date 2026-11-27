@@ -1,0 +1,398 @@
+{
+  "$defs": {
+    "Actor": {
+      "additionalProperties": false,
+      "properties": {
+        "model_family": {
+          "enum": [
+            "gpt",
+            "glm",
+            "deepseek"
+          ],
+          "title": "Model Family",
+          "type": "string"
+        },
+        "session_id": {
+          "maxLength": 600,
+          "minLength": 1,
+          "title": "Session Id",
+          "type": "string"
+        },
+        "identity": {
+          "default": "unverified",
+          "enum": [
+            "unverified",
+            "human_reviewed",
+            "host_verified"
+          ],
+          "title": "Identity",
+          "type": "string"
+        },
+        "identity_evidence": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Ref"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "model_family",
+        "session_id"
+      ],
+      "title": "Actor",
+      "type": "object"
+    },
+    "Milestone": {
+      "additionalProperties": false,
+      "properties": {
+        "stage": {
+          "maxLength": 600,
+          "minLength": 1,
+          "title": "Stage",
+          "type": "string"
+        },
+        "decision": {
+          "const": "accepted_by_user_substitution",
+          "title": "Decision",
+          "type": "string"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Ref"
+        }
+      },
+      "required": [
+        "stage",
+        "decision",
+        "evidence"
+      ],
+      "title": "Milestone",
+      "type": "object"
+    },
+    "Ref": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "maxLength": 600,
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "title": "Ref",
+      "type": "object"
+    },
+    "Review": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "default": "not run",
+          "enum": [
+            "not run",
+            "blocked",
+            "failed",
+            "passed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "actor": {
+          "anyOf": [
+            {
+              "maxLength": 600,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Actor"
+        },
+        "receipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Ref"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "Review",
+      "type": "object"
+    },
+    "Task": {
+      "additionalProperties": false,
+      "properties": {
+        "stage": {
+          "maxLength": 600,
+          "minLength": 1,
+          "title": "Stage",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 600,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "in_progress",
+            "awaiting_glm",
+            "awaiting_review",
+            "accepted"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "spec": {
+          "$ref": "#/$defs/Ref"
+        },
+        "handoff": {
+          "maxLength": 600,
+          "minLength": 1,
+          "title": "Handoff",
+          "type": "string"
+        },
+        "candidate_id": {
+          "maxLength": 600,
+          "minLength": 1,
+          "title": "Candidate Id",
+          "type": "string"
+        },
+        "base": {
+          "pattern": "^[0-9a-f]{40}$",
+          "title": "Base",
+          "type": "string"
+        },
+        "head": {
+          "pattern": "^[0-9a-f]{40}$",
+          "title": "Head",
+          "type": "string"
+        },
+        "implementation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "developers": {
+          "items": {
+            "maxLength": 600,
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Developers",
+          "type": "array"
+        },
+        "required_checks": {
+          "items": {
+            "maxLength": 600,
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Required Checks",
+          "type": "array"
+        },
+        "test": {
+          "$ref": "#/$defs/TestRun"
+        },
+        "review": {
+          "$ref": "#/$defs/Review"
+        },
+        "tester_family": {
+          "default": "glm",
+          "enum": [
+            "glm",
+            "deepseek"
+          ],
+          "title": "Tester Family",
+          "type": "string"
+        },
+        "replacement_authorization": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Ref"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "next_action": {
+          "maxLength": 600,
+          "minLength": 1,
+          "title": "Next Action",
+          "type": "string"
+        },
+        "notes": {
+          "items": {
+            "maxLength": 600,
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "stage",
+        "title",
+        "state",
+        "spec",
+        "handoff",
+        "candidate_id",
+        "base",
+        "head",
+        "implementation",
+        "developers",
+        "required_checks",
+        "next_action"
+      ],
+      "title": "Task",
+      "type": "object"
+    },
+    "TestRun": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "default": "not run",
+          "enum": [
+            "not run",
+            "blocked",
+            "failed",
+            "passed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "actor": {
+          "anyOf": [
+            {
+              "maxLength": 600,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Actor"
+        },
+        "receipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Ref"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "maxLength": 600,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        }
+      },
+      "title": "TestRun",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "state_revision": {
+      "minimum": 1,
+      "title": "State Revision",
+      "type": "integer"
+    },
+    "branch": {
+      "maxLength": 600,
+      "minLength": 1,
+      "title": "Branch",
+      "type": "string"
+    },
+    "head": {
+      "pattern": "^[0-9a-f]{40}$",
+      "title": "Head",
+      "type": "string"
+    },
+    "actors": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Actor"
+      },
+      "propertyNames": {
+        "maxLength": 600,
+        "minLength": 1
+      },
+      "title": "Actors",
+      "type": "object"
+    },
+    "tasks": {
+      "items": {
+        "$ref": "#/$defs/Task"
+      },
+      "minItems": 1,
+      "title": "Tasks",
+      "type": "array"
+    },
+    "milestones": {
+      "items": {
+        "$ref": "#/$defs/Milestone"
+      },
+      "title": "Milestones",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "state_revision",
+    "branch",
+    "head",
+    "actors",
+    "tasks"
+  ],
+  "title": "State",
+  "type": "object"
+}

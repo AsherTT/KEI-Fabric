@@ -1,0 +1,109 @@
+{
+  "session_id": "session-0f697364-9a7c-4d5a-8ef5-bd79d927ae3f",
+  "workspace": "E:/Codex存储/评测集中台",
+  "initial_failed_before_testing": {
+    "number": 16,
+    "seq": 6966,
+    "time": 1795770329998,
+    "type": "turn/end",
+    "sha256": "a8f1d733703d995a88580774073cd79a2f17fdca83899d7eef86ad22fb31202c"
+  },
+  "turns": [
+    {
+      "number": 17,
+      "request_id": "75349974-1e1d-58e1-84b2-561b33129f97",
+      "start": {
+        "seq": 6968,
+        "time": 1795770609715,
+        "type": "turn/start",
+        "sha256": "af9cb27c9a4206ee5d52d862bfe5a9d9b2cac0979462b0deada5f334590d9c91"
+      },
+      "end": {
+        "seq": 7362,
+        "time": 1795771911244,
+        "type": "turn/end",
+        "sha256": "6335d6431bd4f6061b9fd6ca5506fff1af67c52b08602a70f1cb2f444d707a5a"
+      },
+      "input": {
+        "seq": 6971,
+        "time": 1795770609761,
+        "type": "user/message",
+        "sha256": "8684ebefe4b473b19944d1dca42db5a47e1f0247523b8e637073c241a1f28d49"
+      },
+      "first_response": {
+        "seq": 6972,
+        "time": 1795770648372,
+        "type": "assistant/message",
+        "sha256": "02dea2a52638cf871a8589234ff4089248f2cad67573af56853544605f3c96fb"
+      },
+      "response_count": 39,
+      "provider": "trae",
+      "model": "deepseek-v4.1-flash",
+      "tools": 61
+    },
+    {
+      "number": 18,
+      "request_id": "c4af5eda-26c3-56fa-84a9-b1921ff62cd6",
+      "start": {
+        "seq": 7364,
+        "time": 1795772888858,
+        "type": "turn/start",
+        "sha256": "a1cbde09d152ff098ab57c980b2f91ab4d5bf24558ab5e9f05cbea9bdade88de"
+      },
+      "end": {
+        "seq": 7724,
+        "time": 1795773638946,
+        "type": "turn/end",
+        "sha256": "c22b5a208282e63e89684abf4d092c04b8480c9d75e88f8d8e2c1c76790aea70"
+      },
+      "input": {
+        "seq": 7367,
+        "time": 1795772888887,
+        "type": "user/message",
+        "sha256": "b575680ff504962aaabd4afda2fa0759cbf24bd25fb5d1922eb2fe54a80f9079"
+      },
+      "first_response": {
+        "seq": 7369,
+        "time": 1795772897158,
+        "type": "assistant/message",
+        "sha256": "5011f84bb71f402e8dd35e253e231f77b8537b8f82b4620769f3c479b181d8c2"
+      },
+      "response_count": 34,
+      "provider": "trae",
+      "model": "deepseek-v4.1-flash",
+      "tools": 56
+    },
+    {
+      "number": 19,
+      "request_id": "6458e5d5-c115-5073-854a-6fa57f366be7",
+      "start": {
+        "seq": 7726,
+        "time": 1795773868926,
+        "type": "turn/start",
+        "sha256": "76e03986e936cf2219e931f83a8f507acb769c6b1e3c6d0250d0d732347ebf01"
+      },
+      "end": {
+        "seq": 7946,
+        "time": 1795774159227,
+        "type": "turn/end",
+        "sha256": "bd2e0134925ca37ce08cfb7051fc4f0b85929b19c9d6097878c41948ea36025e"
+      },
+      "input": {
+        "seq": 7729,
+        "time": 1795773868958,
+        "type": "user/message",
+        "sha256": "5caab7a2be9ca6760cbc5ec08c991ae4db5bb8a01377ced3cc1fa5b1e5c9ceaa"
+      },
+      "first_response": {
+        "seq": 7730,
+        "time": 1795773878001,
+        "type": "assistant/message",
+        "sha256": "dd8ad961c36fa122033f02d358ebbd8d15b0828e0c07d74b1d0acc049622d9b1"
+      },
+      "response_count": 21,
+      "provider": "trae",
+      "model": "deepseek-v4.1-flash",
+      "tools": 34
+    }
+  ]
+}
