@@ -1,0 +1,44 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Fabric Sans';
+  src: url('./assets/Geist.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Fabric Chinese';
+  src: url('./assets/KEI-Text-SC.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+html {
+  background: #f4f3f1;
+  color: #211e1c;
+  font-family: 'Fabric Sans', 'Fabric Chinese', 'Microsoft YaHei UI', sans-serif;
+}
+
+body {
+  margin: 0;
+}
+
+.loading {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  padding: 12vh 20px;
+}
+
+.loading h1 {
+  font-size: 1.5rem;
+  font-weight: 650;
+}
+
+.loading a {
+  color: #5c3da4;
+  text-decoration: underline;
+}

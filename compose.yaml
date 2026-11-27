@@ -1,0 +1,17 @@
+name: kei-fabric
+services:
+  api:
+    image: ${KEI_FABRIC_IMAGE:-kei-fabric:s0}
+    build:
+      context: .
+      target: release
+    ports:
+      - "127.0.0.1:${KEI_HUB_DOCKER_PORT:-18188}:8080"
+    read_only: true
+    tmpfs:
+      - /tmp
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json,urllib.request; assert json.load(urllib.request.urlopen('http://127.0.0.1:8080/api/v1/health',timeout=3))['service']=='kei-fabric'"]
+      interval: 10s
+      timeout: 4s
+      retries: 6

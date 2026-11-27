@@ -1,0 +1,29 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: kei-fabric-smoke
+spec:
+  backoffLimit: 3
+  activeDeadlineSeconds: 160
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: smoke
+          image: kei-fabric:s0
+          imagePullPolicy: IfNotPresent
+          securityContext: {readOnlyRootFilesystem: true, allowPrivilegeEscalation: false, capabilities: {drop: ["ALL"]}}
+          command: ["python", "-c"]
+          args:
+            - |
+              import json
+              from urllib.request import urlopen
+              root = "http://kei-fabric-api:8080"
+              with urlopen(root + "/api/v1/health", timeout=5) as response:
+                  assert json.load(response) == {"service": "kei-fabric", "status": "ok"}
+              for path in ("/", "/portal/overview"):
+                  with urlopen(root + path, timeout=5) as response:
+                      assert 'id="root"' in response.read().decode()
+              print("health, Home and Portal verified")

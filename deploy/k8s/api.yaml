@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kei-fabric-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: kei-fabric-api}
+  template:
+    metadata:
+      labels: {app: kei-fabric-api}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: api
+          image: kei-fabric:s0
+          imagePullPolicy: IfNotPresent
+          ports: [{name: http, containerPort: 8080}]
+          readinessProbe: {httpGet: {path: /api/v1/health, port: http}}
+          livenessProbe: {httpGet: {path: /api/v1/health, port: http}}
+          securityContext: {readOnlyRootFilesystem: true, allowPrivilegeEscalation: false, capabilities: {drop: ["ALL"]}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kei-fabric-api
+spec:
+  selector: {app: kei-fabric-api}
+  ports: [{name: http, port: 8080, targetPort: http}]
