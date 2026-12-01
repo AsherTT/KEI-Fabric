@@ -83,7 +83,7 @@ test('470ms 正文推页双向位移，中间帧无叠印', async ({ page }, inf
     measurements.push({ direction, durationMs: 470, frames: frames.length, travelPx: Math.round(travel), maxMaskGapPercent: gap })
   }
 
-  await page.getByRole('link', { name: '样本字段', exact: true }).click()
+  await page.getByRole('link', { name: '题目与字段', exact: true }).click()
   const moving = page.locator('.turn-stage[data-travel]').first()
   await moving.evaluate((stage) => {
     stage.getAnimations({ subtree: true }).forEach((animation) => {
@@ -123,7 +123,7 @@ test('470ms 正文推页双向位移，中间帧无叠印', async ({ page }, inf
 
 test('封面侧转再换层，快速切换及减少动效后顺序正确', async ({ page }, info) => {
   await page.goto('/portal/finance/quality')
-  await expect(page.getByRole('link', { name: '翻阅封面，查看样本字段' })).toBeVisible()
+  await expect(page.getByRole('link', { name: '翻阅封面，查看题目与字段' })).toBeVisible()
   const result = await page.evaluate(async () => {
     const tabs = ['quality', 'schema', 'lineage', 'runs']
     const deck = document.querySelector('.deck-stage')!
@@ -201,7 +201,7 @@ test('封面侧转再换层，快速切换及减少动效后顺序正确', async
   expect(result.reorderPairs).toBeGreaterThanOrEqual(12)
   expect(result.maxProjectedArea).toBeLessThan(0.005)
   expect(result.transparentFrames).toBe(0)
-  await page.getByRole('link', { name: '数据血缘', exact: true }).click()
+  await page.getByRole('link', { name: '资料与记录', exact: true }).click()
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect(page.locator('.deck-slot[data-rank="0"]')).toHaveAttribute('data-tab', 'lineage')
   await expect(page.locator('.turn-stage[data-travel]')).toHaveCount(0)

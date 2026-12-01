@@ -10,7 +10,10 @@ export type Row = (typeof cases)[number]
 export type Run = (typeof exampleRuns)[number]
 export type Asset = 'finance' | 'service'
 export type View = 'catalog' | 'quality' | 'schema' | 'lineage' | 'runs' | 'drafts'
-export type PortalRoute = { asset: Asset; view: View; detail: string }
+export const comparisonViews = ['quality', 'schema', 'lineage'] as const
+export type ComparisonView = typeof comparisonViews[number]
+export type ExperimentRoute = { project: string; id: string; view: ComparisonView; detail: string }
+export type PortalRoute = { asset: Asset; view: View; detail: string; experiment?: ExperimentRoute }
 export type LocalDraftTarget = {
   projectId: string
   projectName: string
@@ -33,9 +36,9 @@ export const codes = { finance: 'FIN-SET-01', service: 'CS-SET-01' }
 export const projectTitles = { finance: '财报问答', service: '客服质检' }
 export const views: Record<View, string> = {
   catalog: '资产目录',
-  quality: '用例质量',
-  schema: '样本字段',
-  lineage: '数据血缘',
+  quality: '答题结果',
+  schema: '题目与字段',
+  lineage: '资料与记录',
   runs: '运行历史',
   drafts: '任务草稿',
 }
@@ -60,9 +63,19 @@ export function runHistoryHref(project: string, run = '') {
   return href('finance', 'runs', run) + '?' + new URLSearchParams({ runProject: project }).toString()
 }
 
+export function experimentHref(project: string, id = '', view: ComparisonView = 'quality', detail = '') {
+  const directory = '/portal/projects/' + encodeURIComponent(project) + '/experiments'
+  return id ? directory + '/' + encodeURIComponent(id) + '/' + view + (detail ? '/' + encodeURIComponent(detail) : '') : directory
+}
+
 export function usePortalRoute(): PortalRoute | null {
   const { '*': path = '' } = useParams()
   const parts = path.replace(/\/$/, '').split('/')
+  if (parts[0] === 'projects' && parts[1] && parts[2] === 'experiments') {
+    const [, project, , id = '', view = 'quality', detail = ''] = parts
+    if (parts.length > 6 || !comparisonViews.some(value => value === view) || (view === 'schema' && detail)) return null
+    return { asset: 'finance', view: 'catalog', detail: '', experiment: { project, id, view: view as ComparisonView, detail } }
+  }
   if (parts.length === 1 && ['', 'overview', 'catalog'].includes(parts[0])) {
     return { asset: 'finance', view: 'catalog', detail: '' }
   }
@@ -101,9 +114,9 @@ export function Mark() {
 }
 
 export function Status({ value }: { value: string }) {
-  const tone = ['新增退化', '连接失败', '错误', '已失败', '已过期'].includes(value)
+  const tone = ['由对变错', '连接失败', '错误', '已失败', '已过期', '未通过', '仍未通过', '暂缓'].includes(value)
     ? 'fail'
-    : ['已修复', '已完成', '通过'].includes(value)
+    : ['已修复', '已完成', '通过', '可采纳'].includes(value)
       ? 'repaired'
       : 'stable'
   const Icon = tone === 'fail' ? CircleAlert : tone === 'repaired' ? Check : Minus

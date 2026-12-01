@@ -28,11 +28,11 @@ test('登记版本的草稿可重试、刷新、完成和取消', async ({ brows
 
     async function saveLocalDraft(title: string, input: string) {
       await registry.getByRole('link', { name: /queue-check/ }).click()
-      await registry.getByRole('link', { name: /本地测试执行器 · v1/ }).click()
+      await registry.getByRole('link', { name: /本地测试执行器 · 可本地试跑/ }).click()
       await registry.getByRole('button', { name: '建立本地试跑草稿' }).click()
       const form = page.getByRole('dialog', { name: '新建任务草稿' })
       await form.getByLabel('任务名称').fill(title)
-      await expect(form.getByLabel('Agent 版本')).toHaveValue('v1')
+      await expect(form.getByLabel('使用的版本')).toHaveValue('本地测试执行器 · 可本地试跑 · 隔离本地测试')
       await form.getByLabel('任务输入').fill(input)
       await form.getByRole('button', { name: '保存草稿' }).click()
       await page.getByRole('button', { name: new RegExp(title) }).click()
@@ -95,12 +95,12 @@ test('登记版本的草稿可重试、刷新、完成和取消', async ({ brows
     const record = page.getByRole('dialog', { name: '运行详情' })
     await expect(record).toContainText(submitted.id)
     await expect(record).toContainText(text)
-    await expect(record.getByRole('link', { name: 'runner · v1' })).toHaveAttribute(
+    await expect(record.getByRole('link', { name: '本地测试执行器 · 可本地试跑 · 隔离本地测试' })).toHaveAttribute(
       'href', '/portal/catalog?project=queue-check&agent=runner&version=v1',
     )
     await expect(record.getByRole('heading', { name: /尝试 1/ })).toBeVisible()
     await expect(record).toContainText(createHash('sha256').update(text).digest('hex'))
-    await expect(record.getByText('本地执行器未采集详细日志、模型用量和调用费用。')).toBeVisible()
+    await expect(record.getByText('本地试跑仅记录任务输入和运行状态。')).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
     await page.screenshot({ path: info.outputPath('run-record-390.png'), animations: 'disabled' })
     const recordLocation = page.url()
@@ -132,7 +132,7 @@ test('登记版本的草稿可重试、刷新、完成和取消', async ({ brows
 
     await page.goto('/portal/catalog')
     await registry.getByRole('link', { name: /queue-check/ }).click()
-    await registry.getByRole('link', { name: /本地测试执行器 · v2/ }).click()
+    await registry.getByRole('link', { name: /本地测试执行器 · 已登记版本/ }).click()
     await expect(registry.getByRole('button', { name: '建立本地试跑草稿' })).toHaveCount(0)
   } finally {
     await context.close()

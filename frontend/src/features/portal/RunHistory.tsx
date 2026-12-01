@@ -1,15 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { Clock3 } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
-import { listRuns, readRunRecord, type RunRecord } from '@/api/client'
+import { getProject, listRuns, readRunRecord, type RunRecord } from '@/api/client'
 import { RunError, runIsActive, runStatusLabels } from './LocalRuns'
+import { dateLabel, registeredVersionLabels, versionKey } from './recordLabels'
 import { catalogLink, Empty, Modal, runHistoryHref, Status, useNarrow } from './shared'
-
-const dateTime = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'short', timeStyle: 'medium' })
-
-function dateLabel(value: string) {
-  return dateTime.format(new Date(value))
-}
 
 function Attempt({ attempt }: { attempt: RunRecord['attempts'][number] }) {
   const { started_at: started, finished_at: finished } = attempt
@@ -25,7 +20,7 @@ function Attempt({ attempt }: { attempt: RunRecord['attempts'][number] }) {
   )
 }
 
-function RecordPanel({ record }: { record: RunRecord }) {
+function RecordPanel({ record, name }: { record: RunRecord; name?: string }) {
   return <>
     <div className="sheet-meta run-record-meta">
       <span><Clock3 size={15} />运行记录</span><code>{record.id}</code>
@@ -33,26 +28,32 @@ function RecordPanel({ record }: { record: RunRecord }) {
     <div className="inner run-copy run-record-body">
       <Status value={runStatusLabels[record.status]} />
       <dl className="details">
-        <div><dt>Agent 版本</dt><dd>
+        <div><dt>当时用的版本</dt><dd>
           <Link className="text-link" to={catalogLink(record.project_id, record.agent_id, record.version_id)}>
-            {record.agent_id} · {record.version_id}
+            {name ?? '查看登记记录'}
           </Link>
         </dd></div>
-        <div><dt>源码版本</dt><dd><code>{record.source_commit}</code></dd></div>
-        <div><dt>版本摘要</dt><dd><code>{record.build_sha256}</code></dd></div>
         <div><dt>提交时间</dt><dd>{dateLabel(record.created_at)}</dd></div>
         <div><dt>任务输入</dt><dd className="run-record-input">{record.input_text}</dd></div>
       </dl>
-      <h3>执行时间线</h3>
+      <h3>运行时间线</h3>
       {record.attempts.length ? <ol className="run-attempts">
         {record.attempts.map(attempt => <Attempt key={attempt.number} attempt={attempt} />)}
-      </ol> : <p>暂无执行尝试。</p>}
-      <h3>本地执行回执</h3>
+      </ol> : <p>还没有运行过。</p>}
+      <h3>本地运行结果</h3>
       {record.result ? <dl className="details">
         <div><dt>输入字符数</dt><dd>{record.result.character_count}</dd></div>
-        <div><dt>输入摘要</dt><dd><code>{record.result.input_sha256}</code></dd></div>
-      </dl> : <p>暂无执行结果。</p>}
-      <p>本地执行器未采集详细日志、模型用量和调用费用。</p>
+        <div><dt>输入校验值</dt><dd><code>{record.result.input_sha256}</code></dd></div>
+      </dl> : <p>还没有结果。</p>}
+      <p>本地试跑仅记录任务输入和运行状态。</p>
+      <details className="record-details">
+        <summary>技术记录</summary>
+        <dl className="details">
+          <div><dt>登记编号</dt><dd><code>{record.agent_id} / {record.version_id}</code></dd></div>
+          <div><dt>代码提交</dt><dd><code>{record.source_commit}</code></dd></div>
+          <div><dt>构建校验值</dt><dd><code>{record.build_sha256}</code></dd></div>
+        </dl>
+      </details>
     </div>
   </>
 }
@@ -73,8 +74,14 @@ export function ProjectRunHistory({ project, detail }: { project: string; detail
       ? 1000 : false,
     gcTime: 0,
   })
+  const registry = useQuery({
+    queryKey: ['registered-project', project],
+    queryFn: ({ signal }) => getProject(project, signal),
+    gcTime: 0,
+  })
+  const names = registry.data && registeredVersionLabels(registry.data)
   const selected = record.isSuccess ? record.data : undefined
-  const panel = selected ? <RecordPanel record={selected} /> : (
+  const panel = selected ? <RecordPanel record={selected} name={names?.get(versionKey(selected.agent_id, selected.version_id))} /> : (
     <div className="inner">
       {record.isError ? <>
         <RunError error={record.error} />
@@ -94,14 +101,14 @@ export function ProjectRunHistory({ project, detail }: { project: string; detail
       </>}
       {history.isSuccess && (history.data.length === 0 ? <Empty title="这个项目暂无运行" /> : <div className="table-scroll">
         <table>
-          <thead><tr><th>运行编号</th><th>Agent 版本</th><th>提交时间</th><th>状态</th></tr></thead>
+          <thead><tr><th>运行编号</th><th>当时用的版本</th><th>提交时间</th><th>状态</th></tr></thead>
           <tbody>{history.data.map(run => (
             <tr key={run.id}>
               <td><Link className="row-name" to={runHistoryHref(project, run.id)}
                 aria-current={run.id === detail ? 'page' : undefined} aria-label={'运行 ' + run.id}>
                 <code>{run.id.slice(0, 8)}</code>
               </Link></td>
-              <td>{run.agent_id} · {run.version_id}</td>
+              <td>{names?.get(versionKey(run.agent_id, run.version_id)) ?? '见运行详情'}</td>
               <td>{dateLabel(run.created_at)}</td>
               <td><Status value={runStatusLabels[selected?.id === run.id ? selected.status : run.status]} /></td>
             </tr>

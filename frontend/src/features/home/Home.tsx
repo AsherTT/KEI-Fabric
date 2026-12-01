@@ -8,24 +8,24 @@ import './home.css'
 type Frame = [image: number, title: string, text: string]
 
 const proof: Frame[] = [
-  [1, '收入对照', '用例 01 问“本期收入是多少？”依据是固定报告第 2 页。金额及币种等价即可通过。基准回答 120 万元，候选回答 210 万元。'],
-  [3, '工具交接', '同一运行里，检索原文和工具回执都是 120 万元，最终回答为 210 万元。要判断是哪一步出了错，还需查看实际模型输入。'],
-  [8, '修复复测', '修复版先重跑收入题，应答 120 万元，再跑支出题，应答 30 万元。记录两题的输出、版本和依据后，再判断修复是否有效。'],
+  [1, '收入题的两次回答', '题目问“本期收入是多少？”依据在报告第 2 页。金额和币种一致就算答对。改动前回答 120 万元，改动后回答 210 万元。'],
+  [3, '检查运行过程', '同一次运行中，查到的原文和工具返回都写着 120 万元，最终回答却是 210 万元。查看模型实际收到的内容，才能继续查哪一步出了错。'],
+  [8, '修好后再测', '修复后重答收入题和支出题。预期答案分别是 120 万元和 30 万元。核对两道题的回答与依据，再判断修复是否有效。'],
 ]
 
 const reel: Frame[] = [
-  [1, '固定评测集', '财报问答 v1 有四条用例。两个版本读取同一份报告。'],
+  [1, '用同一套题', '财报问答示例有四道题。改动前后都读取同一份报告。'],
   [2, '读取报告', '收入题要求金额与单位等价，引用题要求指向第 2 页。材料没有给出利润，明确答“资料不足”可以通过。'],
-  [4, '对照结果', '两版都通过 3/4。候选版修好支出题，收入题新增退化。'],
-  [3, '定位转交', '打开同一运行下的检索、工具和输出。评测端故障记为未判，业务答错另计。'],
-  [8, '修复复测', '按同一套规则重跑收入题和支出对照题。新的失败样本先核实依据，再纳入下一版评测集。'],
+  [4, '对比结果', '改动前后都答对三道题。改动后，支出题答对了，收入题由对变错。'],
+  [3, '查哪一步出错', '查看同一次运行查到的资料、工具返回和最终回答。如果评分服务没有给出结果，就记为未判定。'],
+  [8, '修好后再测', '按同一套规则重答收入题和支出题。新发现的错题先核对原文，再考虑加进评测集。'],
 ]
 
-const topics = ['单题对照', '调用证据', '修复复测']
+const topics = ['两次回答', '运行过程', '修好后再测']
 const gallery = [2, 9, 4, 6, 10]
 const plans = [
-  { key: 'previous', version: '基准版', issue: '支出偏差', description: '基准版把支出 30 万元答成 3 万元，其余三题通过。', proof: 0, action: '查看原题' },
-  { key: 'current', version: '候选版', issue: '收入退化', description: '候选版修好了支出题，却答错了关键收入题，应暂缓发布。', proof: 2, action: '查看复测' },
+  { key: 'previous', version: '改动前', issue: '支出金额答错', description: '支出应为 30 万元，回答的是 3 万元。其余三题通过。', proof: 0, action: '查看原题' },
+  { key: 'current', version: '改动后', issue: '收入题由对变错', description: '支出题答对了，关键的收入题答错了，因此应暂缓发布。', proof: 2, action: '查看复测' },
 ] as const
 
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
@@ -76,14 +76,14 @@ function HomeNav() {
       </div>
       <div className="ticker" aria-hidden="true">
         <div>{Array.from({ length: 12 }, (_, index) => (
-          <span key={index}>财报问答评测集　✳　四道固定用例　</span>
+          <span key={index}>财报问答评测集　✳　同一套四道题　</span>
         ))}</div>
       </div>
       <nav hidden={!open} id="menupanel" aria-label="首页导航">
         <a href="#reel" onClick={() => setOpen(false)}>动态演示</a>
         <a href="#vault" onClick={() => setOpen(false)}>工作台预览</a>
         <a href="#library" onClick={() => setOpen(false)}>工具与证据</a>
-        <a href="#plans" onClick={() => setOpen(false)}>版本复核</a>
+        <a href="#plans" onClick={() => setOpen(false)}>改动前后</a>
         <Link to="/portal">进入 Portal</Link>
       </nav>
     </header>
@@ -168,13 +168,13 @@ export default function Home() {
 
   return (
     <div className="home-page" ref={root}>
-      <a className="skip" href="#reel">跳到回归示例</a>
+      <a className="skip" href="#reel">跳到对比示例</a>
       <HomeNav />
       <main id="top">
         <section className="hero">
-          <h1><span>Agent 评测集</span><i aria-hidden="true">✳</i><span>版本回归</span></h1>
-          <p>每条用例写清<span>任务输入</span>、<span>正确依据</span>和<span>通过条件</span>。<br />
-            用同一套题，找出新版本修好的题和改错的题。</p>
+          <h1><span>Agent 评测集</span><i aria-hidden="true">✳</i><span>改动对比</span></h1>
+          <p>每道题写清<span>任务输入</span>、<span>答案依据</span>和<span>通过条件</span>。<br />
+            用同一套题，找出改动后哪些题答对了，哪些题答错了。</p>
         </section>
         <div className="arc" aria-hidden="true">
           <div className="ring">
@@ -196,8 +196,8 @@ export default function Home() {
         </div>
         <section className="reel" id="reel">
           <h2>一份财报，四道题：查收入、查支出、找出处、识别资料不足。<br className="wide" />
-            两版都答对三题。候选版修好了支出题，<br className="wide" />
-            却把收入从正确的 120 万元答成了 210 万元。</h2>
+            改动前后都答对三题。改动后支出题答对了，<br className="wide" />
+            收入题从正确的 120 万元变成了 210 万元。</h2>
           <div className="dial">
             <svg viewBox="0 0 400 400" aria-hidden="true">
               <circle cx="200" cy="200" r="190" fill="none" stroke="currentColor" strokeWidth="6" strokeDasharray="1 8.95" />
@@ -207,11 +207,11 @@ export default function Home() {
               <img data-film src={imageUrl(1)} alt="" /><span>逐题看示例 <b>▶</b></span>
             </button>
           </div>
-          <span className="sample">固定演示 · 财报问答评测集 v1 · 4 条用例</span>
+          <span className="sample">财报问答示例 · 四道题</span>
         </section>
         <section className="intro" id="intro">
           <div className="purple">
-            <span>用例 01 · 数值核对</span>
+            <span>第 1 题 · 核对金额</span>
             <p>本期收入多少？<br />翻到第 2 页核对。</p>
             <div className="posterstack">
               {[1, 2, 3].map((image) => <img src={imageUrl(image)} alt="" loading="lazy" key={image} />)}
@@ -230,18 +230,18 @@ export default function Home() {
         </section>
         <section className="vault" id="vault">
           <h2>评测集工作台</h2>
-          <p>每条用例都保存输入、通过条件和依据。点开一题，就能并排看两个版本的回答与判定理由。</p>
+          <p>点开一题，就能看到改动前后的回答、评分理由和原文。</p>
           <div className="vault-arch">
             <div className="monitor">
               <aside>
                 <b>KEI / 项目</b><span>▣　项目总览</span><span>↗　任务运行</span>
-                <span>⌁　调用记录</span><strong>▤　用例回归</strong>
+                <span>⌁　调用记录</span><strong>▤　逐题对比</strong>
               </aside>
               <div className="screen">
                 <small>财报问答　/　固定示例</small>
-                <h3>版本回归对照</h3>
+                <h3>改动前后答得怎样</h3>
                 <div className="clockstrip">
-                  <b>基准 {passed('previous')}/{cases.length}</b><b>候选 {passed('current')}/{cases.length}</b>
+                  <b>改动前 {passed('previous')}/{cases.length}</b><b>改动后 {passed('current')}/{cases.length}</b>
                 </div>
                 <div className="evidence-grid">
                   {topics.map((topic, index) => (
@@ -254,13 +254,13 @@ export default function Home() {
                 <div className="demo-receipt" aria-hidden="true"><small /><b /></div>
               </div>
             </div>
-            <p>先看哪条用例由对变错，再打开那一次的检索和工具回执。</p>
+            <p>先找出由对变错的题，再看那次运行查到的资料和工具返回。</p>
             <Link className="pill violet" to="/portal">进入 Portal</Link>
           </div>
         </section>
         <section id="library" className="resources">
           <div className="resource-stage">
-            <div className="resource-title"><span>一条用例的三份记录</span><h2>从用例到判定</h2></div>
+            <div className="resource-title"><span>一道题的三份记录</span><h2>从原文到评分</h2></div>
             <div className="splay">
               {topics.map((topic, index) => (
                 <article key={topic}>
@@ -279,10 +279,10 @@ export default function Home() {
             <dl>
               <dt>选题与定标准</dt>
               <dd>从日常任务和真实失败中挑题。每题写清输入、允许的答案和依据，例如“120 万元”和“1,200,000 元”都算答对。</dd>
-              <dt>冻结后再比较</dt>
-              <dd>固定题本、资料快照和评分规则，记录被测版本。规则变更就另存一版，两个候选按相同口径重新判分。</dd>
+              <dt>用同样的资料和规则</dt>
+              <dd>记下改动前后各用了什么版本。评分规则改变后，留存原记录，并用新规则重新检查两次回答。</dd>
               <dt>复核与收录</dt>
-              <dd>新发现的错题先核实依据，再收入下一版评测集。修复后重跑原错题，也跑原本正确的对照题。</dd>
+              <dd>先核对新发现的错题，再把有用的题加进评测集。修复后重答错题，也重答一道原本答对的题。</dd>
             </dl>
             <div className="artifact-row">
               <b>本题材料</b>
@@ -300,7 +300,7 @@ export default function Home() {
           <article>
             <small>示例原文 / 第 2 页</small>
             <p>“本期收入为<br /><b>120 万元</b>。”</p>
-            <button type="button" onClick={() => openProof(0)}>核对候选回答</button>
+            <button type="button" onClick={() => openProof(0)}>核对改动后的回答</button>
           </article>
         </section>
         <section className="plans" id="plans">
@@ -329,7 +329,7 @@ export default function Home() {
           </div>
         </section>
         <section className="gallery">
-          <h2>按用例保留评测依据</h2>
+          <h2>按题保留评测依据</h2>
           <div className="deck" id="deck" aria-hidden="true">
             {gallery.map((image, index) => {
               const offset = (index - front + 7) % gallery.length - 2
@@ -366,8 +366,8 @@ export default function Home() {
       <footer>
         <div className="footnav">
           <strong>KEI Fabric</strong>
-          <div><b>工作区</b><a href="#vault">工作台预览</a><a href="#reel">回归演示</a></div>
-          <div><b>证据</b><a href="#library">材料索引</a><a href="#plans">版本对照</a></div>
+          <div><b>工作区</b><a href="#vault">工作台预览</a><a href="#reel">对比演示</a></div>
+          <div><b>证据</b><a href="#library">材料索引</a><a href="#plans">查看改动前后</a></div>
           <div><b>操作</b><Link to="/portal">进入 Portal</Link><a href="#top">返回顶部 ↑</a></div>
         </div>
         <div className="giant" aria-hidden="true">KEI FABRIC</div>

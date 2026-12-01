@@ -25,6 +25,7 @@ import { CoverDeck } from './CoverDeck'
 import { MovingMark, assetViews } from './Motion'
 import { PaperTurn } from './PaperTurn'
 import { ProjectRegistry } from './ProjectRegistry'
+import { ProjectExperiments } from './ProjectExperiments'
 import { Quality, Source } from './Quality'
 import { ProjectRunHistory } from './RunHistory'
 import {
@@ -58,7 +59,7 @@ function ApiConnection() {
     staleTime: 30_000,
   })
   const status = health.isFetching ? '正在检查…'
-    : health.isError ? '连接失败，请检查 API 服务后重试。'
+    : health.isError ? '连接失败，请检查服务是否已启动。'
       : health.data ? '已连接 · kei-fabric' : '等待检查'
   return (
     <section className="api-connection" aria-label="API 连接状态">
@@ -72,7 +73,7 @@ function ApiConnection() {
   )
 }
 
-function PortalWorkspace({ asset, view, detail }: PortalRoute) {
+function PortalWorkspace({ asset, view, detail, experiment }: PortalRoute) {
   const { key, search } = useLocation()
   const navigate = useNavigate()
   const tabNav = useRef<HTMLElement>(null)
@@ -86,9 +87,10 @@ function PortalWorkspace({ asset, view, detail }: PortalRoute) {
   const finance = asset === 'finance'
 
   useEffect(() => {
+    if (experiment) return
     const subject = runProject || (assetView ? titles[asset] : '')
     document.title = (subject ? subject + ' · ' : '') + views[view] + ' | KEI Fabric'
-  }, [asset, view, assetView, runProject])
+  }, [asset, view, assetView, runProject, experiment])
 
   useEffect(() => {
     setDialog((previous) => previous?.key === key ? previous : null)
@@ -125,7 +127,7 @@ function PortalWorkspace({ asset, view, detail }: PortalRoute) {
   let data
   if (!finance) {
     data = (
-      <Empty title="这个评测集暂无数据" text="当前示例还没有关联用例、运行或资料快照。"
+      <Empty title="这个评测集暂无数据" text="这个示例还没有题目、资料或运行记录。"
         action="查看财报问答评测集" onAction={() => void navigate(href('finance', 'quality'))} />
     )
   } else if (view === 'quality') {
@@ -176,18 +178,18 @@ function PortalWorkspace({ asset, view, detail }: PortalRoute) {
           <PaperTurn page={assetView ? asset : view} order={assetView ? 1 : view === 'catalog' ? 0 : 2}>
             <div className="bread">
               <Link to={link('catalog')}><Boxes size={14} />资产目录</Link>
-              <ChevronRight size={13} /><span>{assetView ? '评测集' : views[view]}</span>
+              <ChevronRight size={13} /><span>{experiment ? '改动对比' : assetView ? '评测集' : views[view]}</span>
               {assetView && <><ChevronRight size={13} /><code>{codes[asset]}</code></>}
             </div>
-            {assetView ? (
+            {experiment ? <ProjectExperiments key={experiment.project + '/' + experiment.id} route={experiment} /> : assetView ? (
               <>
                 <header className="asset-head">
                   <div className="identity">
                     <h1>{titles[asset]}</h1>
-                    <p>{finance ? '同一份财务摘要，逐题核对两版 Agent 的回答与原文。' : '核对客服答复与质检规则。'}</p>
+                    <p>{finance ? '用同一份财务摘要，逐题核对 Agent 改动前后的回答。' : '核对客服答复与质检规则。'}</p>
                     <div className="asset-type">
                       <Layers3 size={14} /><span>评测集</span><i />
-                      <code>{finance ? 'v1.0' : 'v0.1'}</code><i /><span>本地示例</span>
+                      <span>本地示例</span>
                     </div>
                   </div>
                   <CoverDeck asset={asset} view={view} />
@@ -199,14 +201,14 @@ function PortalWorkspace({ asset, view, detail }: PortalRoute) {
                     </button>
                   </dd></div>
                   <div><dt>评测对象</dt><dd>{finance ? '财报问答 Agent' : '客服质检 Agent'}</dd></div>
-                  <div><dt>资料快照</dt><dd>{finance ? (
+                  <div><dt>评测资料</dt><dd>{finance ? (
                     <Link to={href(asset, 'lineage', 'source')}>
-                      <FileText size={14} />财务摘要 v1<ArrowUpRight size={12} />
+                      <FileText size={14} />财务摘要<ArrowUpRight size={12} />
                     </Link>
-                  ) : '待关联'}</dd></div>
+                  ) : '暂无资料'}</dd></div>
                   <div><dt>最近运行</dt><dd>{finance ? (
                     <Link to={href(asset, 'runs', 'RUN-1048')}>
-                      <CircleDot size={14} /><code>RUN-1048</code><ArrowUpRight size={12} />
+                      <CircleDot size={14} />改动后答完四道题<ArrowUpRight size={12} />
                     </Link>
                   ) : '暂无运行'}</dd></div>
                 </dl>
@@ -234,8 +236,8 @@ function PortalWorkspace({ asset, view, detail }: PortalRoute) {
               <div className="standalone motion-page" key={view}>
                 <header>
                   <h1>{views[view]}</h1>
-                  <p>{runProject ? <Link className="text-link" to={catalogLink(runProject)}>{runProject}</Link>
-                    : view === 'catalog' ? '选择评测资产，查看样本、质量和来源。'
+                  <p>{runProject ? <Link className="text-link" to={catalogLink(runProject)}>返回项目目录</Link>
+                    : view === 'catalog' ? '选择评测集，查看题目、答题结果和资料。'
                     : '查看当前页面的草稿与已提交的本地运行。'}</p>
                 </header>
                 {runProject ? <ProjectRunHistory project={runProject} detail={detail} />
@@ -245,7 +247,7 @@ function PortalWorkspace({ asset, view, detail }: PortalRoute) {
             )}
           </PaperTurn>
           <footer className="page-footer">
-            <span><i />{runProject ? '本地运行记录' : '本地原型 · 固定样例'}</span>
+            <span><i />{experiment ? '项目对比记录' : runProject ? '本地运行记录' : '本地示例'}</span>
             <ApiConnection />
             <Link to="/">KEI Fabric <ArrowUpRight size={12} /></Link>
           </footer>

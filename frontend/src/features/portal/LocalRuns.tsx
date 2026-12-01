@@ -5,7 +5,7 @@ import { runHistoryHref, type Draft, type LocalDraftTarget } from './shared'
 
 export const runStatusLabels: Record<EvaluationRun['status'], string> = {
   queued: '已排队',
-  running: '正在执行',
+  running: '正在运行',
   succeeded: '已完成',
   failed: '已失败',
   cancelled: '已取消',
@@ -24,7 +24,7 @@ export function RunError({ error }: { error: Error }) {
       </p>
     }
     if (error.status === 404) message = '运行不存在或无权访问。'
-    if (error.status === 409) message = '草稿当前无法提交，请核对版本和任务输入。'
+    if (error.status === 409) message = '暂时无法提交，请确认所选版本可以在本地运行，并核对任务输入。'
     if (error.status === 422) message = '运行链接无效。'
   }
   return <p className="failure-msg" role="alert">{message}</p>
@@ -78,11 +78,10 @@ export function LocalRunStatus({ project, id }: { project: string; id: string })
     </> : null}
     {run ? <dl className="registry-version">
       <div><dt>运行编号</dt><dd><code>{run.id}</code></dd></div>
-      <div><dt>版本</dt><dd>{run.version_id}</dd></div>
-      <div><dt>执行次数</dt><dd>{run.attempt_count}</dd></div>
+      <div><dt>运行次数</dt><dd>{run.attempt_count}</dd></div>
       {run.result ? <>
         <div><dt>输入字符数</dt><dd>{run.result.character_count}</dd></div>
-        <div><dt>输入摘要</dt><dd><code>{run.result.input_sha256}</code></dd></div>
+        <div><dt>输入校验值</dt><dd><code>{run.result.input_sha256}</code></dd></div>
       </> : null}
     </dl> : null}
     {cancellation.error ? <RunError error={cancellation.error} /> : null}

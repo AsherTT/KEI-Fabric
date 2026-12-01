@@ -1,6 +1,6 @@
 export const exampleArt = [
-  '用例对照', '原文依据', '请求记录', '版本历史', '证据索引',
-  '回归检测', '输入与输出', '重复运行', '用例库', '工具回传',
+  '逐题对比', '原文依据', '请求记录', '改动记录', '证据索引',
+  '检查答题变化', '输入与结果', '重新运行', '题库', '工具返回',
 ]
 
 export function imageUrl(image: number) {
@@ -13,7 +13,7 @@ const artwork = [
   ['REQUEST TRACE', '#3159df', '#e3eaff'],
   ['REVISION', '#161718', '#e1e4e0'],
   ['EVIDENCE INDEX', '#d7d0ec', '#242030'],
-  ['REGRESSION', '#e8795b', '#232724'],
+  ['BEFORE / AFTER', '#e8795b', '#232724'],
   ['INPUT / OUTPUT', '#e1e8de', '#283b3e'],
   ['REPLAY', '#503968', '#e9d5fe'],
   ['CASE LIBRARY', '#f4c949', '#1a2021'],
@@ -105,8 +105,8 @@ function paintCover(context: CanvasRenderingContext2D, index: number, phase: num
 const filmOrder = [1, 2, 4, 3, 8]
 const receiptFrames = [
   ['原文 · 第 2 页', '120 万元'],
-  ['候选回答', '210 万元'],
-  ['复测对照', '30 万元'],
+  ['改动后回答', '210 万元'],
+  ['复测预期', '30 万元'],
 ]
 
 export function watchHomePresentation(page: HTMLElement) {

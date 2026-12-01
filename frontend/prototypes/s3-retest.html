@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>问题单与修复复测 · KEI Fabric</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #211e1c;
+      --muted: #625c57;
+      --ground: #f4f3f1;
+      --paper: #fffdfa;
+      --line: #dedbd6;
+      --violet: #5c3da4;
+      --lavender: #eee9f8;
+      --lime: #a6ff62;
+      --bad: #8f3c26;
+      --bad-bg: #f8ebe4;
+      --good: #295e3a;
+      --good-bg: #e7efe2;
+      font: 15px/1.55 "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--ground);
+      font-variant-numeric: tabular-nums;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body, h1, h2, h3, p, dl, dd, blockquote { margin: 0; }
+    a { color: inherit; }
+    button, select, textarea { color: inherit; font: inherit; }
+    button, select { cursor: pointer; }
+    select, textarea {
+      width: 100%; min-height: 44px; padding: 9px 12px; border: 1px solid #c5bfb7;
+      background: #fff; border-radius: 6px;
+    }
+    textarea { resize: vertical; }
+    ::selection { background: #e2d8ff; }
+    :focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
+    .skip { position: fixed; z-index: 3; top: 8px; left: 12px; padding: 10px; background: white; clip-path: inset(100%); }
+    .skip:focus { clip-path: none; }
+    .top {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 0 27px; min-height: 56px; background: var(--ink); color: #faf9f7;
+    }
+    .identity { display: flex; align-items: center; gap: 12px; }
+    .logo { display: inline-flex; align-items: center; gap: 7px; font-size: 25px; font-weight: 750; letter-spacing: -.04em; }
+    .logo svg { color: var(--lime); }
+    .fabric { border-left: 1px solid #615c58; padding-left: 12px; }
+    .top-label { color: #e4ded8; font-size: 13px; }
+    .frame { display: grid; grid-template-columns: 78px minmax(0,1fr); min-height: calc(100vh - 56px); }
+    .rail { border-right: 1px solid var(--line); background: #eeece9; padding: 20px 8px; }
+    .rail a {
+      display: block; padding: 11px 5px; color: var(--muted); font-size: 12px;
+      text-align: center; text-decoration: none; border-radius: 7px;
+    }
+    .rail a:hover { background: #e5e1dc; color: var(--ink); }
+    .rail a[aria-current] { background: #e2d9f4; color: #493080; font-weight: 650; }
+    .page { width: 100%; max-width: 1370px; margin-inline: auto; padding: 24px 42px 44px; }
+    .trail { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+    .intro {
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 24px;
+      padding-bottom: 22px; border-bottom: 1px solid var(--line);
+    }
+    h1, h2, h3 { line-height: 1.2; letter-spacing: -.025em; }
+    h1 { font-size: 40px; font-weight: 720; }
+    h2 { font-size: 24px; }
+    h3 { font-size: 18px; }
+    .subtitle { margin-top: 8px; color: var(--muted); }
+    .scene { width: min(100%, 228px); flex-shrink: 0; }
+    label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 650; }
+    .scene label { font-size: 12px; }
+    .workspace { margin-top: 20px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(290px, 348px); gap: 24px; align-items: start; }
+    .workspace.empty-layout { grid-template-columns: minmax(0, 1fr); }
+    .work, .evidence { min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; }
+    .flow {
+      display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0;
+      margin: 0; padding: 0 24px; list-style: none; border-bottom: 1px solid var(--line);
+    }
+    .flow li { position: relative; padding: 14px 8px; color: var(--muted); text-align: center; font-size: 14px; }
+    .flow li[aria-current] { box-shadow: inset 0 -2px var(--violet); color: var(--violet); font-weight: 700; }
+    .flow li[data-done="true"] { color: var(--good); font-weight: 650; }
+    .flow li + li::before { position: absolute; content: ""; left: 0; top: 18px; bottom: 18px; border-left: 1px solid var(--line); }
+    .work-body, .evidence-body { padding: 24px; }
+    .section-head { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; }
+    .description { color: var(--muted); margin-top: 8px; max-width: 60ch; }
+    .pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 3px 8px; border-radius: 5px; background: var(--lavender);
+      color: #4c3482; font-size: 12px; font-weight: 650; white-space: nowrap;
+    }
+    .pill.good { background: var(--good-bg); color: var(--good); }
+    .pill.bad { background: var(--bad-bg); color: var(--bad); }
+    .pill.neutral { background: #e9e6e1; color: #514d48; }
+    form { margin-top: 20px; }
+    .fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+    .field { min-width: 0; }
+    :is([data-form="issue"], [data-form="decision"]) .field { max-width: 32rem; }
+    .field + .field.stacked { margin-top: 14px; }
+    .field-note { color: var(--muted); font-size: 13px; margin-top: 6px; }
+    .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin-top: 20px; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px;
+      padding: 8px 15px; border: 1px solid #c5bfb7; border-radius: 6px;
+      background: white; color: var(--ink); font-weight: 700;
+    }
+    .button:hover { background: #f0ece7; }
+    .button.primary { background: var(--lime); border-color: #82c941; }
+    .button.primary:hover { background: #95ef4e; }
+    .button:active { filter: brightness(.94); }
+    .link { color: var(--violet); font-weight: 650; text-underline-offset: 3px; }
+    .notice { margin-top: 14px; padding: 11px 13px; border-radius: 6px; background: var(--bad-bg); color: var(--bad); }
+    .notice strong { font-weight: 750; }
+    .decision-saved { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 19px; }
+    .meta {
+      display: grid; grid-template-columns: repeat(auto-fit,minmax(125px,1fr)); gap: 10px 16px;
+      margin-top: 16px; padding-block: 11px; border-block: 1px solid var(--line);
+    }
+    .meta dt, .source-info { font-size: 12px; color: var(--muted); }
+    .meta dd { margin-top: 2px; font-weight: 620; overflow-wrap: anywhere; }
+    .evidence h2 { font-size: 20px; }
+    .paper-answers { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin-top: 14px; border: 1px solid var(--line); }
+    .paper-answers > div { padding: 12px; background: #f0eee9; min-width: 0; }
+    .paper-answers > div + div { border-left: 1px solid var(--line); background: var(--bad-bg); }
+    .paper-answers dt { font-size: 12px; color: var(--muted); }
+    .paper-answers dd { font-size: 19px; font-weight: 700; margin-top: 3px; }
+    .evidence blockquote { padding: 12px 13px; background: var(--lavender); border-radius: 6px; margin-top: 14px; }
+    .evidence blockquote p { margin-top: 3px; }
+    .evidence details { margin-top: 14px; border-top: 1px solid var(--line); }
+    .evidence summary { cursor: pointer; font-size: 14px; padding: 12px 0 0; font-weight: 650; color: var(--violet); }
+    .evidence details dl { margin-top: 10px; }
+    .evidence .rule { grid-column: 1/-1; }
+    .evidence .question { margin-top: 14px; font-weight: 660; }
+    .compare { margin-top: 16px; }
+    .compare-title { font-size: 16px; margin-bottom: 8px; }
+    .comparison { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
+    .comparison thead { background: #efede9; color: var(--muted); }
+    .comparison :is(th,td) { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .comparison tbody th { min-width: 110px; }
+    .comparison td .pill { margin-top: 4px; }
+    .compare-id { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; font-weight: 500; }
+    .reason { margin-top: 9px; color: var(--ink); overflow-wrap: anywhere; white-space: pre-wrap; }
+    .empty { padding-block: 12px 20px; }
+    @media (max-width: 1030px) {
+      .page { padding-inline: 26px; }
+      .workspace { gap: 16px; grid-template-columns: minmax(0, 1fr) minmax(270px, 300px); }
+      .work-body, .evidence-body { padding: 20px; }
+    }
+    @media (max-width: 840px) {
+      .frame, .workspace { display: block; }
+      .rail { display: none; }
+      .evidence { margin-top: 16px; }
+      .page { max-width: 720px; }
+    }
+    @media (max-width: 540px) {
+      .top { padding-inline: 16px; }
+      .top-label { font-size: 12px; }
+      .page { padding: 17px 14px 32px; }
+      .trail { margin-bottom: 11px; }
+      h1 { font-size: 30px; }
+      h2 { font-size: 21px; }
+      .intro { align-items: stretch; flex-direction: column; gap: 13px; padding-bottom: 15px; }
+      .scene { width: 100%; }
+      .workspace { margin-top: 14px; }
+      .flow { padding-inline: 8px; }
+      .flow li { padding-inline: 4px; font-size: 13px; }
+      .work-body, .evidence-body { padding: 16px; }
+      .fields { grid-template-columns: minmax(0,1fr); }
+      .button { min-height: 44px; }
+      .comparison { font-size: 13px; }
+      .comparison :is(th,td) { padding-inline: 5px; }
+      .comparison tbody th { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#workflow">跳至问题与复测</a>
+  <header class="top">
+    <div class="identity">
+      <span class="logo">KEI
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 1v22M1 12h22M4.22 4.22l15.56 15.56M4.22 19.78L19.78 4.22" fill="none" stroke="currentColor" stroke-width="1.45"/>
+        </svg>
+      </span>
+      <span class="fabric">Fabric</span>
+    </div>
+    <span class="top-label">Portal · 本地原型</span>
+  </header>
+  <div class="frame">
+    <nav class="rail" aria-label="原型工作区">
+      <a href="#workflow" aria-current="page">问题复测</a>
+      <a href="#evidence" id="evidence-link">原始证据</a>
+    </nav>
+    <main class="page">
+      <p class="trail">评测集 / 财报问答评测集</p>
+      <header class="intro">
+        <div>
+          <h1>问题单与修复复测</h1>
+          <p class="subtitle">FIN-SET-01 · 题本 v1.0 · 财报样例</p>
+        </div>
+        <div class="scene">
+          <label for="scenario">演示场景</label>
+          <select id="scenario">
+            <option value="normal">正常流程</option>
+            <option value="empty">暂无可登记的退化</option>
+            <option value="retry">登记失败后重试</option>
+            <option value="missing">对照题缺测</option>
+            <option value="failed">对照题失败</option>
+          </select>
+        </div>
+      </header>
+      <div class="workspace" id="workspace">
+        <section class="work" id="workflow" aria-label="问题与修复复测" tabindex="-1">
+          <ol class="flow" aria-label="操作步骤">
+            <li>登记问题</li><li>建立复测</li><li>发布判断</li>
+          </ol>
+          <div class="work-body" id="work"></div>
+        </section>
+        <aside class="evidence" id="evidence" aria-labelledby="evidence-title" tabindex="-1">
+          <div class="evidence-body">
+            <div class="section-head">
+              <h2 id="evidence-title">原始证据</h2>
+              <span class="pill bad">新增退化</span>
+            </div>
+            <p class="question">本期收入是多少？</p>
+            <p class="source-info">FIN-01 · 原实验 EXP-FIN-01</p>
+            <dl class="paper-answers">
+              <div><dt>基准 v1.3 · 通过</dt><dd>120 万元</dd></div>
+              <div><dt>候选 v1.4 · 未通过</dt><dd>210 万元</dd></div>
+            </dl>
+            <blockquote>
+              <span class="source-info">财务摘要 v1 · 第 2 页</span>
+              <p>本期收入为 120 万元。</p>
+            </blockquote>
+            <details>
+              <summary>查看已完成诊断</summary>
+              <dl class="meta">
+                <div><dt>诊断编号</dt><dd>D-FIN-01</dd></div>
+                <div><dt>原执行记录</dt><dd>RUN-1048</dd></div>
+                <div class="rule"><dt>评分规则</dt><dd>RULE-01 · 金额与单位等价</dd></div>
+              </dl>
+              <p class="description">统一单位后，原候选回答比来源多出 90 万元。</p>
+            </details>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+  <script>
+    const owners = ['财报评测负责人', 'Agent 维护负责人'];
+    const versions = ['v1.5 · 金额换算修复', 'v1.6 · 金额与来源修复'];
+    const wrong = { id: 'FIN-01', title: '本期收入', original: '210 万元', pass: '120 万元', fail: '210 万元' };
+    const controls = [
+      { id: 'FIN-02', title: '本期支出', original: '30 万元', pass: '30 万元', fail: '3 万元' },
+      { id: 'FIN-03', title: '引用位置', original: '第 2 页', pass: '第 2 页', fail: '第 3 页' },
+    ];
+    const labels = {
+      pass: ['通过', 'good'], fail: ['未通过', 'bad'], missing: ['缺测', 'neutral'],
+      eligible: ['可采纳', 'good'], hold: ['暂缓', 'bad'], pending: ['待判断', 'neutral'],
+    };
+
+    function start(scene) {
+      return { scene, owner: '', issue: null, retest: null, decision: null, registrationFailed: false };
+    }
+
+    function registerIssue(current, owner) {
+      if (!owners.includes(owner) || current.issue || current.scene === 'empty') return current;
+      if (current.scene === 'retry' && !current.registrationFailed) {
+        return { ...current, owner, registrationFailed: true };
+      }
+      return { ...current, owner, issue: { id: 'D-FIN-01', owner }, registrationFailed: false };
+    }
+
+    function runRetest(current, version, controlId) {
+      const control = controls.find(row => row.id === controlId);
+      if (!current.issue || current.retest || !versions.includes(version) || !control) return current;
+      const status = current.scene === 'missing' ? 'missing' : current.scene === 'failed' ? 'fail' : 'pass';
+      return { ...current, retest: {
+        id: 'RET-FIN-01', version,
+        rows: [
+          { ...wrong, role: '原错题', status: 'pass', attempt: 1 },
+          { ...control, role: '对照题', status, attempt: status === 'missing' ? null : 1 },
+        ],
+      } };
+    }
+
+    function assessment(rows) {
+      if (rows.some(row => row.status === 'fail')) return 'hold';
+      return rows.some(row => row.status === 'missing') ? 'pending' : 'eligible';
+    }
+
+    function saveDecision(current, choice, reason) {
+      if (!current.retest || current.decision || !reason || !['adopt', 'hold'].includes(choice)) return current;
+      if (choice === 'adopt' && assessment(current.retest.rows) !== 'eligible') return current;
+      return { ...current, decision: {
+        choice, reason, operator: '财报项目评审员',
+        time: new Intl.DateTimeFormat('zh-CN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Shanghai' }).format(new Date()),
+        snapshot: current.retest.rows.map(row => ({ ...row })),
+      } };
+    }
+
+    function appendAttempt(current) {
+      const [first, control] = current.retest.rows;
+      const status = first.status === 'pass' ? 'fail' : 'pass';
+      return { ...current, retest: {
+        ...current.retest, rows: [{ ...first, status, attempt: first.attempt + 1 }, control],
+      } };
+    }
+
+    const scenario = document.querySelector('#scenario');
+    const work = document.querySelector('#work');
+    const evidence = document.querySelector('#evidence');
+    const workspace = document.querySelector('#workspace');
+    const steps = [...document.querySelectorAll('.flow li')];
+    const preview = new URLSearchParams(location.search).get('scene');
+    if ([...scenario.options].some(option => option.value === preview)) scenario.value = preview;
+    let state = start(scenario.value);
+
+    function escapeText(text) {
+      return text.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+    }
+
+    function badge(status) {
+      const [caption, tone] = labels[status];
+      return '<span class="pill ' + tone + '">' + caption + '</span>';
+    }
+
+    function optionList(values, selected = '') {
+      return values.map(value => '<option' + (value === selected ? ' selected' : '') + '>' + value + '</option>').join('');
+    }
+
+    function metadata(items) {
+      return '<dl class="meta">' + items.map(([key, value]) =>
+        '<div><dt>' + key + '</dt><dd>' + escapeText(value) + '</dd></div>').join('') + '</dl>';
+    }
+
+    function comparison(rows, title) {
+      return '<section class="compare"><h3 class="compare-title">' + title + '</h3>' +
+        '<table class="comparison" aria-label="' + title + '"><thead><tr>' +
+        '<th scope="col">用例</th><th scope="col">原判 v1.4</th><th scope="col">修复版结果</th></tr></thead><tbody>' +
+        rows.map(row => '<tr><th scope="row">' + row.title + '<span class="compare-id">' + row.id + ' · ' + row.role +
+          '</span></th><td>' + row.original + '<br>' + badge(row.role === '原错题' ? 'fail' : 'pass') +
+          '</td><td>' + (row.status === 'missing' ? '暂无输出' : row[row.status]) + '<br>' + badge(row.status) +
+          '<span class="compare-id">' + (row.attempt ? '尝试 ' + row.attempt : '等待本题结果') + '</span></td></tr>').join('') +
+        '</tbody></table></section>';
+    }
+
+    function emptyView() {
+      return '<div class="empty"><h2 id="step-heading" tabindex="-1">暂无可登记的问题</h2>' +
+        '<p class="description">完成错题诊断后，可从用例证据登记问题并建立复测。</p>' +
+        '<div class="actions"><button class="button primary" data-action="load-example">载入财报样例</button></div></div>';
+    }
+
+    function issueView() {
+      return '<h2 id="step-heading" tabindex="-1">登记问题</h2>' +
+        '<p class="description">为已完成诊断的 FIN-01 指定负责人。原始实验和诊断随问题保留。</p>' +
+        '<form data-form="issue"><div class="field"><label for="owner">负责人</label>' +
+        '<select id="owner" name="owner" required><option value="">选择项目内负责人</option>' +
+        optionList(owners, state.owner) + '</select></div>' +
+        (state.registrationFailed ? '<p class="notice" id="issue-error" role="alert" tabindex="-1">' +
+          '<strong>本次登记失败。</strong> 已保留负责人，重试即可。</p>' : '') +
+        '<div class="actions"><button class="button primary" type="submit">' +
+        (state.registrationFailed ? '重试登记' : '登记问题') + '</button><a class="link" href="#evidence">查看原始证据</a></div></form>';
+    }
+
+    function retestView() {
+      return '<h2 id="step-heading" tabindex="-1">建立复测</h2>' +
+        metadata([['问题单', state.issue.id], ['负责人', state.issue.owner], ['冻结题本', 'FIN-SET-01 · v1.0']]) +
+        '<form data-form="retest"><div class="fields">' +
+        '<div class="field"><label for="version">修复版本</label><select id="version" name="version" required>' +
+        '<option value="">选择同 Agent 的修复构建</option>' + optionList(versions) + '</select></div>' +
+        '<div class="field"><label for="control">原先通过的对照题</label><select id="control" name="control" required>' +
+        '<option value="">选择对照题</option>' + controls.map(row => '<option value="' + row.id + '">' + row.id + ' · ' + row.title + '</option>').join('') +
+        '</select></div></div><p class="field-note">原错题固定为 FIN-01 本期收入。</p>' +
+        '<div class="actions"><button class="button primary" type="submit">运行两题复测</button>' +
+        '<a class="link" href="#evidence">查看原始证据</a></div></form>';
+    }
+
+    function decisionForm(status) {
+      const statusCopy = {
+        eligible: '原错题与对照题均通过。请记录发布判断及依据。',
+        hold: '至少一题未通过。可记录暂缓及依据。',
+        pending: '两题结果尚未齐备，可先记录暂缓。',
+      };
+      return '<p class="description">' + statusCopy[status] + '</p>' +
+        '<form data-form="decision"><div class="field"><label for="verdict">发布判断</label>' +
+        '<select id="verdict" name="verdict" required><option value="">选择判断</option>' +
+        '<option value="adopt"' + (status === 'eligible' ? '' : ' disabled') + '>可采纳</option>' +
+        '<option value="hold">暂缓</option></select></div><div class="field stacked">' +
+        '<label for="reason">判断依据</label><textarea id="reason" name="reason" rows="2" maxlength="120" required></textarea></div>' +
+        '<div class="actions"><button class="button primary" type="submit">记录判断</button></div></form>';
+    }
+
+    function resultView() {
+      const status = assessment(state.retest.rows);
+      const saved = state.decision;
+      const header = '<div class="section-head"><h2 id="step-heading" tabindex="-1">' +
+        (saved ? '判断已记录' : '发布判断') + '</h2>' + badge(saved ? (saved.choice === 'adopt' ? 'eligible' : 'hold') : status) + '</div>';
+      const info = metadata([
+        ['复测编号', state.retest.id], ['问题单', state.issue.id], ['修复构建', state.retest.version], ['题本', 'FIN-SET-01 · v1.0'],
+      ]);
+      if (!saved) return header + info + comparison(state.retest.rows, '两题复测结果') + decisionForm(status);
+      const hasNewAttempt = state.retest.rows[0].attempt > saved.snapshot[0].attempt;
+      return header + info + comparison(saved.snapshot, '作出判断时的两题结果') +
+        '<section class="decision-saved"><h3>判断依据</h3><p class="reason">' + escapeText(saved.reason) +
+        '</p>' + metadata([['操作者', saved.operator], ['记录时间（上海）', saved.time]]) + '</section>' +
+        (hasNewAttempt ? comparison(state.retest.rows, '最新尝试') + '<p class="field-note">最新结果 ' + badge(status) + '</p>' : '') +
+        '<div class="actions"><button class="button" data-action="append">追加一条演示尝试</button></div>';
+    }
+
+    function render(focus = '') {
+      const empty = state.scene === 'empty';
+      const step = state.retest ? 2 : state.issue ? 1 : 0;
+      evidence.hidden = empty;
+      document.querySelector('#evidence-link').hidden = empty;
+      workspace.classList.toggle('empty-layout', empty);
+      steps.forEach((item, index) => {
+        item.dataset.done = String(!empty && (index < step || Boolean(state.decision)));
+        if (!empty && index === step) item.setAttribute('aria-current', 'step');
+        else item.removeAttribute('aria-current');
+      });
+      work.innerHTML = empty ? emptyView() : state.retest ? resultView() : state.issue ? retestView() : issueView();
+      if (focus) document.getElementById(focus)?.focus();
+    }
+
+    scenario.addEventListener('change', () => {
+      state = start(scenario.value);
+      render('step-heading');
+    });
+
+    work.addEventListener('input', event => {
+      if (event.target.id === 'reason') event.target.setCustomValidity('');
+    });
+
+    work.addEventListener('submit', event => {
+      event.preventDefault();
+      const form = event.target;
+      const data = new FormData(form);
+      if (form.dataset.form === 'issue') {
+        state = registerIssue(state, data.get('owner'));
+        render(state.registrationFailed ? 'issue-error' : 'step-heading');
+      } else if (form.dataset.form === 'retest') {
+        state = runRetest(state, data.get('version'), data.get('control'));
+        render('step-heading');
+      } else {
+        const reason = data.get('reason').trim();
+        if (!reason) {
+          form.elements.reason.setCustomValidity('请填写判断依据。');
+          form.elements.reason.reportValidity();
+          return;
+        }
+        state = saveDecision(state, data.get('verdict'), reason);
+        render('step-heading');
+      }
+    });
+
+    work.addEventListener('click', event => {
+      const action = event.target.closest('[data-action]')?.dataset.action;
+      if (action === 'load-example') {
+        scenario.value = 'normal';
+        state = start(scenario.value);
+      } else if (action === 'append') {
+        state = appendAttempt(state);
+      } else {
+        return;
+      }
+      render('step-heading');
+    });
+
+    render();
+  </script>
+</body>
+</html>

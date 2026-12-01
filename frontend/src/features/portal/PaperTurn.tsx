@@ -30,7 +30,6 @@ export class PaperTurn extends Component<Props, {}, Snapshot | null> {
   private seam = createRef<HTMLDivElement>()
   private oldInk!: HTMLDivElement
   private effects: Animation[] = []
-  private startFrame = 0
   private preference = matchMedia('(prefers-reduced-motion: reduce)')
   private onPreference = () => { if (this.preference.matches) this.finish() }
 
@@ -119,17 +118,20 @@ export class PaperTurn extends Component<Props, {}, Snapshot | null> {
     if (Math.abs(nextHeight - snapshot.height) > 1) {
       animate(stage, [{ height: snapshot.height + 'px' }, { height: nextHeight + 'px' }])
     }
-    // Use the next presented frame as the common start, including on a cold route.
-    this.startFrame = requestAnimationFrame((clock) => {
-      this.startFrame = 0
-      for (const effect of this.effects) effect.startTime = clock
-    })
+    // Wait until the browser commits the first frame (including cold ShadowRoot
+    // layer setup), then lock every track onto one shared timeline start.
+    const effects = this.effects
+    void Promise.all(effects.map((effect) => effect.ready)).then(() => {
+      if (this.effects !== effects) return
+      const clock = document.timeline.currentTime
+      if (typeof clock === 'number' && effects.every((effect) => effect.playState === 'running')) {
+        for (const effect of effects) effect.startTime = clock
+      }
+    }, () => { })
     reveal.finished.then(() => { if (this.effects.includes(reveal)) this.finish() }, () => { })
   }
 
   private cancelEffects() {
-    if (this.startFrame) cancelAnimationFrame(this.startFrame)
-    this.startFrame = 0
     for (const effect of this.effects) effect.cancel()
     this.effects = []
   }
