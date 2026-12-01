@@ -1,4 +1,4 @@
-"""Execute deterministic local evaluation runs."""
+"""Execute local evaluation runs and regression diagnoses."""
 
 import argparse
 import hashlib
@@ -10,12 +10,13 @@ from sqlalchemy.engine import Engine
 
 from kei_hub.api.projects import DB_URL, database_engine
 from kei_hub.modules.run_queue import RunResult, claim_run, finish_run
+from kei_hub.modules.verifier import execute_diagnosis_once
 
 
 def execute_once(engine: Engine) -> UUID | None:
     claim = claim_run(engine)
     if claim is None:
-        return None
+        return execute_diagnosis_once(engine)
     result = RunResult(
         character_count=len(claim.input_text),
         input_sha256=hashlib.sha256(claim.input_text.encode("utf-8")).hexdigest(),

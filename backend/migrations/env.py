@@ -5,7 +5,8 @@ import os
 from alembic import context
 
 from kei_hub.api.projects import DB_URL, database_engine
-from kei_hub.modules.run_queue import metadata
+from kei_hub.modules import issues, run_queue  # noqa: F401 - register metadata
+from kei_hub.modules.projects import metadata
 
 if context.is_offline_mode():
     context.configure(dialect_name="postgresql", target_metadata=metadata, literal_binds=True)
