@@ -1,0 +1,10 @@
+{
+  "actor": "glm-native-s3-portal-visual-retest-01",
+  "session_id": "session-c5df7940-baea-4ffe-aaa6-2d9a46746f90",
+  "model_family": "glm",
+  "source": "host_record",
+  "evidence": {
+    "path": "docs/development/stages/s3-portal/evidence/s3-portal-prototype-candidate-01-visual-retest/dsh-native.json",
+    "sha256": "ebbce4c0416516605940122317bd40275e157132bdb936b7386902db62bebc8c"
+  }
+}

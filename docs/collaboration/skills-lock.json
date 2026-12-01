@@ -15,7 +15,8 @@
         "context-handoff",
         "dsh-context-handoff"
       ]
-    }
+    },
+    "s3.2_project_snapshot": "E:/Codex存储/KEI-Fabric-audits/s2-b/s3-diagnosis/skills-source"
   },
   "members": {
     "LICENSE-mattpocock.txt": {
@@ -49,14 +50,14 @@
       "sha256": "c91f3b5e4229f6774d134c0b5064b621c72d36635d5f22e920ba01bb8a3c4768"
     },
     "codex-dsh-report-relay": {
-      "files": 7,
-      "bytes": 29406,
-      "sha256": "060ab75d0d66c5458623ebf33c883a80cba2772b08b325c9a86bbde3a7c97ef6"
+      "files": 8,
+      "bytes": 40944,
+      "sha256": "d55fca7e9bb9ad034c8a9f7cfff831bacd1046f3146586f34d6b12ecbea1e4af"
     },
     "context-handoff": {
       "files": 8,
-      "bytes": 63842,
-      "sha256": "b7a8f7780963c9016c6c522ad74e0d6213b51e392297520381bc98b69d78628a"
+      "bytes": 64273,
+      "sha256": "ee7ebb8a8ad7faff560933360cc700d3a16afebc9245ec996084d12f44297f10"
     },
     "diagnosing-bugs": {
       "files": 3,
@@ -70,8 +71,8 @@
     },
     "dsh-context-handoff": {
       "files": 8,
-      "bytes": 31700,
-      "sha256": "f15557f45dc5581bc5d9de377257dfacdc8b639433bfc309225f9b7435f257b3"
+      "bytes": 32910,
+      "sha256": "bee5bd4857ce52390f6744d4c9b36c1983358019219da13db00548829f498706"
     },
     "git-guardrails-claude-code": {
       "files": 3,

@@ -1,0 +1,10 @@
+{
+  "actor": "codex-s3-portal-api-successor",
+  "session_id": "01a22674-8e5f-7282-8397-3d6902215c21",
+  "model_family": "gpt",
+  "source": "host_record",
+  "evidence": {
+    "path": "docs/development/stages/s3-portal-api/evidence/codex-successor-native.json",
+    "sha256": "962e01095a9e8c1d3152428354d4e5a305345c90a11cdf074003e95c67db75ad"
+  }
+}

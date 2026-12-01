@@ -1,0 +1,10 @@
+{
+  "actor": "codex-s3-diagnosis-01",
+  "model_family": "gpt",
+  "session_id": "01a22261-ff86-7ba1-b698-55f9c64137ce",
+  "source": "host_record",
+  "evidence": {
+    "path": "docs/development/stages/s3-diagnosis/evidence/codex-native.json",
+    "sha256": "b2c750ce3de879314a02fe42136321eb1e4bb1fc4dbf3e8c17b5b8d85f4651e9"
+  }
+}

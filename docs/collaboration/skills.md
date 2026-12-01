@@ -4,7 +4,7 @@
 
 执行 `python -B scripts/skills.py check` 核验文件内容、文件名和完整集合；新工作区可用 `python -B scripts/skills.py install --source <同一固定技能目录>` 恢复，拒绝覆盖已变更的安装。清单记录各技能的文件数、字节数和覆盖相对路径及文件内容的 SHA-256。许可证和资源均纳入校验。安装不会执行技能携带的脚本。宿主通常在下一轮发现项目级技能，必要时可直接读取本地 SKILL.md。
 
-清单保留原始固定技能。context-handoff、dsh-context-handoff 和 codex-dsh-report-relay 取自用户核准的 E:/Codex存储/通用技能，与项目当前安装副本逐文件一致。恢复当前版本时，--source 指向与本清单一致的完整技能副本。历史候选的清单和对应恢复资料随各自归档保存。
+三个交接技能以用户核准的 E:/Codex存储/通用技能为基线。S3.2 清单登记评测集中台的报告续投修复。恢复当前版本时，--source 指向清单所列的 E 盘完整副本。历史候选的清单和恢复资料随各自归档保存。 [当前清单](skills-lock.json)
 
 普通 context 会附带宿主钩子预检。单独运行 python -B .agents/skills/context-handoff/scripts/check_hooks.py --project . 可看逐条结果。DSH 宿主是否已经装载以实际独立会话的记录为准。
 

@@ -1,0 +1,10 @@
+{
+  "actor": "glm-native-s3-diagnosis-01",
+  "model_family": "glm",
+  "session_id": "session-7d75edb0-f9ac-478a-b34a-92ba6faf81a7",
+  "source": "host_record",
+  "evidence": {
+    "path": "docs/development/stages/s3-diagnosis/evidence/s3-diagnosis-candidate-01-acceptance/dsh-native.json",
+    "sha256": "f4e41140d7e1ce462817177bcfe9335133a3116b169cdabedd82c7cee43be396"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "stage": "S3",
+  "reviewed_candidate": "s3-close-candidate-05",
+  "candidate_sha256": "2876d5a4de5a36b882446f73787b6806e7a613846b7d0402ac7d57d32288f34a",
+  "head": "e9f9336e28f48e7485baeb99d826cffd80f83c3f",
+  "reviewed_revision": 98,
+  "user_approval": {
+    "conversation_id": "70ef3e83-afc5-4c68-b995-b0a9f259780d",
+    "user_message_at": "2026-12-02T03:41:17+08:00",
+    "user_message": "这三个待确认事项我都同意，但是这个前端除了我之前说过的一些不合理的板块分布和文字描述的问题应该没别的吧？你要提供什么原型"
+  },
+  "authorization": [
+    "S3 冻结候选 s3-close-candidate-05 人工审查确认",
+    "按规范分逻辑提交 S2 与 S3 到 dev 并推送 origin/dev",
+    "在 AGENTS.md 补齐整号大阶段提交前必停人工审查硬红线",
+    "启动 S4.0 后端重构并明确前端原型边界"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "actor": "codex-s3-portal-api-final-review",
+  "session_id": "01a22674-8e5f-7282-8397-3d6902215c21",
+  "model_family": "gpt",
+  "source": "host_record",
+  "evidence": {
+    "path": "docs/development/stages/s3-portal-api/evidence/s3-portal-api-candidate-01-acceptance/codex-native.json",
+    "sha256": "22c671329c5a91c42697276806b743d30dfffc9eff8b6aaaa7fa75eaa2980d85"
+  }
+}

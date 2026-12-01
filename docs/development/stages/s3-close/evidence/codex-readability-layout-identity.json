@@ -1,0 +1,10 @@
+{
+  "actor": "codex-s3-readability-layout-successor",
+  "model_family": "gpt",
+  "session_id": "01a22a90-2455-7162-a377-3b10aaf2675d",
+  "source": "host_record",
+  "evidence": {
+    "path": "docs/development/stages/s3-close/evidence/codex-readability-layout-native.json",
+    "sha256": "6e917f5875ede370064069d15ea0b09d9a898268921cb9b3a126e17026f98044"
+  }
+}

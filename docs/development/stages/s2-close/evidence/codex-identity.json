@@ -1,0 +1,10 @@
+{
+  "actor": "codex-s2-close-01",
+  "model_family": "gpt",
+  "session_id": "01a2213f-5396-7fc2-9154-7958ff583bda",
+  "source": "host_record",
+  "evidence": {
+    "path": "docs/development/stages/s2-close/evidence/codex-native.json",
+    "sha256": "57c1acdbc1ae44f82875b18c78534db13a625626853a186b41dec5b69bc2f346"
+  }
+}

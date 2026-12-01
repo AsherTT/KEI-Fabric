@@ -1,0 +1,32 @@
+{
+  "stage": "S3",
+  "candidate_id": "s3-close-candidate-05",
+  "candidate_sha256": "2876d5a4de5a36b882446f73787b6806e7a613846b7d0402ac7d57d32288f34a",
+  "actor": "codex-s3-close-review-05",
+  "session_id": "01a232cc-6bbe-7661-a804-38b3d8379b94",
+  "turn_id": "01a2330a-426c-74b1-b8c0-400584f50ffa",
+  "dispatches": [
+    "ctx_3273a94b7d27",
+    "ctx_70b43d34b17f"
+  ],
+  "test_receipt_sha256": "5702edcb46f52dc6d5d3569717a973ddb492dd82ea48cc4e4feeaa2cb1564df4",
+  "verdict": "passed",
+  "evidence": [
+    {
+      "path": "docs/development/stages/s3-close/reports/s3-close-candidate-05-codex-review.md",
+      "sha256": "bc67af7ff850da6ef38148533b5ef8486b1fd9561f3e401af870e119d402841a"
+    },
+    {
+      "path": "docs/development/stages/s3-close/evidence/s3-close-candidate-05-acceptance/independent-test.json",
+      "sha256": "5702edcb46f52dc6d5d3569717a973ddb492dd82ea48cc4e4feeaa2cb1564df4"
+    },
+    {
+      "path": "E:/通用Agent工作区/projects/KEI-Fabric-candidates/s3-close-candidate-05/acceptance-evidence/codex-frontend-check.log",
+      "sha256": "dfaae96f6edc714bf60d9828197bc3a10dfa4f174f543d73051db948677bab5f"
+    },
+    {
+      "path": "E:/通用Agent工作区/projects/KEI-Fabric-candidates/s3-close-candidate-05/acceptance-evidence/codex-backend-readonly-rerun.log",
+      "sha256": "572c6c55cbc0eb2c20691d8abdecae6e683ad6006a57d756d9fb1a8e8d06f9f0"
+    }
+  ]
+}

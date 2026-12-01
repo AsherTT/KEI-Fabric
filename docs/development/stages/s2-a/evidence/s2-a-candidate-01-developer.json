@@ -1,0 +1,62 @@
+{
+  "candidate": "s2-a-candidate-01",
+  "base": "e9f9336e28f48e7485baeb99d826cffd80f83c3f",
+  "worktree_manifest": {
+    "path": "docs/development/stages/s2-a/evidence/s2-a-candidate-01.json",
+    "sha256": "0ba75bcd6aaafb26e22990cd1a8459255cb31dd0e71e882e54c23e1eb0a94893"
+  },
+  "frozen_manifest": {
+    "path": "E:/Codex存储/KEI-Fabric-audits/s2-a/s2-a-candidate-01/manifest.json",
+    "sha256": "0ba75bcd6aaafb26e22990cd1a8459255cb31dd0e71e882e54c23e1eb0a94893"
+  },
+  "verified_candidate_members": 122,
+  "report": {
+    "path": "docs/development/stages/s2-a/reports/s2-a-candidate-01-developer.md",
+    "sha256": "f17ef6a972f9d157f399e4d7a295142eab3ccdd479df192f55b776c3a539b628"
+  },
+  "checks": {
+    "suite-frozen": 0,
+    "experiment-readback": 0,
+    "integrity-access": 0,
+    "s1-upgrade-regression": 0
+  },
+  "results": [
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-a/developer-postgresql-02/result.json",
+      "sha256": "a9ed74a408f52f81463d7725944474c54234655d7b8ca356d70e9e66c0dcee43"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-a/developer-postgresql-02/experiments.log",
+      "sha256": "70abcba67d10102f29a93e60e62867c73079cf56fe872dccd7b098dc80082a4f"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-a/developer-postgresql-02/postgres-stop.log",
+      "sha256": "3589d2bd01f8295cc7c9ec3f5e07625fcd347ccb6f33f2d80edafe5f5217c1fb"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-a/developer-queue-regression-01/result.json",
+      "sha256": "67d914e81044a07b07b463a7be604d3ffe2dfb49880178a6231f36dbc701cd8d"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-a/developer-queue-regression-01/run-queue.log",
+      "sha256": "70abcba67d10102f29a93e60e62867c73079cf56fe872dccd7b098dc80082a4f"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-a/developer-queue-regression-01/postgres-stop.log",
+      "sha256": "3589d2bd01f8295cc7c9ec3f5e07625fcd347ccb6f33f2d80edafe5f5217c1fb"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-a/backend-check.log",
+      "sha256": "f075387ef493b7ed07fc1281395731f6f08c2b58ab6fda2a8b7a4428e4550251"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-a/frontend-check.log",
+      "sha256": "29a39e666be39d1e35f03623d59408d1fd29fe53ea31b7396d2c3c760f510f57"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-a/browser-regression.log",
+      "sha256": "c998c5463c5b16ed121ef88fbb283cc54f6f17b33b634424e2d466bdb6ec97cf"
+    }
+  ],
+  "test_kind": "developer-self-check"
+}

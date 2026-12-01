@@ -43,4 +43,4 @@
 - 不得覆盖的他人改动／继续工作的注意事项：
 - 交付物与验收人：
 
-角色约定：GPT（Codex）当前负责架构、开发和复杂缺陷；每个小阶段自检后保留未提交代码、设为 `awaiting_glm` 并停下，GLM 实测及 GPT 报告复核通过后才继续。大阶段仍须独立全量测试、DSH 浏览器测试及 code-review，GPT 最终复核。替代 GLM 或切换 Deepseek 开发须用户明确指定。验收通过不自动授权 commit/push；获得授权后，所有提交的描述、正文及脚注说明用中文，保留 feat/fix 等标准类型。细则见[角色规则](../roles-and-workflow.md#大阶段与小阶段)和[中文提交规范](../commit-convention.md)，不默认任何模型已完成工作。
+GPT（Codex）负责架构、开发和复杂缺陷。冻结候选并登记 `awaiting_glm` 后，由 Codex 派测并跟踪回传。独立验收及 Codex 复核均通过后，由 Codex 继续已明确且已授权的下一小步。大阶段仍须独立全量测试、DSH 浏览器测试及 code-review，GPT 最终复核。替代 GLM 或切换 Deepseek 开发须用户明确指定。验收通过不自动授权 commit/push；获得授权后，所有提交的描述、正文及脚注说明用中文，保留 feat/fix 等标准类型。细则见[角色规则](../roles-and-workflow.md#小阶段)和[中文提交规范](../commit-convention.md)，不默认任何模型已完成工作。

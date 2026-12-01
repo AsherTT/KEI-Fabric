@@ -1,0 +1,10 @@
+{
+  "actor": "glm-native-s3-retest-01",
+  "session_id": "session-7d75edb0-f9ac-478a-b34a-92ba6faf81a7",
+  "model_family": "glm",
+  "source": "host_record",
+  "evidence": {
+    "path": "docs/development/stages/s3-retest/evidence/s3-retest-candidate-01-acceptance/dsh-native.json",
+    "sha256": "ba12cfe60e1b2f965e3b999e072969dd2fba39765497f94902004ab427d09631"
+  }
+}

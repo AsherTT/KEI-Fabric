@@ -1,0 +1,104 @@
+{
+  "session_id": "session-7d75edb0-f9ac-478a-b34a-92ba6faf81a7",
+  "workspace": "E:\\Codex存储\\评测集中台",
+  "roles": {
+    "5": {
+      "provider": "glm",
+      "model": "glm-5.3-flash",
+      "count": 5
+    },
+    "7": {
+      "provider": "glm",
+      "model": "glm-5.3-flash",
+      "count": 25
+    },
+    "10": {
+      "provider": "glm",
+      "model": "glm-5.3-flash",
+      "count": 8
+    },
+    "12": {
+      "provider": "trae",
+      "model": "deepseek-v4.1-flash",
+      "count": 3
+    },
+    "13": {
+      "provider": "trae",
+      "model": "deepseek-v4.1-flash",
+      "count": 2
+    }
+  },
+  "original_log_sha256": "67713cf5432f3fdb602ccf6679739ec6736b3eb69e70c28d1af4bd41580c2f52",
+  "visual_log_sha256": "a3ef94e3a616d1c922477fe4212e5387a93d6ff254c433616a2dcc5d6e3ef5cd",
+  "glm_execution": {
+    "suite": {
+      "seq": 1121,
+      "sha256": "48e6c721b4678a76adfb5c767c82b96a6d029b134f91324acbb0f440172db0b0"
+    },
+    "browser": {
+      "seq": 1265,
+      "sha256": "5e67f6f03c2113c0a22e8003aaaa9b6345970b20bc5aa6d8b9cf77293a2dbeaa"
+    },
+    "dual_viewports": [
+      {
+        "seq": 1668,
+        "sha256": "3fa1e8e41dac2ced8da6fafac73b480f7b78925ead927acc88be2949e99c0f43"
+      },
+      {
+        "seq": 1690,
+        "sha256": "c295ee5fc0fd57dd7d671f4e90ae8e71ff309ff01b3cdd0990fe5674549c32a9"
+      }
+    ],
+    "recorded_findings": {
+      "seq": 1412,
+      "sha256": "c3a9a9260317222b375bba48b9ca9a45056abd21fd74b12b3061def6da0f6126",
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s3-portal-api/glm-review-01/browser-evidence.json",
+      "content_sha256": "4f2d413f172d7c042b4dacd3a139b39693fbf7b0a6b8f19dd8c20accd1da1373",
+      "available_checks": [
+        "portal_issue",
+        "portal_retest",
+        "portal_decision",
+        "portal_regression",
+        "console_network"
+      ],
+      "contains_backend_pass": true,
+      "contains_browser_pass": true
+    }
+  },
+  "trae_visual": {
+    "images": [
+      {
+        "seq": 1822,
+        "sha256": "373f62c5bf9746e2529b0fb2aa434e1fd7082fac6a61585be7b433e889ba3952",
+        "file": "vs-narrow-decision.png"
+      },
+      {
+        "seq": 1823,
+        "sha256": "8c6235647169e0be64de13c68975a95f10e14ab874a0fdb81b82f06baf1c2c34",
+        "file": "vs-narrow-failure.png"
+      },
+      {
+        "seq": 1824,
+        "sha256": "6803431f632c0b85668ea0e4dec4e312ce3513f2d7881905dc653361a00e1ae3",
+        "file": "vs-narrow-keyboard.png"
+      },
+      {
+        "seq": 1825,
+        "sha256": "ba0ff7b5ef3ef1859090ba85a9aeaf4e29dac89d821da3555f4fe111ecfe1338",
+        "file": "vs-desktop-origin.png"
+      }
+    ],
+    "following_response": {
+      "seq": 1826,
+      "sha256": "6737a7e1185ec8bae6ccdb9eb110ea0edcf9d820be12ada7046f465fc151d94d"
+    },
+    "report_write": {
+      "seq": 1836,
+      "sha256": "468075cd0fb8e11acbc21de55136b3c8849ec6dc7d52c97a23f2ae88330e3e31"
+    },
+    "report_return": {
+      "seq": 1881,
+      "sha256": "5e03b0f1a0f8a139230a27de8dc5a0d71e2147d37b1c5ec9f3b646cdc2b1dd21"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "thread_id": "01a223bb-2e33-7d71-b83c-4ff222567913",
+  "turn_id": "01a2266f-7652-7853-9d29-acde710b7fb7",
+  "time": "2026-11-29T08:32:48.752Z",
+  "request": "换回去自定义的glm模型，而不是wb的，继续后续任务",
+  "reviewed_prototype_candidate_sha256": "678e76372ba764e290342b5a917ae8daa48099801125d99c9a136579e8c54b22",
+  "interpreted_scope": "继续上一轮明确的下一项，按当前原型接入正式接口。后续 DSH 验收使用自定义 GLM。",
+  "verified_dsh_setup": {
+    "path": ".tmp/collaboration-relay/s3-portal-visual-retest-01/custom-glm-restored.json",
+    "sha256": "0a602563eaff1813d146a90e3f39becbf8469a0fa3ad32c062213bee67f17d64"
+  }
+}

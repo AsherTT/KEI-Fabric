@@ -1,0 +1,10 @@
+{
+  "actor": "codex-s3-retest-01",
+  "model_family": "gpt",
+  "session_id": "01a22261-ff86-7ba1-b698-55f9c64137ce",
+  "source": "host_record",
+  "evidence": {
+    "path": "docs/development/stages/s3-retest/evidence/codex-native.json",
+    "sha256": "7ba2e66343ee45dff6a44fdc7733a0636f2572aa4e68b1f0234065d75bbfdb80"
+  }
+}

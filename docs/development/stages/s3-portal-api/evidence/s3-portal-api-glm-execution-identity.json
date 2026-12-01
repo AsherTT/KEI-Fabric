@@ -1,0 +1,10 @@
+{
+  "actor": "glm-s3-portal-api-execution-01",
+  "session_id": "session-7d75edb0-f9ac-478a-b34a-92ba6faf81a7",
+  "model_family": "glm",
+  "source": "host_record",
+  "evidence": {
+    "path": "docs/development/stages/s3-portal-api/evidence/s3-portal-api-glm-native-execution.json",
+    "sha256": "8329d3db91e7ac9f9f4328b1881314f0620da412000e78ac88ec0b58a971ded7"
+  }
+}

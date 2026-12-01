@@ -1,0 +1,23 @@
+{
+  "stage": "S3.1",
+  "request_id": "63a199c6-0d64-5854-8010-0f34e2c8fc7b",
+  "candidate": "s3-a-candidate-01",
+  "candidate_sha256": "b46655a785e384b4943b7808ffad6af0d78ed96e3fd0a2a828fef6154a1e3efa",
+  "spec_sha256": "147fea8bd556173e98ffe83cb7e7f52dc7aa3def0b0a3dcd41dfc85a63b46930",
+  "dsh_session": "session-a1a07f28-e53d-4ad8-af32-07044e643fa3",
+  "codex_receiver": "01a2213f-5396-7fc2-9154-7958ff583bda",
+  "native_log": "E:\\deepseek-Harness\\dsh-home\\sessions\\--E-Codex~5B58~50A8-~8BC4~6D4B~96C6~4E2D~53F0--\\session-a1a07f28-e53d-4ad8-af32-07044e643fa3\\session.v4.jsonl.zstd",
+  "native_turn": 7,
+  "provider": "trae",
+  "model": "deepseek-v4.1-flash",
+  "native_prompt": {
+    "id": "cad42d09-7867-400c-b90b-5b80d530e849",
+    "seq": 2514,
+    "occurrences": 1,
+    "sha256": "390e4f8758b9302a7a4026544564f53b2f45fa31a6a464524a1223b5681f9b0a"
+  },
+  "first_response_seq": 2516,
+  "first_response_sha256": "4eaa997b020f307158926e29c044391d62ef7af89117c2ecd3059930a65c5b4c",
+  "first_response_utc": "2026-11-28T13:20:15.340Z",
+  "monitor": "monitoring"
+}

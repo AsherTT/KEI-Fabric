@@ -1,0 +1,598 @@
+{
+  "schema_version": 1,
+  "state_revision": 91,
+  "branch": "dev",
+  "head": "e9f9336e28f48e7485baeb99d826cffd80f83c3f",
+  "actors": {
+    "codex-dev": {
+      "model_family": "gpt",
+      "session_id": "01a20c04-15b9-7482-b566-4cf6111748fb",
+      "identity": "unverified",
+      "identity_evidence": null
+    },
+    "codex-tmpdir-fix": {
+      "model_family": "gpt",
+      "session_id": "01a2132a-5fe6-7ff0-acdc-7cf5a7d4b41a",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s0/evidence/candidate-05-acceptance/codex-identity.json",
+        "sha256": "e5543974e51939215723f73d85d27cbe144bad284d5f74a2364e836e5932f8b1"
+      }
+    },
+    "deepseek-native-c05": {
+      "model_family": "deepseek",
+      "session_id": "session-0f697364-9a7c-4d5a-8ef5-bd79d927ae3f",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s0/evidence/candidate-05-acceptance/dsh-identity.json",
+        "sha256": "aa1bc9b252d5d41319505d4de8607d8c11fd3eef964a303cfd288859006758bb"
+      }
+    },
+    "deepseek-native-s0-c05": {
+      "model_family": "deepseek",
+      "session_id": "session-0f697364-9a7c-4d5a-8ef5-bd79d927ae3f",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s0/evidence/candidate-05-s0-close/dsh-identity.json",
+        "sha256": "0cda5958fb791bb167b1473bb2a3da2773601d60d5ac042749b48239be78a497"
+      }
+    },
+    "codex-s0-c05-review": {
+      "model_family": "gpt",
+      "session_id": "01a218ad-234f-74f1-b713-0242d4380705",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s0/evidence/candidate-05-s0-close/codex-identity.json",
+        "sha256": "31d85f62091ef683a14c71a7219db0990cb8db9aedf5b17b6c65261de7a5662e"
+      }
+    },
+    "codex-s1-a": {
+      "model_family": "gpt",
+      "session_id": "01a218ad-234f-74f1-b713-0242d4380705",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s1/evidence/s1-a-candidate-01-codex-identity.json",
+        "sha256": "3018566ca2f2b37877d5ca3cb19a219cdc51801525cf60b17c0909286b76ccbd"
+      }
+    },
+    "deepseek-native-s1-a-01": {
+      "model_family": "deepseek",
+      "session_id": "session-0f697364-9a7c-4d5a-8ef5-bd79d927ae3f",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s1/evidence/s1-a-candidate-01-acceptance/dsh-identity.json",
+        "sha256": "1d98a34f6fc4b6b4c57b9e9f214918fa8e327f43a1e0a1e77e3c35fad47699e7"
+      }
+    },
+    "codex-s1-a-review": {
+      "model_family": "gpt",
+      "session_id": "01a218ad-234f-74f1-b713-0242d4380705",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s1/evidence/s1-a-candidate-01-acceptance/codex-identity.json",
+        "sha256": "2c512a5a177aab13ae799efab073178eeb5472e6766337b88bb47d377a7a2e2f"
+      }
+    },
+    "codex-s1-b": {
+      "model_family": "gpt",
+      "session_id": "01a218ad-234f-74f1-b713-0242d4380705",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s1-b/evidence/s1-b-candidate-01-codex-s1-b-identity.json",
+        "sha256": "e41a6349a8b1df73bddaaac3a6e00102a4039ce05836312acf5f6cbb398c0275"
+      }
+    },
+    "codex-s1-b-successor": {
+      "model_family": "gpt",
+      "session_id": "01a21b60-fa3d-7520-afcb-e086eb60dd35",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s1-b/evidence/s1-b-candidate-01-codex-s1-b-successor-identity.json",
+        "sha256": "013c727527442dc92b2466a5ed10da7c84bc3d23357ea1d04a27500a2e7a8ab7"
+      }
+    },
+    "deepseek-native-s1-b-01": {
+      "model_family": "deepseek",
+      "session_id": "session-0f697364-9a7c-4d5a-8ef5-bd79d927ae3f",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s1-b/evidence/s1-b-candidate-01-review/dsh-identity.json",
+        "sha256": "f8ac80ead4355d52738370cd56fa720bc9db87996f4505e5187f5e4f02891b84"
+      }
+    },
+    "codex-s1-b-review-01": {
+      "model_family": "gpt",
+      "session_id": "01a21b60-fa3d-7520-afcb-e086eb60dd35",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s1-b/evidence/s1-b-candidate-01-review/codex-identity.json",
+        "sha256": "7de19d2c73d148bd880833a205fecfcb10368898281a5583341b076d9134448e"
+      }
+    },
+    "deepseek-native-s1-b-02": {
+      "model_family": "deepseek",
+      "session_id": "session-0f697364-9a7c-4d5a-8ef5-bd79d927ae3f",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s1-b/evidence/s1-b-candidate-02-acceptance/dsh-identity.json",
+        "sha256": "1dd814218df518abcfc32641d97a39ab4fba90240873570fd1a8682268ad9fbf"
+      }
+    },
+    "codex-s1-b-review-02": {
+      "model_family": "gpt",
+      "session_id": "01a21b60-fa3d-7520-afcb-e086eb60dd35",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s1-b/evidence/s1-b-candidate-02-acceptance/codex-identity.json",
+        "sha256": "09cf81cbcedb906d8943bd8fde60354a929a2103c88ce800c27df3dc24722ec8"
+      }
+    },
+    "codex-s1-c-local": {
+      "model_family": "gpt",
+      "session_id": "01a21b60-fa3d-7520-afcb-e086eb60dd35",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s1-c/evidence/s1-c-candidate-01-codex-identity.json",
+        "sha256": "c442ffa8f5c8963a1567e729410de77564c4dd54a53bc4214aea7190e29f8cfe"
+      }
+    },
+    "deepseek-native-s1-c-01": {
+      "model_family": "deepseek",
+      "session_id": "session-0f697364-9a7c-4d5a-8ef5-bd79d927ae3f",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s1-c/evidence/s1-c-candidate-01-acceptance/dsh-identity.json",
+        "sha256": "7ed6ad127055b3adbf28499e063df38f8791044b0c02cbe0004245b82c2f7e56"
+      }
+    },
+    "codex-s1-c-review-01": {
+      "model_family": "gpt",
+      "session_id": "01a21b60-fa3d-7520-afcb-e086eb60dd35",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s1-c/evidence/s1-c-candidate-01-acceptance/codex-identity.json",
+        "sha256": "5c867107a7303f5d9a54cfc9af566ce77413710e8fdc7a83ab4c05b876179a60"
+      }
+    },
+    "codex-s1-c-portal": {
+      "model_family": "gpt",
+      "session_id": "01a21b60-fa3d-7520-afcb-e086eb60dd35",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s1-c-portal/evidence/s1-c-portal-candidate-01-codex-identity.json",
+        "sha256": "44b7cdb0a3b29fed82e43136cfcb387e0831c7be5a98720546cef209a045bb49"
+      }
+    },
+    "deepseek-native-s1-c-portal-01": {
+      "model_family": "deepseek",
+      "session_id": "session-0f697364-9a7c-4d5a-8ef5-bd79d927ae3f",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s1-c-portal/evidence/s1-c-portal-candidate-01-acceptance/dsh-identity.json",
+        "sha256": "9943f0d023a0cb62dd068e5e77d80b9ec9c13142f337f11d793d92c07c548c33"
+      }
+    },
+    "codex-s1-c-portal-review-01": {
+      "model_family": "gpt",
+      "session_id": "01a21c5e-70cc-7ef0-aa40-b741919026a5",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s1-c-portal/evidence/s1-c-portal-candidate-01-acceptance/codex-identity.json",
+        "sha256": "ec14110111111b57ef570d42e3acf8b8a2770e5b8702c299de2b81f9f6d064a0"
+      }
+    },
+    "codex-s1-d-local": {
+      "model_family": "gpt",
+      "session_id": "01a21c5e-70cc-7ef0-aa40-b741919026a5",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s1-d/evidence/s1-d-codex-identity.json",
+        "sha256": "4a77fc212cd88fad9f7d6980cc1e85d1c3a84db5cd353640cb95b1994ada6c56"
+      }
+    },
+    "deepseek-native-s1-d-01": {
+      "model_family": "deepseek",
+      "session_id": "session-0f697364-9a7c-4d5a-8ef5-bd79d927ae3f",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s1-d/evidence/s1-d-candidate-01-acceptance/dsh-identity.json",
+        "sha256": "ea8eb7e6ede627d5c578213f96a375e1ea9402d60545de2aa2a68f80eb2b7597"
+      }
+    },
+    "codex-s1-d-review-01": {
+      "model_family": "gpt",
+      "session_id": "01a21c5e-70cc-7ef0-aa40-b741919026a5",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s1-d/evidence/s1-d-candidate-01-acceptance/codex-identity.json",
+        "sha256": "5a2d2af91076850f76270fbad39cc11c8c921568d4e4b23304762532469111a0"
+      }
+    },
+    "deepseek-native-s1-close-01": {
+      "model_family": "deepseek",
+      "session_id": "session-0f697364-9a7c-4d5a-8ef5-bd79d927ae3f",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s1-close/evidence/s1-close-candidate-01-acceptance/dsh-identity.json",
+        "sha256": "dae5697be5e7b013d0161e9459a41432c7dcda03397142018c46e25589b66688"
+      }
+    },
+    "codex-s1-close-review-01": {
+      "model_family": "gpt",
+      "session_id": "01a21c5e-70cc-7ef0-aa40-b741919026a5",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s1-close/evidence/s1-close-candidate-01-acceptance/codex-identity.json",
+        "sha256": "fd088969d3f49233b85c82a03c854a9a8ccdaae9a536a56db862e3ec56484744"
+      }
+    },
+    "codex-s2-a": {
+      "model_family": "gpt",
+      "session_id": "01a21d2f-08af-72b2-a702-26f3a12b6e41",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s2-a/evidence/codex-identity.json",
+        "sha256": "627c29edd6cc2a9ca401b393ba107911b578a937e85fd192b0fd90dd4cde9254"
+      }
+    },
+    "deepseek-native-s2-a-01": {
+      "model_family": "deepseek",
+      "session_id": "session-0f697364-9a7c-4d5a-8ef5-bd79d927ae3f",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s2-a/evidence/s2-a-candidate-01-acceptance/dsh-identity.json",
+        "sha256": "ad3b87372a41ae2ff038fd5d2b108954a6dd8c05d7a9a966c9a6bb23fd9eb2c4"
+      }
+    },
+    "codex-s2-a-review-01": {
+      "model_family": "gpt",
+      "session_id": "01a21d2f-08af-72b2-a702-26f3a12b6e41",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s2-a/evidence/s2-a-candidate-01-acceptance/codex-identity.json",
+        "sha256": "2f986a3df617edeefae5fcd718df280f5061cfd27bde87fb356dfb61854f824b"
+      }
+    },
+    "codex-s2-b": {
+      "model_family": "gpt",
+      "session_id": "01a21d2f-08af-72b2-a702-26f3a12b6e41",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s2-b/evidence/codex-identity.json",
+        "sha256": "dca9fdc507ec1fb6e4cabb91db74a07ca8be4b0a6cd752188c989801681f5f45"
+      }
+    },
+    "codex-s2-b-successor": {
+      "model_family": "gpt",
+      "session_id": "01a2213f-5396-7fc2-9154-7958ff583bda",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s2-b/evidence/codex-successor-identity.json",
+        "sha256": "a79b3a20f425f92da324c3048bbb7ba819e68c114b648a0f3b45bff66a6849b9"
+      }
+    },
+    "deepseek-native-s2-b-01": {
+      "model_family": "deepseek",
+      "session_id": "session-a1a07f28-e53d-4ad8-af32-07044e643fa3",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s2-b/evidence/s2-b-candidate-01-acceptance/dsh-identity.json",
+        "sha256": "25c97c32b2a563110066eea4795dbdf59496520d7aa8b4db48e372f2cadd932c"
+      }
+    },
+    "codex-s2-b-review-01": {
+      "model_family": "gpt",
+      "session_id": "01a2213f-5396-7fc2-9154-7958ff583bda",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s2-b/evidence/s2-b-candidate-01-acceptance/codex-identity.json",
+        "sha256": "6aeefe0c288d373e43bb3a462808fcd60ee5f904ab6cd989e36fe8028ffb8d7d"
+      }
+    },
+    "codex-s2-close-01": {
+      "model_family": "gpt",
+      "session_id": "01a2213f-5396-7fc2-9154-7958ff583bda",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s2-close/evidence/codex-identity.json",
+        "sha256": "694f02b4f96e4f63a3cf102f9981e5962f96534ade0bc409236a207001749e3c"
+      }
+    },
+    "deepseek-native-s2-close-01": {
+      "model_family": "deepseek",
+      "session_id": "session-a1a07f28-e53d-4ad8-af32-07044e643fa3",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s2-close/evidence/s2-close-candidate-01-acceptance/dsh-identity.json",
+        "sha256": "d06567dd9e5225d5f7aa14f8b4ee7709a914e54977f89a52d3207defd7861473"
+      }
+    },
+    "codex-s2-close-review-01": {
+      "model_family": "gpt",
+      "session_id": "01a2213f-5396-7fc2-9154-7958ff583bda",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s2-close/evidence/s2-close-candidate-01-acceptance/codex-identity.json",
+        "sha256": "83cbd53e8934f44eccb194eec8a14268ac7dcb6e27e654b98887cef98d09e209"
+      }
+    },
+    "codex-s3-a-01": {
+      "model_family": "gpt",
+      "session_id": "01a2213f-5396-7fc2-9154-7958ff583bda",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s3-a/evidence/codex-identity.json",
+        "sha256": "eb33430acd177fd5e7f4d6a41863c6b3b2f9e1863b25d3677b46e0d3e5ec166b"
+      }
+    },
+    "deepseek-native-s3-a-01": {
+      "model_family": "deepseek",
+      "session_id": "session-a1a07f28-e53d-4ad8-af32-07044e643fa3",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s3-a/evidence/s3-a-candidate-01-acceptance/dsh-identity.json",
+        "sha256": "03498f58373a84b4f2436e04b8fe78b0d2b52ee6be0b38aa0f780e44eae2551b"
+      }
+    },
+    "codex-s3-a-review-01": {
+      "model_family": "gpt",
+      "session_id": "01a22261-ff86-7ba1-b698-55f9c64137ce",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s3-a/evidence/s3-a-candidate-01-acceptance/codex-identity.json",
+        "sha256": "2ee3d894117836803e107e34a18c32ea5869022c797335ab2f19b92279684974"
+      }
+    },
+    "codex-s3-diagnosis-01": {
+      "model_family": "gpt",
+      "session_id": "01a22261-ff86-7ba1-b698-55f9c64137ce",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s3-diagnosis/evidence/codex-identity.json",
+        "sha256": "af048b952951e1bf7cefdab594064abb6277ac3eb343bca8007675fb0541cdf3"
+      }
+    },
+    "glm-native-s3-diagnosis-01": {
+      "model_family": "glm",
+      "session_id": "session-7d75edb0-f9ac-478a-b34a-92ba6faf81a7",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s3-diagnosis/evidence/s3-diagnosis-candidate-01-acceptance/dsh-identity.json",
+        "sha256": "ee47b7dadbb5eddd5bf98a1c61386099b3bd8d87eaea4a7af1c5d9c86595cc8b"
+      }
+    },
+    "codex-s3-diagnosis-review-01": {
+      "model_family": "gpt",
+      "session_id": "01a22261-ff86-7ba1-b698-55f9c64137ce",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s3-diagnosis/evidence/s3-diagnosis-candidate-01-acceptance/codex-identity.json",
+        "sha256": "747dfa567b906e067dcea6167a5fd4ad77823774cc24c482770ecbbcc5a72096"
+      }
+    },
+    "codex-s3-retest-01": {
+      "model_family": "gpt",
+      "session_id": "01a22261-ff86-7ba1-b698-55f9c64137ce",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s3-retest/evidence/codex-identity.json",
+        "sha256": "76a80f975a09be45a2ec6f2d5bdf4b5d7eb4bb8f34d78f05757c84859628c102"
+      }
+    },
+    "glm-native-s3-retest-01": {
+      "model_family": "glm",
+      "session_id": "session-7d75edb0-f9ac-478a-b34a-92ba6faf81a7",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s3-retest/evidence/s3-retest-candidate-01-acceptance/dsh-identity.json",
+        "sha256": "f588387da069ba27430b5fea9f53138c682e54a6761df13e50ef886902282d75"
+      }
+    },
+    "codex-s3-retest-review-01": {
+      "model_family": "gpt",
+      "session_id": "01a223bb-2e33-7d71-b83c-4ff222567913",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s3-retest/evidence/s3-retest-candidate-01-acceptance/codex-identity.json",
+        "sha256": "f193b75204bc38cf7cc7d6978954c595f2cd12bf9e7b6540d08331d752a7b143"
+      }
+    },
+    "codex-s3-portal-prototype-01": {
+      "model_family": "gpt",
+      "session_id": "01a223bb-2e33-7d71-b83c-4ff222567913",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s3-portal/evidence/codex-identity.json",
+        "sha256": "1b9036421d5bb56e1e5705e8b45fa24d69c87671ef980e9e7cbdbd0ac22a07db"
+      }
+    },
+    "glm-native-s3-portal-01": {
+      "model_family": "glm",
+      "session_id": "session-7d75edb0-f9ac-478a-b34a-92ba6faf81a7",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s3-portal/evidence/s3-portal-prototype-candidate-01-review/dsh-identity.json",
+        "sha256": "22590a5f5a0389f68c3235674cb8c9721ff37da92fc006f88b5457d5c0df7e7b"
+      }
+    },
+    "codex-s3-portal-review-01": {
+      "model_family": "gpt",
+      "session_id": "01a223bb-2e33-7d71-b83c-4ff222567913",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s3-portal/evidence/s3-portal-prototype-candidate-01-review/codex-identity.json",
+        "sha256": "e836168457c71cedb87092315d62da55a5564b61411b6113c2bea6cd0fc6f730"
+      }
+    },
+    "glm-native-s3-portal-visual-retest-01": {
+      "model_family": "glm",
+      "session_id": "session-c5df7940-baea-4ffe-aaa6-2d9a46746f90",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s3-portal/evidence/s3-portal-prototype-candidate-01-visual-retest/dsh-identity.json",
+        "sha256": "9be6af65eaabfdea06bc34957a8d78763ca45b00420b5ae0964aef7c21130937"
+      }
+    },
+    "codex-s3-portal-visual-retest-review-01": {
+      "model_family": "gpt",
+      "session_id": "01a223bb-2e33-7d71-b83c-4ff222567913",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s3-portal/evidence/s3-portal-prototype-candidate-01-visual-retest/codex-identity.json",
+        "sha256": "b191ca55b63e3db295dbf07128717e1ea6316da4424cd683de0be0cd6a8ba0da"
+      }
+    },
+    "codex-s3-portal-api-01": {
+      "model_family": "gpt",
+      "session_id": "01a223bb-2e33-7d71-b83c-4ff222567913",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s3-portal-api/evidence/codex-identity.json",
+        "sha256": "d0ca13a116084dfb0e5056c8927800f520ecf49a7184c7e251bc3796c3231b2a"
+      }
+    },
+    "codex-s3-portal-api-successor": {
+      "model_family": "gpt",
+      "session_id": "01a22674-8e5f-7282-8397-3d6902215c21",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s3-portal-api/evidence/codex-successor-identity.json",
+        "sha256": "eac063a64df2841fdfa44633a2311acdae93df9e5f55a854fe575de6b987f43e"
+      }
+    },
+    "glm-s3-portal-api-execution-01": {
+      "model_family": "glm",
+      "session_id": "session-7d75edb0-f9ac-478a-b34a-92ba6faf81a7",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s3-portal-api/evidence/s3-portal-api-glm-execution-identity.json",
+        "sha256": "80cb3fc5ad8b1c21fdc448f3a21b3505e3b9f7ba7663fd67981e84c2fd48bb8e"
+      }
+    },
+    "deepseek-s3-portal-api-visual-01": {
+      "model_family": "deepseek",
+      "session_id": "session-7d75edb0-f9ac-478a-b34a-92ba6faf81a7",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s3-portal-api/evidence/s3-portal-api-candidate-01-acceptance/dsh-visual-identity.json",
+        "sha256": "b455a3f6af41dae187184e3bedc1caddbf84f0909eca3eb2ec445402cbb1b12a"
+      }
+    },
+    "codex-s3-portal-api-final-review": {
+      "model_family": "gpt",
+      "session_id": "01a22674-8e5f-7282-8397-3d6902215c21",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s3-portal-api/evidence/s3-portal-api-candidate-01-acceptance/codex-identity.json",
+        "sha256": "754c27b1c784a89bda749ceb499768336ac11b93bddf966753524980b8155133"
+      }
+    },
+    "codex-s3-close-01": {
+      "model_family": "gpt",
+      "session_id": "01a22674-8e5f-7282-8397-3d6902215c21",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s3-close/evidence/codex-identity.json",
+        "sha256": "924e0900c9e343c0ade80947208c26cd95b7b1bf27e5e7f4681a4e3fcfaa3b67"
+      }
+    },
+    "deepseek-native-s3-close-01": {
+      "model_family": "deepseek",
+      "session_id": "session-a1a07f28-e53d-4ad8-af32-07044e643fa3",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s3-close/evidence/s3-close-candidate-01-acceptance/dsh-identity.json",
+        "sha256": "0da2465d28dfba652aea9aad38e708174db994355a6ea78af3db924e5a602fc1"
+      }
+    },
+    "codex-s3-close-review-01": {
+      "model_family": "gpt",
+      "session_id": "01a22822-188b-7eb0-8951-a6576144488f",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s3-close/evidence/s3-close-candidate-01-acceptance/codex-identity.json",
+        "sha256": "b1c2729374dd852328e2f75537e9214761a38b6db93890f1b6d573b39db2609a"
+      }
+    },
+    "codex-s3-readability-layout-01": {
+      "model_family": "gpt",
+      "session_id": "01a22822-188b-7eb0-8951-a6576144488f",
+      "identity": "unverified",
+      "identity_evidence": null
+    },
+    "codex-s3-readability-layout-successor": {
+      "model_family": "gpt",
+      "session_id": "01a22a90-2455-7162-a377-3b10aaf2675d",
+      "identity": "host_verified",
+      "identity_evidence": {
+        "path": "docs/development/stages/s3-close/evidence/codex-readability-layout-identity.json",
+        "sha256": "086b61e51e841d0317fab0306dba5c1b3b770710c4b84c6057af5c719f05a5af"
+      }
+    }
+  },
+  "tasks": [
+    {
+      "stage": "S3",
+      "title": "诊断与复测整阶段验收",
+      "state": "awaiting_glm",
+      "spec": {
+        "path": "docs/development/stages/s3-close/spec.md",
+        "sha256": "7b08bd2a276d5481f554dca2ee45ed34ffadbc21cfd07828f0128c148adfa0fb"
+      },
+      "handoff": "docs/development/stages/s3-close/handoff-readability-layout.md",
+      "candidate_id": "s3-close-candidate-02",
+      "base": "e9f9336e28f48e7485baeb99d826cffd80f83c3f",
+      "head": "e9f9336e28f48e7485baeb99d826cffd80f83c3f",
+      "implementation": {
+        "path": "docs/development/stages/s3-close/evidence/s3-close-candidate-02.json",
+        "sha256": "619f01d60be56c9ff79a94596d124426d32907c60d0a0c67c7dd478ba8a4deb1"
+      },
+      "developers": [
+        "codex-s3-a-01",
+        "codex-s3-diagnosis-01",
+        "codex-s3-retest-01",
+        "codex-s3-portal-prototype-01",
+        "codex-s3-portal-api-01",
+        "codex-s3-portal-api-successor",
+        "codex-s3-close-01",
+        "codex-s3-readability-layout-01",
+        "codex-s3-readability-layout-successor"
+      ],
+      "required_checks": [
+        "full-suite",
+        "standards-review",
+        "spec-review"
+      ],
+      "test": {
+        "status": "not run",
+        "actor": null,
+        "receipt": null,
+        "reason": null
+      },
+      "review": {
+        "status": "not run",
+        "actor": null,
+        "receipt": null
+      },
+      "tester_family": "deepseek",
+      "replacement_authorization": {
+        "path": "docs/development/stages/s3-close/test-assignment-s3-deepseek-candidate-02.json",
+        "sha256": "c709fba7942f3668dd5c603c378e9e1879860f3619b722cf0da390fb7818c167"
+      },
+      "next_action": "DeepSeek 对 S3 同候选重跑全量、DSH 原生浏览器及 Standards、Spec 双轴。收到报告后复核，交提交前人工审查。",
+      "notes": [
+        "用户要求继续整阶段收尾，依据 docs/development/stages/s3-close/evidence/user-continue.json。",
+        "S2 以 revision 58 的已人审冻结版本为基线。S3 已验收小阶段见 revision 62、65、70、76、82。",
+        "整阶段派自定义 GLM。S3.5 的视觉代验授权在该小阶段单独留存。",
+        "整阶段开发自检通过，隔离 PostgreSQL 8 项、浏览器 13 项。固定差异 32 路径，未提交候选与 S3.5 实现一致。",
+        "两轮原生服务错误及未执行范围见 docs/development/stages/s3-close/evidence/native-test-blocked.json。",
+        "用户授权 DeepSeek 暂时接手当前 S3 整阶段独立测试与双轴，见 docs/development/stages/s3-close/test-assignment-s3-deepseek.json。",
+        "DeepSeek 实际完成隔离 PostgreSQL 8 项、Playwright 13 项、原生主要流程和并行双轴。原生失败重试与部分读图记录待补，暂不登记三项整体通过。见 docs/development/stages/s3-close/reports/s3-close-candidate-01-codex-review.md。",
+        "原生报告已实际送达。DeepSeek 第 10 轮按同一候选完成原生失败恢复和 390px 完整闭环，150 项证据摘要和六套隔离服务的清理回执已复核。",
+        "revision 89 冻结候选已保存。用户本轮提出界面文案、版本展示与回归实验卡片修正，先修本阶段再继续。见 docs/development/stages/s3-close/evidence/user-readability-layout-request.json。",
+        "候选 02 已冻结。开发自检实跑 PostgreSQL 8 项、浏览器 14 项和长内容布局，见 handoff-readability-layout.md。"
+      ]
+    }
+  ],
+  "milestones": []
+}

@@ -1,0 +1,42 @@
+{
+  "request_id": "7c1a6c32-a3e5-50aa-8631-a3291f1d1182",
+  "main_request_id": "9d59b358-17d9-50c3-8771-42f9aed03850",
+  "candidate_sha256": "5b3a49720b9bbcf37560bf4e69e91f067fd73a38c3f16d4ea23f476ebd24e360",
+  "report_sha256": "5842306a44cbd604a2b3fc26a12cbbc12790084264c1c8820f7fccb61abb0737",
+  "verdict": "blocked",
+  "review": {
+    "path": "docs/development/stages/s3-portal-api/reports/s3-portal-api-candidate-01-codex-supplement-review.md",
+    "sha256": "0e3621f3fb36fabb7254cd4d056c1bd7a3d6eaa5137e6fe1edb6e8ebac3d4432"
+  },
+  "checks": {
+    "portal-issue": "passed",
+    "portal-retest": "passed",
+    "portal-decision": "passed",
+    "portal-regression": "blocked"
+  },
+  "viewport_operation": {
+    "provider": "glm",
+    "model": "glm-5.3-flash",
+    "turn": 10,
+    "finding": "passed"
+  },
+  "glm_image_processing": {
+    "http": 503,
+    "code": "plugin_resource_limit",
+    "turns": [
+      10,
+      11
+    ]
+  },
+  "actual_report": {
+    "provider": "trae",
+    "model": "deepseek-v4.1-flash",
+    "write_turn": 12,
+    "return_turn": 13
+  },
+  "evidence": [
+    "E:/Codex存储/KEI-Fabric-audits/s2-b/s3-portal-api/codex-review-candidate-01/visual-supplement-review/candidate-and-receipt.json",
+    "E:/Codex存储/KEI-Fabric-audits/s2-b/s3-portal-api/codex-review-candidate-01/visual-supplement-review/native-supplement-attribution.json",
+    "E:/Codex存储/KEI-Fabric-audits/s2-b/s3-portal-api/codex-review-candidate-01/visual-supplement-review/sticky-observations.json"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "actor": "codex-s3-portal-api-final-review",
+  "session_id": "01a22674-8e5f-7282-8397-3d6902215c21",
+  "turn_id": "01a2274a-2110-79d3-b09e-02486502a590",
+  "candidate_sha256": "5b3a49720b9bbcf37560bf4e69e91f067fd73a38c3f16d4ea23f476ebd24e360",
+  "verdict": "passed",
+  "test_receipt_sha256": "e688d56be3bf476a45fe32bbc2c4ae2070ed0f087c3a959a46f1c6cec19f739e",
+  "evidence": [
+    {
+      "path": "docs/development/stages/s3-portal-api/reports/s3-portal-api-candidate-01-acceptance.md",
+      "sha256": "6edb958abedff6c76c39d4ae5c30fb205e23a46a3573c11d41742a622b48e263"
+    },
+    {
+      "path": "docs/development/stages/s3-portal-api/evidence/s3-portal-api-candidate-01-acceptance/independent-test.json",
+      "sha256": "e688d56be3bf476a45fe32bbc2c4ae2070ed0f087c3a959a46f1c6cec19f739e"
+    },
+    {
+      "path": "docs/development/stages/s3-portal-api/evidence/s3-portal-api-candidate-01-acceptance/user-visual-authorization.json",
+      "sha256": "72bad4f9e10f6c286c124e05e822bd3ba7b139db5106e8a09511a6c62d8ce917"
+    },
+    {
+      "path": "docs/development/stages/s3-portal-api/evidence/s3-portal-api-candidate-01-acceptance/native-execution-and-visual.json",
+      "sha256": "a5b3a447162dc9ddd9abb6c3eabc3103f467622175e7e7acf135efd7bd54254d"
+    },
+    {
+      "path": "docs/development/stages/s3-portal-api/reports/s3-portal-api-candidate-01-codex-review.md",
+      "sha256": "78cd7b79bc2babccfa8fb4e37ab0ad11962eecdb16b4dcaf0b9149f4089e7df1"
+    },
+    {
+      "path": "docs/development/stages/s3-portal-api/reports/s3-portal-api-candidate-01-codex-supplement-review.md",
+      "sha256": "0e3621f3fb36fabb7254cd4d056c1bd7a3d6eaa5137e6fe1edb6e8ebac3d4432"
+    }
+  ]
+}

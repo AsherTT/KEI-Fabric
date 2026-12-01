@@ -1,0 +1,109 @@
+{
+  "request_id": "d6dd5f88-4b4d-52e9-8a8f-ab7a299fb7ef",
+  "stage": "S2",
+  "candidate_sha256": "2cdc271767ae74978a988994756ef80b7e0251ff6d2b12a88cff7e5613ff8768",
+  "actor": "deepseek-native-s2-close-01",
+  "session_id": "session-a1a07f28-e53d-4ad8-af32-07044e643fa3",
+  "turn_id": "6",
+  "original_report_turn": 5,
+  "native_test_turns": [
+    4,
+    5,
+    6
+  ],
+  "checks": {
+    "full-suite": 0,
+    "standards-review": 0,
+    "spec-review": 0
+  },
+  "evidence": [
+    {
+      "path": "docs/development/stages/s2-close/reports/s2-close-candidate-01-deepseek.md",
+      "sha256": "077cc70435ce1a9e99d2565b3f95e543dd7098e50de01e457682562ed8035878"
+    },
+    {
+      "path": "docs/development/stages/s2-close/reports/s2-close-candidate-01-standards.md",
+      "sha256": "86b18da6e2913f629e421e2f1983e96777e19a44e359643d55b16110cbf63a5d"
+    },
+    {
+      "path": "docs/development/stages/s2-close/reports/s2-close-candidate-01-spec.md",
+      "sha256": "c42e3565a912c3d95052d19d88caba968630f7cebf926123c632d7139721cf3f"
+    },
+    {
+      "path": "docs/development/stages/s2-close/reports/s2-close-candidate-01-native-browser-supplement.md",
+      "sha256": "abea92a7ba1cf32ea11d30185c656a638bf27bcb674f3d7f2b22adc194852e34"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s2-close/comparison/review-scope.json",
+      "sha256": "d84775a113980ca3b368b0fd8a5bbe2a97b956b8acaefaf038e0a3b339b88944"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s2-close/comparison/s2-comparison.diff",
+      "sha256": "c934244f1aa1d3ea16ecfb88a463b2a54eda5d8dfe591390d2cf6e990c337a5c"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s2-close/independent-deepseek/EVIDENCE-SHA256.txt",
+      "sha256": "07fb017c30a5e4a854e7a2656db81cc10b2f1a2e1cd878ae920a523f3f84c9c3"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s2-close/independent-deepseek/full-suite/result.json",
+      "sha256": "87c1c7e81dc998e06db2223a7c46168a3fea38ca1dd3c5fe3c895b86f114ac23"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s2-close/independent-deepseek/full-suite/browser.log",
+      "sha256": "1c6b84a15de3a174f10dd0931ad58c0f4094bb97fa9d8e5e2578a9fa054dbfa5"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s2-close/independent-deepseek/serve-01/shot-04-comparison-1440.png",
+      "sha256": "2ecd9d3a682d4920dba69e3f501e5321882cb7024db4bf809ee5761f33d86541"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s2-close/independent-deepseek/serve-01/shot-16-narrow-evidence.png",
+      "sha256": "6f6b22be649588c57bceaba3046e4a438bef3acd05c811d46a05a680590218f1"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s2-close/independent-deepseek-native-supplement/EVIDENCE-SHA256.txt",
+      "sha256": "0c5282477d1061e16ea0676e940a1b3a570e49802fb3e05b4f3003e1af9d6907"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s2-close/independent-deepseek-native-supplement/native-browser-events.json",
+      "sha256": "7a8957b3f558b053da060291246b5194f4f72ad74270e6f318a350cf540d6ac9"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s2-close/independent-deepseek-native-supplement/native-browser-summary.json",
+      "sha256": "4ada75ca2e190e8891b773bc6d538fd48c009ac6f959a56961c3b0e9a5937702"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s2-close/independent-deepseek-native-supplement/serve-01/postflight.json",
+      "sha256": "af60e2a9a23522a31e5cfb90d0e459f829808784042930017b90829ef5080dac"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s2-close/codex-review-candidate-01/dsh-native-final.json",
+      "sha256": "439e125f59ed7b661f6b352908b3dcb07974f33bff0710faf52c6bd0a56c26e1"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s2-close/codex-review-candidate-01/supplement-evidence-check.json",
+      "sha256": "c13990b87c49e6825fd4a4c03adc069eee3726f0d6d39cb6b3dc959bdad7c0ae"
+    },
+    {
+      "path": ".tmp/collaboration-relay/requests/d6dd5f88-4b4d-52e9-8a8f-ab7a299fb7ef/request.json",
+      "sha256": "6fcce2e39af73e118d099b6f79af5c47840adb4da33c7ef3b98f016faa1c7c6c"
+    },
+    {
+      "path": ".tmp/collaboration-relay/requests/d6dd5f88-4b4d-52e9-8a8f-ab7a299fb7ef/dsh-admitted.json",
+      "sha256": "548b01831e544a7397acfaf616bbe73dbaae6ee1f05067042879e37e6c2b8adf"
+    },
+    {
+      "path": ".tmp/collaboration-relay/requests/d6dd5f88-4b4d-52e9-8a8f-ab7a299fb7ef/dsh-receipt.json",
+      "sha256": "a7f9c2c19597e9cb3a935ea03d299c54b9f3f64f814e51242ca5f06ff0451c20"
+    },
+    {
+      "path": ".tmp/collaboration-relay/requests/d6dd5f88-4b4d-52e9-8a8f-ab7a299fb7ef/codex-queue.json",
+      "sha256": "f85921a084a420e890bd940c07e4a23ebbea16dbf0c2f8bbe7c32f15ec59780e"
+    },
+    {
+      "path": ".tmp/collaboration-relay/requests/d6dd5f88-4b4d-52e9-8a8f-ab7a299fb7ef/native-browser-supplement-admitted.json",
+      "sha256": "dc88b660513c5c23453dc58d9ea08f5777efb2bc88dbfd07df6443ff986f1958"
+    }
+  ]
+}

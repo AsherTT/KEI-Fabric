@@ -1,0 +1,74 @@
+{
+  "actor": "glm-native-s3-portal-visual-retest-01",
+  "session_id": "session-c5df7940-baea-4ffe-aaa6-2d9a46746f90",
+  "turn_id": "2",
+  "candidate_sha256": "678e76372ba764e290342b5a917ae8daa48099801125d99c9a136579e8c54b22",
+  "checks": {
+    "prototype-origin": 0,
+    "prototype-retest": 0,
+    "prototype-decision": 0,
+    "prototype-recovery": 0
+  },
+  "evidence": [
+    {
+      "path": "docs/development/stages/s3-portal/reports/s3-portal-prototype-candidate-01-glm-visual-retest.md",
+      "sha256": "d990138e5b8f0d06ff3cc6d0e9dbfc1c43b58c8fb911bffb80e6f846dc4a9fbf"
+    },
+    {
+      "path": ".tmp/collaboration-relay/s3-portal-visual-retest-01/codex-visual-retest-verified.json",
+      "sha256": "3b526bfbdaba940cc4f5e2bfa0d6b45bb093dbe7dc5a4064a0a4c77973f87616"
+    },
+    {
+      "path": ".tmp/collaboration-relay/s3-portal-visual-retest-01/visual-capability-verified.json",
+      "sha256": "661e9785c1b1d7917bdc537bf1947ff1e91b1b3cf269811cc4528908f1bcd02e"
+    },
+    {
+      "path": ".tmp/collaboration-relay/s3-portal-visual-retest-01/native-selection.json",
+      "sha256": "05fa34bb6cd5dd09e4bbbcc7ffc1aa1987acaa14525b048724ab25bde758bbaa"
+    },
+    {
+      "path": ".tmp/collaboration-relay/requests/1aa756d4-8298-5c5f-889e-a7815e8fac89/dsh-admitted.json",
+      "sha256": "7c0ac2a8e0c6c9d7aa4f0dbfa46b0eaef95d274f55986ec38d739e04d384900e"
+    },
+    {
+      "path": ".tmp/collaboration-relay/requests/1aa756d4-8298-5c5f-889e-a7815e8fac89/dsh-receipt.json",
+      "sha256": "09688891220badf37a32fa318fc6811f4bca3228d625d61ecabf0367adb3309b"
+    },
+    {
+      "path": "docs/development/stages/s3-portal/evidence/s3-portal-prototype-candidate-01-review/independent-test.json",
+      "sha256": "e0ea245856c052b5c5b2e3a6d635d6a13917b94458f63b3ce446a53dde53d564"
+    },
+    {
+      "path": ".tmp/collaboration-relay/s3-portal-visual-retest-01/desktop1440-decision.png",
+      "sha256": "0af19c557e313f816cc34e239e31f3a26b46e3d0f08086d4d4d3da65f9593c09"
+    },
+    {
+      "path": ".tmp/collaboration-relay/s3-portal-visual-retest-01/desktop1440-retry-failure.png",
+      "sha256": "3f89e9220cd5f51a2cbe1bd6708728d6555cf447bcbe5ee61b1732302aaff074"
+    },
+    {
+      "path": ".tmp/collaboration-relay/s3-portal-visual-retest-01/desktop1440-empty.png",
+      "sha256": "06127b3414508e07ddc3b879f0c294b854fc1f6fbc3421541fde352ee94fbbf7"
+    },
+    {
+      "path": ".tmp/collaboration-relay/s3-portal-visual-retest-01/desktop1440-missing-pending.png",
+      "sha256": "f4cdc4b2e2d107a3227fafcba2edf2ee4d55095a1d4669c9d3d161e43a4155dd"
+    },
+    {
+      "path": ".tmp/collaboration-relay/s3-portal-visual-retest-01/desktop1440-failed-hold.png",
+      "sha256": "26cec563724917b066af8eebb20b827b4e7127a2fdb530087156b2b22e178298"
+    },
+    {
+      "path": ".tmp/collaboration-relay/s3-portal-visual-retest-01/narrow390-decision.png",
+      "sha256": "962ff2b2ffc9df9c912b297759642975fd3b8c8013dbd2493fab71e11151f1a8"
+    },
+    {
+      "path": ".tmp/collaboration-relay/s3-portal-visual-retest-01/narrow390-retry-failure.png",
+      "sha256": "b288f76d9c8c22a5143404a91e3b22d8dbc6fdff91a77d9ad31c6d7b14de430b"
+    },
+    {
+      "path": ".tmp/collaboration-relay/s3-portal-visual-retest-01/narrow390-empty.png",
+      "sha256": "cff25316ef4152777f2890da8268373c5cada2f7e87d577290596a2255e76ef3"
+    }
+  ]
+}

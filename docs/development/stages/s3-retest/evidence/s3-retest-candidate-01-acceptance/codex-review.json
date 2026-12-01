@@ -1,0 +1,62 @@
+{
+  "actor": "codex-s3-retest-review-01",
+  "session_id": "01a223bb-2e33-7d71-b83c-4ff222567913",
+  "turn_id": "01a223c6-be54-7d90-aa74-f1fb75d67631",
+  "candidate_sha256": "ca4fef42c66fa3138c6682b3e22b9a8fcfefbfa36a7b5304cf4c7a07a15f4f28",
+  "test_receipt_sha256": "7959522d9fdeafe423c802610483ffda06a17c09c24764072955f9715ed972ef",
+  "verdict": "passed",
+  "evidence": [
+    {
+      "path": "docs/development/stages/s3-retest/reports/s3-retest-candidate-01-codex-review.md",
+      "sha256": "9eac60dd4aee213cfe94fdb9ffce7ccfe90a1c89851da318278d237ba1a72a11"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s3-retest/codex-review-candidate-01/candidate-and-report.json",
+      "sha256": "39b52541c2cf1f85e597534ec88ca2b0c5925c1fde95d003c909a8a2471ebe09"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s3-retest/codex-review-candidate-01/dsh-native-verified.json",
+      "sha256": "cecb4dc9ae5a1433364d16993dd0cff738b135014f0e1a7dd8ede7df5cb84952"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s3-retest/codex-review-candidate-01/codex-received.json",
+      "sha256": "87dcc12cc66a8bbc971e21cf92a7264f00262871afd7d3ead588db323dc9fcc7"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s3-retest/codex-review-candidate-01/api-probes.json",
+      "sha256": "3cb8a2a7aaf347c8e2cef6cd45042448663177f035f557db9e64afbb20a9701b"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s3-retest/codex-review-candidate-01/kei_s33_review_cases.py",
+      "sha256": "30fea2fad67d1442be7eed6cae6691a7680bae47f7d66e8a77ff8be26b0525b2"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s3-retest/codex-review-candidate-01/isolated-recheck-01/pytest-isolated.log",
+      "sha256": "f2333548a23de7d2312a71397b11c13cebb6f660d6cbcac3d7eee9091b34958c"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s3-retest/codex-review-candidate-01/isolated-recheck-01/postflight.json",
+      "sha256": "c9d6d4d07b50ca6328d94145f4a5a7d58b9f3e130de651eef197966bc9c64282"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s3-retest/codex-review-candidate-01/isolated-recheck-02/pytest-isolated.log",
+      "sha256": "1306714deb95c91281e33b82282411fa294654113fd164b965c3e0fc2dcab618"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s3-retest/codex-review-candidate-01/isolated-recheck-02/postflight.json",
+      "sha256": "8c811c5f1163737c9b53e6b1106f85724f7ebf002a243dddd32ff43090a1a942"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s3-retest/glm-review-01/backend-check.log",
+      "sha256": "ab21106f253684b53de7816e7bd581bfcc3c3d7d628da10c793b1a483b80e0b8"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s3-retest/glm-review-01/frontend-check.log",
+      "sha256": "8e42cea1d3d6843ab327d663bcd8f6832e06567e7e0252a0827f0151e13a0ede"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s3-retest/glm-review-01/skills-check.log",
+      "sha256": "a780fa4c0de83a77dcdbfbb4c932f18ce3ef691117040733398054fa76093d14"
+    }
+  ]
+}

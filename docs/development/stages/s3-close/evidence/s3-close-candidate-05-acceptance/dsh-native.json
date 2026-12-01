@@ -1,0 +1,7 @@
+{
+  "host": "dsh",
+  "session_id": "b74a5867-14b4-48d2-bf6a-0c20712221d7",
+  "model": "deepseek-v4.1-flash",
+  "turn_id": "ctx_c8ab0f1cca3e",
+  "log_sha256": "72f9475b342e533cbb6035ba7bf41c9c183f88e714d38fd73645f74fba8b9b2b"
+}

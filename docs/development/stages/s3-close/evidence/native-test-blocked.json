@@ -1,0 +1,123 @@
+{
+  "stage": "S3",
+  "candidate": "s3-close-candidate-01",
+  "candidate_sha256": "381c450b977ba39fe72e7ddf78682cd549d7fbe6aec2de66a97320b0b3361466",
+  "request": "8c40abdc-30cc-5cfe-8de3-a45115e4eb13",
+  "native_session": "session-7d75edb0-f9ac-478a-b34a-92ba6faf81a7",
+  "selected": {
+    "provider": "glm",
+    "model": "glm-5.3-flash"
+  },
+  "status": "blocked",
+  "checks": {
+    "full-suite": "not run",
+    "standards-review": "not run",
+    "spec-review": "not run"
+  },
+  "raw_native_turns": [
+    {
+      "turn": 14,
+      "start": 1890,
+      "end": 1916,
+      "startedAt": "2026-11-29T14:33:33.264Z",
+      "endedAt": "2026-11-29T14:42:03.263Z",
+      "endError": "pi-ai stream idle timeout after 300000ms",
+      "endEventSha256": "55337553deb1b951dbea63981d04702ea8c79c09e03ebc67e024b1eb13976ce7",
+      "retries": [
+        {
+          "provider": "glm",
+          "reason": "502 status code (no body)",
+          "retry": 1,
+          "maxRetries": 5,
+          "seq": 1900
+        },
+        {
+          "provider": "glm",
+          "reason": "502 status code (no body)",
+          "retry": 2,
+          "maxRetries": 5,
+          "seq": 1903
+        },
+        {
+          "provider": "glm",
+          "reason": "502 status code (no body)",
+          "retry": 3,
+          "maxRetries": 5,
+          "seq": 1906
+        },
+        {
+          "provider": "glm",
+          "reason": "502 status code (no body)",
+          "retry": 4,
+          "maxRetries": 5,
+          "seq": 1909
+        },
+        {
+          "provider": "glm",
+          "reason": "502 status code (no body)",
+          "retry": 5,
+          "maxRetries": 5,
+          "seq": 1912
+        }
+      ],
+      "modelResponses": 0,
+      "toolCalls": 0
+    },
+    {
+      "turn": 15,
+      "start": 1918,
+      "end": 1939,
+      "startedAt": "2026-11-29T14:43:31.074Z",
+      "endedAt": "2026-11-29T15:12:25.131Z",
+      "endError": "pi-ai stream idle timeout after 300000ms",
+      "endEventSha256": "9d6ab540f37f0dc4f59260050a9135ec50da8ce9db2757eb589bc21cb0b80783",
+      "retries": [
+        {
+          "provider": "glm",
+          "reason": "502 status code (no body)",
+          "retry": 1,
+          "maxRetries": 5,
+          "seq": 1923
+        },
+        {
+          "provider": "glm",
+          "reason": "pi-ai stream idle timeout after 300000ms",
+          "retry": 2,
+          "maxRetries": 5,
+          "seq": 1926
+        },
+        {
+          "provider": "glm",
+          "reason": "pi-ai stream idle timeout after 300000ms",
+          "retry": 3,
+          "maxRetries": 5,
+          "seq": 1929
+        },
+        {
+          "provider": "glm",
+          "reason": "pi-ai stream idle timeout after 300000ms",
+          "retry": 4,
+          "maxRetries": 5,
+          "seq": 1932
+        },
+        {
+          "provider": "glm",
+          "reason": "pi-ai stream idle timeout after 300000ms",
+          "retry": 5,
+          "maxRetries": 5,
+          "seq": 1935
+        }
+      ],
+      "modelResponses": 0,
+      "toolCalls": 0
+    }
+  ],
+  "evidence": {
+    "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s3-portal-api/s3-close/native-dispatch-terminal.json",
+    "sha256": "af588731899123d8336a6c1c782a1d680105280b7b4e50bce74a36aaffbe2791"
+  },
+  "admission": {
+    "path": ".tmp/collaboration-relay/requests/8c40abdc-30cc-5cfe-8de3-a45115e4eb13/dsh-admitted.json",
+    "sha256": "1fc6fb005fa118b11d23e2307db99f4d029fdd3c5337fe8d9f47faf9d6bdab43"
+  }
+}

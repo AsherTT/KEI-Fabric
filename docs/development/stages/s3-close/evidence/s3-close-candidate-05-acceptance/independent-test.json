@@ -1,0 +1,95 @@
+{
+  "stage": "S3",
+  "candidate_id": "s3-close-candidate-05",
+  "candidate_sha256": "2876d5a4de5a36b882446f73787b6806e7a613846b7d0402ac7d57d32288f34a",
+  "actor": "deepseek-native-s3-close-05",
+  "session_id": "b74a5867-14b4-48d2-bf6a-0c20712221d7",
+  "turn_id": "ctx_c8ab0f1cca3e",
+  "companion_sessions": {
+    "dual_axis": {
+      "session_id": "c8c89c87-032f-4c74-9c83-38e35c37dd33",
+      "dispatch_id": "ctx_bfd2ed169254",
+      "log_sha256": "5ef9e9e5fe41a4b3106a3e942ccd595d8e1191a1450af198fbafb16c0577e3ae"
+    },
+    "native_supplement": {
+      "session_id": "ea9dba78-9d90-4c78-932c-67e150e5533d",
+      "dispatch_id": "ctx_480b051f2137",
+      "log_sha256": "beff988f4a08da0e81d487a6b01ab3d6a295f8e5ae13058f673d1e359ef0c182"
+    }
+  },
+  "checks": {
+    "full-suite": 0,
+    "standards-review": 0,
+    "spec-review": 0
+  },
+  "evidence": [
+    {
+      "path": "docs/development/stages/s3-close/reports/s3-close-candidate-05-test-report.md",
+      "sha256": "8923050ef6b3152554d83dd5dc7e1d22397c0dc5b32eee30f0dc55eaa33f3b6b"
+    },
+    {
+      "path": "docs/development/stages/s3-close/reports/s3-close-candidate-05-standards.md",
+      "sha256": "2c1cbe04814d6c5a4d69bf694001819d8bafd3d6237ec7e98961d2b313cdcde7"
+    },
+    {
+      "path": "docs/development/stages/s3-close/reports/s3-close-candidate-05-spec.md",
+      "sha256": "362f1a0c1556487248146cf005e7bdb1cd6135f7186f6158e9cc5b752a7561b2"
+    },
+    {
+      "path": "docs/development/stages/s3-close/reports/s3-close-candidate-05-native-supplement.md",
+      "sha256": "b03ef44befee582ca0ff7c2120d66e3706645c59f02bcfbcf9248e898e3645c5"
+    },
+    {
+      "path": "E:/通用Agent工作区/projects/KEI-Fabric-candidates/s3-close-candidate-05/acceptance-evidence/review-scope.json",
+      "sha256": "7376d1b61ffad25b45213c68e83439fed0f3ee989ab161ab625dacd25b2260b0"
+    },
+    {
+      "path": "E:/通用Agent工作区/projects/KEI-Fabric-candidates/s3-close-candidate-05/acceptance-evidence/candidate-04-to-05.diff",
+      "sha256": "51e9bde648576513feb1aebb056e70d70defa6f8ebbfa5e68c7a391ff2e4bc12"
+    },
+    {
+      "path": "E:/通用Agent工作区/projects/KEI-Fabric-candidates/s3-close-candidate-05/acceptance-evidence/s2-to-s3-candidate-05.diff",
+      "sha256": "463deda76b81dd4fb11e5fa967a5952764dc9bc08649260a45556d5124c0ce7d"
+    },
+    {
+      "path": "E:/通用Agent工作区/projects/KEI-Fabric-candidates/s3-close-candidate-05/acceptance-evidence/full-suite-result.json",
+      "sha256": "0a2729c476cf9f2aa31b7e41b52659231000b7023675f64bd05d09e492561fdf"
+    },
+    {
+      "path": "E:/通用Agent工作区/projects/KEI-Fabric-candidates/s3-close-candidate-05/acceptance-evidence/full-suite-backend-postgresql.log",
+      "sha256": "447a0b573e25886ac41c3197e75db52aeb369f064e5052f5d3d60a8d298c64f3"
+    },
+    {
+      "path": "E:/通用Agent工作区/projects/KEI-Fabric-candidates/s3-close-candidate-05/acceptance-evidence/full-suite-browser.log",
+      "sha256": "cdf611e2ad974434694965715550dcd498529ac9aef9b5c250b99e865f73bae4"
+    },
+    {
+      "path": "E:/通用Agent工作区/projects/KEI-Fabric-candidates/s3-close-candidate-05/acceptance-evidence/full-suite-postflight.json",
+      "sha256": "9e8408ec433303be8a4cc0b69bbf2c1a4228e0ff65d752ee61945fba00b686af"
+    },
+    {
+      "path": "E:/通用Agent工作区/projects/KEI-Fabric-candidates/s3-close-candidate-05/acceptance-evidence/paper-turn-frames.json",
+      "sha256": "34d4e5d8c629d6a6bb1e00efa27ba50309ca7400182f9debf457e248431a3b65"
+    },
+    {
+      "path": "E:/通用Agent工作区/projects/KEI-Fabric-candidates/s3-close-candidate-05/acceptance-evidence/native-1440-postflight.json",
+      "sha256": "df99a27396a9136cfb3c9addea554e99da693f0d58c6f0147b92248f831cfdf8"
+    },
+    {
+      "path": "E:/通用Agent工作区/projects/KEI-Fabric-candidates/s3-close-candidate-05/acceptance-evidence/reverse-turn.json",
+      "sha256": "9d8813b4c2fcfcc9a8fff5120f4e2690fa130febad0b8a44b72b0d022c7c5d70"
+    },
+    {
+      "path": "E:/通用Agent工作区/projects/KEI-Fabric-candidates/s3-close-candidate-05/acceptance-evidence/keyboard-events.json",
+      "sha256": "5bd84070c023bd125b7f55b64c31980034d1ad6bd0f09e6d1d26063f9fcdfe62"
+    },
+    {
+      "path": "E:/通用Agent工作区/projects/KEI-Fabric-candidates/s3-close-candidate-05/acceptance-evidence/console-and-errors.json",
+      "sha256": "547fd6ca966fdff0dcf32c9d12dad98066943a71d82ca64180272e27d8044dcf"
+    },
+    {
+      "path": "E:/通用Agent工作区/projects/KEI-Fabric-candidates/s3-close-candidate-05/acceptance-evidence/native-supplement-postflight.json",
+      "sha256": "386692789a88d1db2e1ad95df6e0049c51b84bd1bd72dd9648b126ba12d1e427"
+    }
+  ]
+}

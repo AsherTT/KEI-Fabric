@@ -1,0 +1,63 @@
+{
+  "request_id": "065bd43e-0a37-5b3f-8510-cf032a13b66f",
+  "stage": "S3.2",
+  "candidate_sha256": "c744f80a592f92f92b1f15e119e6a789ad64422308b9f2a918a10158a7d4f1cc",
+  "actor": "codex-s3-diagnosis-review-01",
+  "session_id": "01a22261-ff86-7ba1-b698-55f9c64137ce",
+  "turn_id": "01a2239d-1627-7be3-a796-fb29058d4add",
+  "test_receipt_sha256": "8b8b023c7d957a0a13d9c2dda91d9fb1141bddfddeb8e9ede0e051067bed7383",
+  "verdict": "passed",
+  "native_log_snapshot": {
+    "name": "rollout-2026-11-28T21-39-37-01a22261-ff86-7ba1-b698-55f9c64137ce.jsonl",
+    "prefix_bytes": 10212873,
+    "turn_context_line": 1391,
+    "turn_context_utc": "2026-11-28T19:23:47.136Z",
+    "effort": "max"
+  },
+  "evidence": [
+    {
+      "path": "docs/development/stages/s3-diagnosis/reports/s3-diagnosis-candidate-01-codex-review.md",
+      "sha256": "5d404c20594ad1a1f9ba02c40e0d5a4b873d61fd6cf07fb5ecd347cc94ea5974"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s3-diagnosis/codex-review-candidate-01/evidence-check.json",
+      "sha256": "7f949726dd7f0b98b6fc5c15235ed748b267169dc8ebf06605e3b9c5323f883a"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s3-diagnosis/codex-review-candidate-01/dsh-native-verified.json",
+      "sha256": "fa6a9df30ec5cbacd506a41e418d5354888336b7d85aa0dd260fb586c34c3d1f"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s3-diagnosis/codex-review-candidate-01/codex-received.json",
+      "sha256": "0b3ad9ae2e3ec29588fafaa8e127eb927de1943620890e99371ee0bb7a880c7e"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s3-diagnosis/codex-review-candidate-01/api-probes.json",
+      "sha256": "3a4f27a67b6e9b829ffab732b041e2cf5c07080ab08642caaed7c2b68008f1f8"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s3-diagnosis/codex-review-candidate-01/check-diagnosis-inputs.py",
+      "sha256": "508dfa7eecc7824a1a134d6c093df8f4eaab123b26d89a91b0edb96a72fe3399"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s3-diagnosis/codex-review-candidate-01/api-fixture/postflight.json",
+      "sha256": "aef725314623205eb4df2b4fff121146dcffd57deb795f2cd511c07229d01b11"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s3-diagnosis/s3-diagnosis-review-scope.json",
+      "sha256": "8ac24cbd7b1324b2b0eddecfd41c789ecf9b665c55f4914ec1765f57ccd4c5c7"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s3-diagnosis/glm-review-01/backend-check.log",
+      "sha256": "7dda4e780325d9e016acca2b118d4b4d0c13ae277ff92ff42861243178f2ae11"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s3-diagnosis/glm-review-01/frontend-check.log",
+      "sha256": "ab4dca1a30c54b586f7fe791ffe3dcac67e4597855fe2f16d7d038967119a2ee"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s3-diagnosis/glm-review-01/skills-check.log",
+      "sha256": "a780fa4c0de83a77dcdbfbb4c932f18ce3ef691117040733398054fa76093d14"
+    }
+  ]
+}

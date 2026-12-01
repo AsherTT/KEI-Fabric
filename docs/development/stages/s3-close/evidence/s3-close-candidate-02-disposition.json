@@ -1,0 +1,56 @@
+{
+  "stage": "S3",
+  "candidate": "s3-close-candidate-02",
+  "candidate_sha256": "619f01d60be56c9ff79a94596d124426d32907c60d0a0c67c7dd478ba8a4deb1",
+  "request": "f96e730a-a9de-5c19-8c25-8caebf91d70c",
+  "disposition": "superseded_after_confirmed_spec_gap",
+  "recorded_at": "2026-11-30T07:47:40.155263+00:00",
+  "isolated_suite": {
+    "backend_postgresql": 8,
+    "browser": 14,
+    "evidence": {
+      "path": "E:\\Codex存储\\KEI-Fabric-audits\\s2-b\\s3-portal-api\\s3-close\\readability-layout\\independent-deepseek\\full-suite\\result.json",
+      "sha256": "6a552fcdabeb47a4269ea92a7557df4814f661c62f9604c450efc186fb61a2b3"
+    }
+  },
+  "native_browser": {
+    "tests": "partial",
+    "completed": [
+      "home",
+      "directory",
+      "long-content-1440",
+      "long-content-390",
+      "registry",
+      "run-history",
+      "keyboard",
+      "anonymous",
+      "cross-project"
+    ],
+    "pending": [
+      "native diagnosis, issue, two-case retest and release decision"
+    ],
+    "fixtures_offline": [
+      "serve-01",
+      "serve-02",
+      "serve-03",
+      "serve-04",
+      "serve-05"
+    ]
+  },
+  "standards": {
+    "path": "docs/development/stages/s3-close/reports/s3-close-candidate-02-standards.md",
+    "sha256": "c667db9e641a8fe8515375f1c2a4edb95884838fe34183e07169c4d62b2e5f0a",
+    "child": "56f85719-c3f9-4141-bee1-75def63e8878",
+    "native_catalog_event": 4803,
+    "native_return_event": 4873
+  },
+  "spec": {
+    "path": "docs/development/stages/s3-close/reports/s3-close-candidate-02-spec.md",
+    "sha256": "4e5d0d2d534ca4cdd02d4f78ab8b4e8f8f75b0534d9315f8dc71a5e452831c39",
+    "child": "15601e8d-9506-4f63-8736-40a7b4746fc1",
+    "native_catalog_event": 4805,
+    "native_return_event": 4840,
+    "confirmed_gap": "首页、目录、字段及缺失题目提示中尚有由系统生成的「用例」文案。"
+  },
+  "late_reports": "Only apply to the retired candidate and original request."
+}

@@ -1,0 +1,33 @@
+{
+  "stage": "S3",
+  "candidate": "s3-close-candidate-03",
+  "candidate_sha256": "eb6c1d92b5b70f17da9c53fd78ecfd9bc13391d63d732677d370de74fd455c61",
+  "disposition": "superseded_after_codex_need_fix",
+  "recorded_at": "2026-12-01T12:41:14.215464+00:00",
+  "deepseek_dispatch": "ctx_3a2383ccfa94",
+  "codex_review_dispatch": "ctx_df99a5122c61",
+  "reports": {
+    "test_report": {
+      "path": "docs/development/stages/s3-close/reports/s3-close-candidate-03-test-report.md",
+      "sha256": "90fd262ade673b444e9834582c663c9fdc87c7713f698cc967ca1f6fdf3250ff"
+    },
+    "standards": {
+      "path": "docs/development/stages/s3-close/reports/s3-close-candidate-03-standards.md",
+      "sha256": "526270f2f37e785f72f04be3774f40933ed065e997fc8b1f0a35b39a7896af59"
+    },
+    "spec": {
+      "path": "docs/development/stages/s3-close/reports/s3-close-candidate-03-spec.md",
+      "sha256": "8aadcf47a129ecc969992176c38644a253b6c075a0f2acd608d9e8e938ef4fde"
+    },
+    "codex_review": {
+      "path": "docs/development/stages/s3-close/reports/s3-close-candidate-03-codex-review.md",
+      "sha256": "91f69ae44de6e18ee5ba56368dcc45e683d63c5e1b04c8a2f3472845eb1cf7de"
+    }
+  },
+  "confirmed_blockers": [
+    "S1/T5: 0005->0006 迁移测试补充存量普通运行与尝试回执的升级回读断言（backend/tests/test_experiment_comparison.py）",
+    "原生 DSH 复测补充发布判断后追加新尝试、验证最新尝试表与刷新保留原判断快照（并顺带补齐仍未通过视觉样式实拍）",
+    "前端对照题选项先按 HTML ASCII 空白折叠规则规范化再消歧（recordLabels.ts / CaseWorkflow.tsx）",
+    "前端对比详情刷新遇到 403/404/503 后浏览器标签回退为通用标题，恢复后还原实际评测集名（ProjectExperiments.tsx）"
+  ]
+}

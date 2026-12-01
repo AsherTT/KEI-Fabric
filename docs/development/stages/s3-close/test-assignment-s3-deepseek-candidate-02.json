@@ -1,0 +1,16 @@
+{
+  "decision": "replace_glm",
+  "stage": "S3",
+  "model_family": "deepseek",
+  "candidate_id": "s3-close-candidate-02",
+  "candidate_sha256": "619f01d60be56c9ff79a94596d124426d32907c60d0a0c67c7dd478ba8a4deb1",
+  "evidence": {
+    "path": "docs/development/stages/s3-close/evidence/user-deepseek-assignment.json",
+    "sha256": "7521a3229d392ec77098d6ac1e4fe49401d24b40c412b50285706fd2bf75b151"
+  },
+  "scope": "当前 S3 整阶段的全量独立实测、原生浏览器和两条独立审查",
+  "original_glm_block": {
+    "path": "docs/development/stages/s3-close/evidence/native-test-blocked.json",
+    "sha256": "291b23e2c0c7a7fd193ee2092c644bfc273a46cbcedf8a0caaa31665cd37ace6"
+  }
+}

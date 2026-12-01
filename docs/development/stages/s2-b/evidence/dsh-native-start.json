@@ -1,0 +1,29 @@
+{
+  "stage": "S2.2",
+  "candidate": "s2-b-candidate-01",
+  "candidate_sha256": "546d4c54c4fa6dc59439eda728cd24a1b6802bdc7d414558844ce74d34db094f",
+  "spec_sha256": "6bd2f07c963f08073a161427a149b4ebbabed0ec528e426286ad6cb54e616307",
+  "request_id": "a77ad9f6-ddb2-58a7-86b2-b75a4c1a0aa2",
+  "dsh_session": "session-a1a07f28-e53d-4ad8-af32-07044e643fa3",
+  "codex_receiver": "01a2213f-5396-7fc2-9154-7958ff583bda",
+  "native_log": "E:\\deepseek-Harness\\dsh-home\\sessions\\--E-Codex~5B58~50A8-~8BC4~6D4B~96C6~4E2D~53F0--\\session-a1a07f28-e53d-4ad8-af32-07044e643fa3\\session.v4.jsonl.zstd",
+  "native_turn": 2,
+  "provider": "trae",
+  "model": "deepseek-v4.1-flash",
+  "reasoning_effort": "xhigh",
+  "native_prompt": {
+    "id": "cdb57d6d-7b0d-4aa5-8853-9bac0490d60c",
+    "sequence": 56,
+    "occurrences": 1,
+    "sha256": "b340ba24a54dee8b429d65ac1224f6c6be65a7b6ee1e818519a9bd9782412354"
+  },
+  "native_turn_start_utc": "2026-11-28T09:02:05.568Z",
+  "first_model_response_utc": "2026-11-28T09:02:17.513Z",
+  "native_evidence": {
+    "turn_start_sequence": 52,
+    "request_header_sequence": 58,
+    "model_response_sequence": 59,
+    "model_response_sha256": "d49a2b95091e278f705f1e970b2f4ca364ef36de2c317db0ebecaa3f60d3ed65"
+  },
+  "capacity_monitor": "monitoring"
+}

@@ -1,0 +1,34 @@
+{
+  "requestId": "9d59b358-17d9-50c3-8771-42f9aed03850",
+  "candidate_sha256": "5b3a49720b9bbcf37560bf4e69e91f067fd73a38c3f16d4ea23f476ebd24e360",
+  "reportSha256": "a0d517548b6a30456a6c274a6ba5bc6af25ca4c8337455d10029a5bc1c6af346",
+  "executedBy": "glm-s3-portal-api-execution-01",
+  "dshSession": "session-7d75edb0-f9ac-478a-b34a-92ba6faf81a7",
+  "checks": {
+    "portal-issue": "passed",
+    "portal-retest": "passed",
+    "portal-decision": "passed",
+    "portal-regression": "blocked"
+  },
+  "missing": [
+    "原生 1440px 视觉与交互证据",
+    "自定义 GLM 亲自完成双视口读图和签署"
+  ],
+  "rateLimitTurns": [
+    7,
+    8
+  ],
+  "reportAuthor": {
+    "provider": "trae",
+    "model": "deepseek-v4.1-flash",
+    "turn": 9
+  },
+  "review": {
+    "path": "docs/development/stages/s3-portal-api/reports/s3-portal-api-candidate-01-codex-review.md",
+    "sha256": "78cd7b79bc2babccfa8fb4e37ab0ad11962eecdb16b4dcaf0b9149f4089e7df1"
+  },
+  "evidence": [
+    "E:/Codex存储/KEI-Fabric-audits/s2-b/s3-portal-api/codex-review-candidate-01/dsh-native-attribution.json",
+    "E:/Codex存储/KEI-Fabric-audits/s2-b/s3-portal-api/codex-review-candidate-01/candidate-and-report.json"
+  ]
+}

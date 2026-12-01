@@ -1,0 +1,100 @@
+{
+  "actor": "glm-s3-portal-api-execution-01",
+  "session_id": "session-7d75edb0-f9ac-478a-b34a-92ba6faf81a7",
+  "turn_id": "7",
+  "candidate_sha256": "5b3a49720b9bbcf37560bf4e69e91f067fd73a38c3f16d4ea23f476ebd24e360",
+  "checks": {
+    "portal-issue": 0,
+    "portal-retest": 0,
+    "portal-decision": 0,
+    "portal-regression": 0
+  },
+  "functional_executions": {
+    "actor": "glm-s3-portal-api-execution-01",
+    "provider": "glm",
+    "model": "glm-5.3-flash",
+    "suite_turn": 5,
+    "browser_turns": [
+      7,
+      10
+    ],
+    "backend_passed": 8,
+    "browser_passed": 13
+  },
+  "visual_review": {
+    "actor": "deepseek-s3-portal-api-visual-01",
+    "provider": "trae",
+    "model": "deepseek-v4.1-flash",
+    "session_id": "session-7d75edb0-f9ac-478a-b34a-92ba6faf81a7",
+    "read_and_write_turn": 12,
+    "return_turn": 13,
+    "user_authorization": {
+      "path": "docs/development/stages/s3-portal-api/evidence/s3-portal-api-candidate-01-acceptance/user-visual-authorization.json",
+      "sha256": "72bad4f9e10f6c286c124e05e822bd3ba7b139db5106e8a09511a6c62d8ce917"
+    }
+  },
+  "evidence": [
+    {
+      "path": "docs/development/stages/s3-portal-api/reports/s3-portal-api-candidate-01-glm.md",
+      "sha256": "a0d517548b6a30456a6c274a6ba5bc6af25ca4c8337455d10029a5bc1c6af346"
+    },
+    {
+      "path": "docs/development/stages/s3-portal-api/reports/s3-portal-api-candidate-01-glm-supplement.md",
+      "sha256": "5842306a44cbd604a2b3fc26a12cbbc12790084264c1c8820f7fccb61abb0737"
+    },
+    {
+      "path": "docs/development/stages/s3-portal-api/evidence/s3-portal-api-candidate-01-acceptance/native-execution-and-visual.json",
+      "sha256": "a5b3a447162dc9ddd9abb6c3eabc3103f467622175e7e7acf135efd7bd54254d"
+    },
+    {
+      "path": "docs/development/stages/s3-portal-api/evidence/s3-portal-api-candidate-01-acceptance/user-visual-authorization.json",
+      "sha256": "72bad4f9e10f6c286c124e05e822bd3ba7b139db5106e8a09511a6c62d8ce917"
+    },
+    {
+      "path": "docs/development/stages/s3-portal-api/evidence/s3-portal-api-candidate-01-acceptance/dsh-visual-identity.json",
+      "sha256": "b455a3f6af41dae187184e3bedc1caddbf84f0909eca3eb2ec445402cbb1b12a"
+    },
+    {
+      "path": "docs/development/stages/s3-portal-api/reports/s3-portal-api-candidate-01-codex-review.md",
+      "sha256": "78cd7b79bc2babccfa8fb4e37ab0ad11962eecdb16b4dcaf0b9149f4089e7df1"
+    },
+    {
+      "path": "docs/development/stages/s3-portal-api/reports/s3-portal-api-candidate-01-codex-supplement-review.md",
+      "sha256": "0e3621f3fb36fabb7254cd4d056c1bd7a3d6eaa5137e6fe1edb6e8ebac3d4432"
+    },
+    {
+      "path": "docs/development/stages/s3-portal-api/evidence/s3-portal-api-candidate-01-supplement-block.json",
+      "sha256": "0ddc1e54d15f4cdafbe305877f52dc72d00b817d59580170c731ffdf266c0ea6"
+    },
+    {
+      "path": ".tmp/collaboration-relay/requests/9d59b358-17d9-50c3-8771-42f9aed03850/dsh-receipt.json",
+      "sha256": "96c84091e05133661e83ce843ba7ceed5f89070819760e56e15425c01847ada3"
+    },
+    {
+      "path": ".tmp/collaboration-relay/requests/7c1a6c32-a3e5-50aa-8631-a3291f1d1182/dsh-receipt.json",
+      "sha256": "bfee4f0d9708d84d8a2939ad88ce39702daff4a1e63046161ef82b0eede2cd75"
+    }
+  ],
+  "audited_raw_results": [
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s3-portal-api/glm-review-01/run-01/backend-postgresql.log",
+      "sha256": "10409cfcf82b0bfcbd475ea9fe4fa2b672c175f23c90acfd6e81b4953f41fd03"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s3-portal-api/glm-review-01/run-01/browser.log",
+      "sha256": "7ba518c3e6e3907c1d764fd0e8cdcc56f9590c33819a4e7afef117ca9d08b7e4"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s3-portal-api/glm-review-01/run-01/postflight.json",
+      "sha256": "78124746f4042bbf57c4b1a435551a45e3a27fe3eb745bb2056bf53719029118"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s3-portal-api/codex-review-candidate-01/visual-supplement-review/candidate-and-receipt.json",
+      "sha256": "f53a9ff25610699dc4eef1cf054a49787307214a65c8752d803639146756a4f8"
+    },
+    {
+      "path": "E:/Codex存储/KEI-Fabric-audits/s2-b/s3-portal-api/codex-review-candidate-01/visual-supplement-review/native-supplement-attribution.json",
+      "sha256": "bc96f53d5f7851253f654ad2ec5140d30d43989aa9962fec44b3f2c981d80887"
+    }
+  ]
+}

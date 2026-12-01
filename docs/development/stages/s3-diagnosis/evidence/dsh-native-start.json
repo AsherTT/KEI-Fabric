@@ -1,0 +1,28 @@
+{
+  "stage": "S3.2",
+  "request_id": "065bd43e-0a37-5b3f-8510-cf032a13b66f",
+  "candidate": "s3-diagnosis-candidate-01",
+  "candidate_sha256": "c744f80a592f92f92b1f15e119e6a789ad64422308b9f2a918a10158a7d4f1cc",
+  "native_session": "session-7d75edb0-f9ac-478a-b34a-92ba6faf81a7",
+  "native_log": "E:\\deepseek-Harness\\dsh-home\\sessions\\--E-Codex~5B58~50A8-~8BC4~6D4B~96C6~4E2D~53F0--\\session-7d75edb0-f9ac-478a-b34a-92ba6faf81a7\\session.v4.jsonl.zstd",
+  "native_log_sha256": "0a749bca2a8a842ced678761bbc5d23d0779a2a00ade0f76a8a655fd2fe84326",
+  "native_log_bytes": 104852,
+  "workspace": "E:\\Codex存储\\评测集中台",
+  "provider": "glm",
+  "model": "glm-5.3-flash",
+  "native_turn": 2,
+  "turn_start_seq": 47,
+  "prompt_seq": 50,
+  "prompt_id": "7e76559f-5cbf-486b-a421-0a908d01e581",
+  "prompt_occurrences": 1,
+  "first_response_seq": 51,
+  "first_response_utc": "2026-11-28T18:47:37.593Z",
+  "turn_state": "running",
+  "monitor_state": "monitoring",
+  "codex_receiver": "01a22261-ff86-7ba1-b698-55f9c64137ce",
+  "evidence": {
+    "request_sha256": "131716197a13c454b61b9c1d6c06df90327517e0fd26bf5dfaa46fb47d85b69d",
+    "dsh_admitted_sha256": "e7750d9f70b0a77bea3d940f430f7617b3aad1f871eff811ed674c5fc33b77f3",
+    "binding_sha256": "354c6aa49773e91a81c6c8521912a5dc2b3f9f5dbc1c230fd35700b74f768d45"
+  }
+}

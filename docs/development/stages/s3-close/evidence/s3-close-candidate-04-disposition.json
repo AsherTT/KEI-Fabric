@@ -1,0 +1,40 @@
+{
+  "stage": "S3",
+  "candidate": "s3-close-candidate-04",
+  "candidate_sha256": "ca28caeca61c9101e390e7ea19a764a43f3c029e3df1a34c194053135ab9e237",
+  "disposition": "superseded_after_codex_need_fix_and_supplement_repro",
+  "recorded_at": "2026-12-01T17:42:27.714931+00:00",
+  "deepseek_test_dispatch": "ctx_fb4345b74ba7",
+  "deepseek_dual_axis_dispatch": "ctx_9fc3771ace9b",
+  "codex_review_dispatch": "ctx_273171d78a35",
+  "deepseek_supplement_dispatch": "ctx_066381206514",
+  "reports": {
+    "test_report": {
+      "path": "docs/development/stages/s3-close/reports/s3-close-candidate-04-test-report.md",
+      "sha256": "0aa4655281bb62d26a9eff22355d617a3deaea4ef1854e29857dca451f4c2238"
+    },
+    "standards": {
+      "path": "docs/development/stages/s3-close/reports/s3-close-candidate-04-standards.md",
+      "sha256": "3d28b0e9012109a4be903f6c7ea31b29b68b0750d1d58f0714079b70e840564f"
+    },
+    "spec": {
+      "path": "docs/development/stages/s3-close/reports/s3-close-candidate-04-spec.md",
+      "sha256": "a11d8c56b3403674424a01ff3977ed2ceee4d463b7764f87013a2758039d4dba"
+    },
+    "codex_review": {
+      "path": "docs/development/stages/s3-close/reports/s3-close-candidate-04-codex-review.md",
+      "sha256": "712e4d3a8261b60d0f73d975c888dd9f996253e394e9e2031fb070cdb40f9385"
+    },
+    "supplement": {
+      "path": "docs/development/stages/s3-close/reports/s3-close-candidate-04-supplement.md",
+      "sha256": "b5e62afee9414e7ecd9ef0f439cbaa29836773578427251956630a2abb7e891c"
+    }
+  },
+  "confirmed_blockers": [
+    "D-01: PaperTurn 首次冷推页在 requestAnimationFrame 中过早写入 startTime，合成器首次启动耗时被计入 470ms 动画周期导致首帧跳到 progress~0.74 仅剩 2 个中段帧；改为等待全部轨道 effect.ready 后统一对齐 document.timeline.currentTime（frontend/src/features/portal/PaperTurn.tsx）",
+    "D-02: case-workflow.spec.ts 在 RetestResults 保存刷新与关闭竞争窗口直接 press('Enter') 触发仍处于 disabled 的打开按钮；抽取 openEditor 显式等待按钮启用及表单标题可见（frontend/tests/browser/case-workflow.spec.ts）"
+  ],
+  "supplement_verified": [
+    "原生 1440×900 真实窗口（Browser.setWindowBounds 1456×995）桌面双栏判断快照、追加尝试与 F5 刷新保留及跨项目 404 权限边界已在候选 04 补证证实，候选 05 独立验收继续保持同口径。"
+  ]
+}

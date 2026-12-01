@@ -1,0 +1,9 @@
+# S3 候选 03 独立验收
+
+候选 `s3-close-candidate-03`，`dev`，HEAD `e9f9336e28f48e7485baeb99d826cffd80f83c3f`，139 项冻结文件，清单 SHA-256 `eb6c1d92b5b70f17da9c53fd78ecfd9bc13391d63d732677d370de74fd455c61`。以同一份 S3 固定规格和已人审 S2 为基线。对照候选 02，本轮改动为 8 个前端和浏览器测试文件。先执行协作 `context` 与 `check`，核对本次请求的候选、前后摘要和真实运行身份。 [冻结清单](evidence/s3-close-candidate-03.json) · [全阶段差异](<E:/Codex存储/KEI-Fabric-audits/s2-b/s3-portal-api/s3-close/readability-layout/followup-review/comparison/s2-to-s3-candidate-03.diff>) · [补修差异](<E:/Codex存储/KEI-Fabric-audits/s2-b/s3-portal-api/s3-close/readability-layout/followup-review/comparison/candidate-02-to-03.diff>)
+
+补齐首页、目录、题目字段和错误状态中的系统文案。对照题选择显示题目，同名项仍可区分。改动对比详情的浏览器标签显示实际评测集名称，「仍未通过」使用未通过状态样式。版本名称在登记中有实际含义时使用原名，只有技术编号时用比较角色或登记用途。评测时间来自记录本身，登记版本用名称、用途、环境和同名顺序区分。旧 API 错误原文用作匹配输入，页面显示面向用户的提示。既有候选 02 的已执行范围和未完成项见处置记录。 [候选 02 证据](evidence/s3-close-candidate-02-disposition.json)
+
+1. 按[整阶段规格](spec.md)重跑现有候选检查与隔离全量，并以 [候选 02 的复现入口](handoff-readability-layout.md#同候选独立验收) 检查用户本轮要求。开发自检独立夹具已通过 PostgreSQL 18.6 的 8 项与 Edge 的 14 项，亦核对 OpenAPI 类型、旧数据回读、失败重试、刷新、权限、32 道题和长回答的布局。 [本候选开发实测](<E:/Codex存储/KEI-Fabric-audits/s2-b/s3-portal-api/s3-close/readability-layout/followup-review/full-suite-live>)
+2. 原生 DSH 浏览器使用新的 E 盘服务证据目录，在 1440×900 与 390×844 实走同候选路径。可用 [长时隔离入口](<E:/Codex存储/KEI-Fabric-audits/s2-b/s3-portal-api/verify-portal-s3-candidate-02-native.py>) 启动 `--serve`。入口名字沿用其出处，实际使用当前工作区的固定源码和本轮构建，改动仅限夹具时限。长内容沿用 [数据脚本](<E:/Codex存储/KEI-Fabric-audits/s2-b/s3-portal-api/s3-close/readability-layout/seed-long-portal.py>)。按规格留证，包含诊断失败恢复、问题登记、两题复测、发布判断、刷新后的历史记录和追加结果。实际查看截图后收尾夹具。
+3. 从上面的全阶段差异和 [等值规格清单](<E:/Codex存储/KEI-Fabric-audits/s2-b/s3-portal-api/s3-close/readability-layout/followup-review/comparison/review-scope.json>) 并行做 Standards 和 Spec 两条审查，报告实际工作身份、原始发现、覆盖和结论。强调可见系统文案与保存的记录名称、技术键各自的用途。以本轮请求号回传三个必测项和证据。Codex 复核后交人工审查，保持提交前门禁。
