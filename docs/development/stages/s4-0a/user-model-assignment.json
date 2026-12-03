@@ -1,0 +1,27 @@
+{
+  "recorded_at": "2026-12-02T20:16:00+08:00",
+  "approved_prototype": {
+    "scheme": "C",
+    "path": "frontend/prototypes/s4-auth-guide-c.html",
+    "user_instruction": "就按照方案C进行开发吧，后面的开发任务顺序照常开始就行，具体的开发我要求你这次直接指派gpt astra来做，因为额度太多了，而且明天还要重置一次，所以测试给我指派gpt的6.2sol，开ultra。在S4选型之前再停下来让Gemini进行前端选型方案设计吧。"
+  },
+  "stage_sequence_authorized": [
+    "S4.0a",
+    "S4.0b",
+    "S4.0c"
+  ],
+  "pause_gate": "Pause before S4.1 / S4 main business module frontend design so Gemini designs and presents S4 frontend prototypes.",
+  "assignments": {
+    "developer": {
+      "agent": "codex",
+      "model": "gpt-6.2-astra",
+      "effort": "max"
+    },
+    "tester": {
+      "agent": "codex",
+      "model": "gpt-6.2-sol",
+      "effort": "ultra",
+      "same_family_disclosure": "Explicitly assigned by user for S4.0a-S4.0c; recorded separately per AGENTS.md #6. Cross-family formal acceptance and pre-commit human review remain mandatory at S4 close."
+    }
+  }
+}

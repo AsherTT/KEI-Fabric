@@ -29,6 +29,7 @@ test('真实退化题可登记和复测，失败重试、刷新与追加保留�
     httpCredentials: { username: operator, password, origin: new URL(baseURL).origin },
   })
   const network: { path: string; status: number }[] = []
+  const records: Record<string, string> = {}
   const pageErrors: string[] = []
   const consoleErrors: string[] = []
   const page = await context.newPage()
@@ -45,8 +46,7 @@ test('真实退化题可登记和复测，失败重试、刷新与追加保留�
   }
 
   try {
-    await page.goto(evidencePath)
-    await page.getByRole('link', { name: '验证身份' }).click()
+    await page.goto('/registry-access')
     await page.goto(evidencePath)
     const entry = page.getByRole('link', { name: '找原因并复测' })
     await entry.press('Enter')
@@ -91,6 +91,7 @@ test('真实退化题可登记和复测，失败重试、刷新与追加保留�
     expect(opened.assignee).toBe('repair-owner')
     expect(opened.opened_by).toBe(operator)
     expect(opened.diagnosis.id).toBe(queued.id)
+    expect(opened.id).not.toBe(queued.id)
     await page.reload()
     await expect(step.getByText('repair-owner')).toBeVisible()
     const version = step.getByLabel('用于复测的修复版本')
@@ -162,6 +163,15 @@ test('真实退化题可登记和复测，失败重试、刷新与追加保留�
     const saved = (await readWorkflow()).retest!
     expect(saved.decision?.operator).toBe(operator)
     expect(saved.decision?.reason).toBe('冻结金额和来源页码均已核对')
+    const rewrite = await context.request.put(`${retests}/${saved.id}/decision`, {
+      data: { choice: 'hold', reason: '复核已裁定记录的保护' },
+    })
+    expect(rewrite.status()).toBe(409)
+    const conflict = await rewrite.json()
+    expect(conflict.code).toBe('RETEST_ALREADY_DECIDED')
+    expect(conflict.detail).toEqual(expect.any(String))
+    Object.assign(records, { diagnosisId: queued.id, issueId: opened.id, retestIssueId: saved.issue_id,
+      retestId: saved.id, decision: saved.decision!.choice, conflictCode: conflict.code })
     await expect(step.locator('time')).toHaveAttribute('datetime', saved.decision!.decided_at)
     expect(saved.results.wrong_case.repaired.attempt?.attempt).toBe(2)
     expect(saved.results.control_case.repaired.attempt?.attempt).toBe(2)
@@ -211,7 +221,7 @@ test('真实退化题可登记和复测，失败重试、刷新与追加保留�
   } finally {
     await context.close()
     await writeFile(info.outputPath('workflow-observations.json'), JSON.stringify({
-      desktopViewport: [1440, 900], narrowViewport: [390, 844], network, pageErrors, consoleErrors,
+      desktopViewport: [1440, 900], narrowViewport: [390, 844], records, network, pageErrors, consoleErrors,
     }, null, 2))
   }
 })
@@ -227,12 +237,11 @@ test('空态无写入入口，未验证身份与跨项目流程不可见', async
   try {
     const unauthenticated = await anonymous.newPage()
     await unauthenticated.goto(workflowPath)
-    await expect(unauthenticated.getByRole('link', { name: '验证身份' })).toBeVisible()
+    await expect(unauthenticated.getByRole('link', { name: '前往登录工作台' })).toBeVisible()
     await expect(unauthenticated.getByText('原始证据', { exact: true })).toHaveCount(0)
     expect((await anonymous.request.get(workflowApi)).status()).toBe(401)
     const page = await context.newPage()
-    await page.goto(workflowPath)
-    await page.getByRole('link', { name: '验证身份' }).click()
+    await page.goto('/registry-access')
     await page.goto(workflowPath.replace('/income?', '/expense?'))
     await expect(page.getByText('这道题目前无需查找改错的原因。')).toBeVisible()
     await expect(page.getByRole('button', { name: '开始找原因' })).toHaveCount(0)
@@ -254,8 +263,7 @@ test('同名与仅空白差异的对照题在下拉框中可分辨并选中预�
   })
   try {
     const page = await context.newPage()
-    await page.goto('/portal/catalog')
-    await page.getByRole('link', { name: '验证身份' }).click()
+    await page.goto('/registry-access')
     const sourceText = '本期支出为 30 万元，本期收入为 120 万元。'
     const source = { source_id: 'dup-controls-doc', version_id: 'v1', page: 1 }
     const controlCases = [

@@ -5,7 +5,17 @@ from typing import Literal
 from uuid import UUID, uuid4
 
 from pydantic import AwareDatetime, Field
-from sqlalchemy import Column, DateTime, ForeignKeyConstraint, String, Table, Uuid, func, select
+from sqlalchemy import (
+    Column,
+    DateTime,
+    ForeignKeyConstraint,
+    Index,
+    String,
+    Table,
+    Uuid,
+    func,
+    select,
+)
 from sqlalchemy.dialects.postgresql import JSONB, insert
 from sqlalchemy.engine import Connection, RowMapping
 
@@ -33,6 +43,8 @@ from kei_hub.modules.projects import (
     VersionInfo,
     memberships,
     metadata,
+    permitted_projects,
+    projects,
 )
 from kei_hub.modules.verifier import Diagnosis, DiagnosisReport, find_case_diagnosis, get_diagnosis
 
@@ -41,12 +53,23 @@ issues = Table(
     metadata,
     Column("project_id", String(64), primary_key=True),
     Column("id", Uuid, primary_key=True),
+    Column("diagnosis_id", Uuid),
     Column("assignee", String(64), nullable=False),
     Column("opened_by", String(64), nullable=False),
     Column("created_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
+    ForeignKeyConstraint(("project_id",), ("projects.id",), name="fk_evaluation_issues_project"),
     ForeignKeyConstraint(
-        ("project_id", "id"), ("evaluation_diagnoses.project_id", "evaluation_diagnoses.id")
+        ("project_id", "diagnosis_id"),
+        ("evaluation_diagnoses.project_id", "evaluation_diagnoses.id"),
+        name="fk_evaluation_issues_diagnosis",
     ),
+)
+Index(
+    "uq_evaluation_issues_project_diagnosis",
+    issues.c.project_id,
+    issues.c.diagnosis_id,
+    unique=True,
+    postgresql_where=issues.c.diagnosis_id.is_not(None),
 )
 
 retests = Table(
@@ -76,14 +99,23 @@ class IssueRequest(Record):
     assignee: Key
 
 
-class Issue(Record):
+class IssueRecord(Record):
     id: UUID
     project_id: Key
     assignee: Key
     opened_by: Key
     created_at: AwareDatetime
     state: Literal["open", "verified"]
+
+
+class Issue(IssueRecord):
+    diagnosis_id: UUID
     diagnosis: Diagnosis
+
+
+class UnlinkedIssue(IssueRecord):
+    diagnosis_id: None = None
+    diagnosis: None = None
 
 
 class RetestSubmission(Record):
@@ -144,14 +176,21 @@ class CaseWorkflow(Record):
 class QualityActionConflict(ValueError):
     """The selected quality record is not ready for the requested action."""
 
+    code = "CONFLICT"
 
-def _issue_view(connection: Connection, row: RowMapping, diagnosis: Diagnosis) -> Issue:
+
+class RetestAlreadyDecided(QualityActionConflict):
+    code = "RETEST_ALREADY_DECIDED"
+
+
+def _issue_view(connection: Connection, row: RowMapping, diagnosis: Diagnosis | None):
     adopted = select(retests.c.id).where(
         retests.c.project_id == row["project_id"],
         retests.c.issue_id == row["id"],
         retests.c.decision["record"]["choice"].astext == "adoptable",
     )
-    return Issue(
+    model = Issue if diagnosis is not None else UnlinkedIssue
+    return model(
         **dict(row),
         state="verified" if connection.scalar(select(adopted.exists())) else "open",
         diagnosis=diagnosis,
@@ -159,15 +198,23 @@ def _issue_view(connection: Connection, row: RowMapping, diagnosis: Diagnosis) -
 
 
 def _issue_row(
-    connection: Connection, project_id: str, issue_id: UUID, *, lock=False
+    connection: Connection, subject: str, project_id: str, issue_id: UUID, *, lock=False
 ) -> RowMapping:
-    statement = select(issues).filter_by(project_id=project_id, id=issue_id)
+    access = permitted_projects(subject).where(projects.c.id == project_id).exists()
+    statement = select(issues).filter_by(project_id=project_id, id=issue_id).where(access)
     if lock:
         statement = statement.with_for_update()
     row = connection.execute(statement).mappings().one_or_none()
     if row is None:
         raise EvaluationNotFound
     return row
+
+
+def _issue_diagnosis(connection, subject, project_id, issue_id, *, lock=False) -> Diagnosis:
+    row = _issue_row(connection, subject, project_id, issue_id, lock=lock)
+    if row["diagnosis_id"] is None:
+        raise QualityActionConflict("请先关联原诊断")
+    return get_diagnosis(connection, subject, project_id, row["diagnosis_id"])
 
 
 def _report(diagnosis: Diagnosis) -> DiagnosisReport:
@@ -191,22 +238,42 @@ def create_issue(
     statement = (
         insert(issues)
         .values(
-            project_id=project_id, id=body.diagnosis_id, assignee=body.assignee, opened_by=subject
+            project_id=project_id,
+            id=uuid4(),
+            diagnosis_id=body.diagnosis_id,
+            assignee=body.assignee,
+            opened_by=subject,
         )
-        .on_conflict_do_nothing()
+        .on_conflict_do_nothing(
+            index_elements=[issues.c.project_id, issues.c.diagnosis_id],
+            index_where=issues.c.diagnosis_id.is_not(None),
+        )
         .returning(issues)
     )
     row = connection.execute(statement).mappings().one_or_none()
     if row is None:
-        row = _issue_row(connection, project_id, body.diagnosis_id)
+        row = (
+            connection.execute(
+                select(issues).filter_by(project_id=project_id, diagnosis_id=body.diagnosis_id)
+            )
+            .mappings()
+            .one()
+        )
         if row["assignee"] != body.assignee:
             raise EnrollmentConflict
     return _issue_view(connection, row, diagnosis)
 
 
-def get_issue(connection: Connection, subject: str, project_id: str, issue_id: UUID) -> Issue:
-    diagnosis = get_diagnosis(connection, subject, project_id, issue_id)
-    return _issue_view(connection, _issue_row(connection, project_id, issue_id), diagnosis)
+def get_issue(
+    connection: Connection, subject: str, project_id: str, issue_id: UUID
+) -> Issue | UnlinkedIssue:
+    row = _issue_row(connection, subject, project_id, issue_id)
+    diagnosis = (
+        get_diagnosis(connection, subject, project_id, row["diagnosis_id"])
+        if row["diagnosis_id"]
+        else None
+    )
+    return _issue_view(connection, row, diagnosis)
 
 
 def _retest_row(connection: Connection, project_id: str, retest_id: UUID, *, lock=False):
@@ -264,11 +331,16 @@ def _freeze_retest(
 ) -> tuple[FrozenExperiment, CaseJudgment]:
     report = _report(diagnosis)
     project = diagnosis.project_id
-    original = compare_experiment(connection, subject, project, diagnosis.experiment_id)
+    original = compare_experiment(
+        connection, subject, project, diagnosis.experiment_id, diagnosis.version_id
+    )
     manifest = original.manifest
+    candidate = next(
+        version for version in manifest.candidate_versions if version.id == diagnosis.version_id
+    )
     if original.manifest_sha256 != report.manifest_sha256:
         raise ManifestIntegrityError
-    if body.repair_version_id in (manifest.baseline.id, manifest.candidate.id):
+    if body.repair_version_id in (manifest.baseline.id, candidate.id):
         raise QualityActionConflict("请选择不同于原基准和候选的修复版本")
     if body.control_case_id == diagnosis.case_id:
         raise QualityActionConflict("对照题须不同于原错题")
@@ -287,16 +359,15 @@ def _freeze_retest(
             id=uuid4(),
             suite_id=manifest.suite.suite_id,
             suite_version_id=manifest.suite.version_id,
-            agent_id=manifest.candidate.agent_id,
-            baseline_version_id=manifest.candidate.id,
+            agent_id=candidate.agent_id,
+            baseline_version_id=candidate.id,
             candidate_version_id=body.repair_version_id,
             as_of=manifest.as_of,
         ),
     )
-    if (
-        experiment.manifest.suite != manifest.suite
-        or experiment.manifest.baseline != manifest.candidate
-    ):
+    if experiment.manifest.suite != manifest.suite or experiment.manifest.baseline.model_dump(
+        exclude={"created_at"}
+    ) != candidate.model_dump(exclude={"created_at"}):
         raise ManifestIntegrityError
     prior = report.comparison.candidate.attempt
     if prior is None or prior.attempt != diagnosis.attempt:
@@ -307,7 +378,7 @@ def _freeze_retest(
             subject,
             project,
             experiment.manifest.id,
-            manifest.candidate.id,
+            candidate.id,
             case_id,
             OutputAttempt(attempt=1, output=previous.output),
         )
@@ -317,8 +388,7 @@ def _freeze_retest(
 def create_retest(
     connection: Connection, subject: str, project_id: str, issue_id: UUID, body: RetestRequest
 ) -> Retest:
-    diagnosis = get_diagnosis(connection, subject, project_id, issue_id)
-    _issue_row(connection, project_id, issue_id, lock=True)
+    diagnosis = _issue_diagnosis(connection, subject, project_id, issue_id, lock=True)
     row = _retest_row(connection, project_id, body.id)
     if row is not None:
         if row["issue_id"] != issue_id or any(row[k] != v for k, v in body.model_dump().items()):
@@ -347,7 +417,7 @@ def create_retest(
 def get_retest(
     connection: Connection, subject: str, project_id: str, issue_id: UUID, retest_id: UUID
 ) -> Retest:
-    diagnosis = get_diagnosis(connection, subject, project_id, issue_id)
+    diagnosis = _issue_diagnosis(connection, subject, project_id, issue_id)
     row = _retest_row(connection, project_id, retest_id)
     if row is None or row["issue_id"] != issue_id:
         raise EvaluationNotFound
@@ -365,7 +435,9 @@ def get_case_workflow(
         return CaseWorkflow(diagnosis=diagnosis)
 
     issue = (
-        connection.execute(select(issues).filter_by(project_id=project_id, id=diagnosis.id))
+        connection.execute(
+            select(issues).filter_by(project_id=project_id, diagnosis_id=diagnosis.id)
+        )
         .mappings()
         .one_or_none()
     )
@@ -380,7 +452,7 @@ def get_case_workflow(
     retest = (
         connection.execute(
             select(retests)
-            .filter_by(project_id=project_id, issue_id=diagnosis.id)
+            .filter_by(project_id=project_id, issue_id=issue["id"])
             .order_by(retests.c.created_at.desc(), retests.c.id.desc())
             .limit(1)
         )
@@ -402,7 +474,7 @@ def decide_retest(
     retest_id: UUID,
     body: RetestDecision,
 ) -> Retest:
-    diagnosis = get_diagnosis(connection, subject, project_id, issue_id)
+    diagnosis = _issue_diagnosis(connection, subject, project_id, issue_id)
     row = _retest_row(connection, project_id, retest_id, lock=True)
     if row is None or row["issue_id"] != issue_id:
         raise EvaluationNotFound
@@ -413,7 +485,7 @@ def decide_retest(
             body.choice,
             body.reason,
         ):
-            raise EnrollmentConflict
+            raise RetestAlreadyDecided("复测已裁定，无法改写原判断")
         return current
     if body.choice == "adoptable" and current.results.assessment != "eligible":
         raise QualityActionConflict("原错题和对照题在修复版通过后方可记录采纳")

@@ -2,24 +2,88 @@
 
 import os
 import secrets
+from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request, Response
-from fastapi.responses import RedirectResponse
-from fastapi.security import HTTPBasic, HTTPBasicCredentials
-from sqlalchemy import create_engine
-from sqlalchemy.engine import Engine, make_url
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request, Response
+from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.security import APIKeyCookie, HTTPBasic, HTTPBasicCredentials
+from pydantic import BaseModel
+from sqlalchemy import create_engine, func, literal_column, select
+from sqlalchemy.engine import Connection, Engine, make_url
 from sqlalchemy.exc import ArgumentError, SQLAlchemyError
 
-from kei_hub.modules.projects import Key, ProjectDetail, ProjectInfo, get_project, list_projects
+from kei_hub.modules.auth import (
+    SESSION_LIFETIME,
+    AuthUser,
+    issue_session,
+    local_user,
+    session_user,
+    users,
+)
+from kei_hub.modules.projects import (
+    Key,
+    ProjectDetail,
+    ProjectInfo,
+    ProjectSort,
+    get_project,
+    list_projects,
+    memberships,
+)
 
 DB_URL = "KEI_HUB_DATABASE_URL"
 OPERATOR = "KEI_HUB_OPERATOR"
 PASSWORD = "KEI_HUB_OPERATOR_PASSWORD"
-basic = HTTPBasic(auto_error=False, realm="KEI Fabric")
+COOKIE_NAME = "kei_session"
 router = APIRouter()
 no_store = {"Cache-Control": "no-store"}
+Limit = Annotated[int, Query(ge=1, le=100)]
+Offset = Annotated[int, Query(ge=0, le=9_223_372_036_854_775_807)]
+page_responses = {200: {"headers": {"X-Total-Count": {"schema": {"type": "integer"}}}}}
+
+
+class ErrorDetail(BaseModel):
+    detail: str
+
+
+class CodedErrorDetail(ErrorDetail):
+    code: str
+
+
+write_responses = {
+    403: {"model": CodedErrorDetail | ErrorDetail},
+    409: {"model": CodedErrorDetail},
+}
+
+
+class CodedError(HTTPException):
+    def __init__(self, status: int, code: str, detail: str):
+        super().__init__(status, detail, headers=no_store)
+        self.code = code
+
+
+async def coded_error_response(request: Request, exc: CodedError) -> JSONResponse:
+    return JSONResponse(
+        {"code": exc.code, "detail": exc.detail}, exc.status_code, headers=exc.headers
+    )
+
+
+class OptionalBasic(HTTPBasic):
+    async def __call__(self, request: Request) -> HTTPBasicCredentials | None:
+        try:
+            return await super().__call__(request)
+        except HTTPException:
+            # A malformed alternative credential must not mask a valid session.
+            if request.cookies.get(COOKIE_NAME) or request.url.path == "/api/v1/auth/me":
+                return None
+            raise
+
+
+basic = OptionalBasic(auto_error=False, realm="KEI Fabric", scheme_name="HTTPBasic")
+cookie = APIKeyCookie(name=COOKIE_NAME, auto_error=False, scheme_name="SessionCookie")
+Credentials = Annotated[HTTPBasicCredentials | None, Depends(basic)]
+SessionToken = Annotated[str | None, Depends(cookie)]
 
 
 def database_engine(value: str) -> Engine:
@@ -39,28 +103,130 @@ class Registry:
     password: str
 
 
+def require_project_write(conn: Connection, project_id: str, subject: str) -> None:
+    # Read the physical row so a genuine pre-0009 registry can complete a rolling upgrade.
+    # A share lock keeps a concurrent revocation ordered with this same write transaction.
+    member = (
+        conn.execute(
+            select(literal_column("*"))
+            .select_from(memberships)
+            .where(memberships.c.project_id == project_id, memberships.c.subject == subject)
+            .with_for_update(read=True)
+        )
+        .mappings()
+        .one_or_none()
+    )
+    if member is None:
+        raise HTTPException(404, "项目不存在或无权访问", headers=no_store)
+    if "role" not in member:
+        revision = conn.exec_driver_sql("SELECT version_num FROM alembic_version").scalar_one()
+        if revision.startswith(tuple(f"{number:04d}_" for number in range(1, 9))):
+            return
+        raise HTTPException(503, "项目角色资料暂不可用", headers=no_store)
+    if member["role"] not in {"admin", "member"}:
+        raise CodedError(403, "FORBIDDEN_READONLY_ROLE", "当前项目成员角色为只读，无权执行写入操作")
+
+
+@contextmanager
+def project_transaction(
+    operator: Registry, response: Response, write_project=None, *, snapshot=False
+):
+    response.headers.update(no_store)
+    engine = operator.engine
+    if snapshot:
+        engine = engine.execution_options(isolation_level="REPEATABLE READ")
+    with engine.begin() as connection:
+        if write_project is not None:
+            require_project_write(connection, write_project, operator.subject)
+        yield connection
+
+
 def configure_registry(app: FastAPI) -> None:
     url = os.environ.get(DB_URL)
     subject = os.environ.get(OPERATOR)
     password = os.environ.get(PASSWORD)
+    engine = database_engine(url) if url else None
+    app.state.auth_engine = engine
     app.state.project_registry = (
-        Registry(database_engine(url), subject, password)
-        if url and subject and password
-        else None
+        Registry(engine, subject, password) if engine and subject and password else None
     )
 
 
-def require_operator(
-    request: Request, credentials: Annotated[HTTPBasicCredentials | None, Depends(basic)]
-) -> Registry:
+def require_same_origin(request: Request) -> None:
+    if request.method in {"GET", "HEAD", "OPTIONS"}:
+        return
+    origin = request.headers.get("origin")
+    expected = f"{request.url.scheme}://{request.url.netloc}"
+    if (origin is not None and origin != expected) or request.headers.get("sec-fetch-site") == "cross-site":
+        raise HTTPException(403, "请从本站发起请求", headers=no_store)
+
+
+def secure_cookie(request: Request) -> bool:
+    return os.getenv("KEI_HUB_COOKIE_SECURE") == "1" or request.url.scheme == "https"
+
+
+def set_session_cookie(response: Response, request: Request, token: str) -> None:
+    response.set_cookie(
+        COOKIE_NAME, token, max_age=int(SESSION_LIFETIME.total_seconds()),
+        httponly=True, samesite="lax", path="/", secure=secure_cookie(request),
+    )
+
+
+def cookie_identity(request: Request, token: SessionToken) -> AuthUser | None:
+    if not token:
+        return None
+    engine = request.app.state.auth_engine
+    if engine is None:
+        raise HTTPException(503, "账号服务暂不可用", headers=no_store)
+    try:
+        with engine.begin() as conn:
+            return session_user(conn, token)
+    except SQLAlchemyError:
+        raise HTTPException(503, "账号服务暂不可用", headers=no_store) from None
+
+
+CookieUser = Annotated[AuthUser | None, Depends(cookie_identity)]
+
+
+def _pre_account_schema(conn: Connection) -> bool:
+    if conn.scalar(select(func.to_regclass("users"))) is not None:
+        return False
+    # Only a registry genuinely predating 0008 can authorize without its account table.
+    revision = conn.exec_driver_sql("SELECT version_num FROM alembic_version").scalar_one()
+    return revision.startswith(("0001_", "0002_", "0003_", "0004_", "0005_", "0006_", "0007_"))
+
+
+def basic_registry(request: Request, credentials: Credentials, user: CookieUser) -> Registry | None:
     registry = request.app.state.project_registry
-    if registry is None:
+    if user is not None or registry is None or credentials is None:
+        return None
+    subject_ok = secrets.compare_digest(credentials.username.encode(), registry.subject.encode())
+    password_ok = secrets.compare_digest(credentials.password.encode(), registry.password.encode())
+    if not (subject_ok and password_ok):
+        return None
+    try:
+        with registry.engine.connect() as conn:
+            if _pre_account_schema(conn):
+                return registry
+            active = conn.scalar(
+                select(users.c.is_active).where(users.c.subject == registry.subject)
+            )
+            return None if active is False else registry
+    except SQLAlchemyError:
+        raise HTTPException(503, "账号服务暂不可用", headers=no_store) from None
+
+
+BasicRegistry = Annotated[Registry | None, Depends(basic_registry)]
+
+
+def require_operator(request: Request, user: CookieUser, registry: BasicRegistry) -> Registry:
+    if user:
+        require_same_origin(request)
+        return Registry(request.app.state.auth_engine, user.subject, "")
+    if registry is not None:
+        return registry
+    if request.app.state.auth_engine is None:
         raise HTTPException(503, "项目登记服务暂不可用", headers=no_store)
-    if credentials is not None:
-        subject_ok = secrets.compare_digest(credentials.username.encode(), registry.subject.encode())
-        password_ok = secrets.compare_digest(credentials.password.encode(), registry.password.encode())
-        if subject_ok and password_ok:
-            return registry
     detail = "请验证本地操作者身份"
     # Let background browser requests finish so the page can show the sign-in link.
     if request.headers.get("sec-fetch-dest") == "empty":
@@ -76,17 +242,47 @@ Operator = Annotated[Registry, Depends(require_operator)]
 
 
 @router.get("/registry-access", include_in_schema=False)
-def registry_access(_: Operator) -> RedirectResponse:
-    # A root-level protection space lets the browser reuse its native login for API paths.
-    return RedirectResponse("/portal/catalog", status_code=303, headers=no_store)
+def registry_access(request: Request, operator: Operator) -> RedirectResponse:
+    redirect = RedirectResponse("/portal/catalog", status_code=303, headers=no_store)
+    navigation = request.headers.get(
+        "sec-fetch-dest"
+    ) == "document" or "text/html" in request.headers.get("accept", "")
+    if operator.password and navigation:
+        # Convert an explicit native sign-in into a revocable session for the SPA.
+        try:
+            with operator.engine.begin() as conn:
+                if _pre_account_schema(conn):
+                    return redirect
+                user = local_user(conn, operator.subject, operator.password, "cookie")
+                if user is None:
+                    raise HTTPException(403, "本地操作者账号不可用", headers=no_store)
+                token = issue_session(conn, user.id)
+            set_session_cookie(redirect, request, token)
+        except SQLAlchemyError:
+            raise HTTPException(503, "账号服务暂不可用", headers=no_store) from None
+    return redirect
 
 
-@router.get("/api/v1/projects", response_model=list[ProjectInfo], operation_id="listProjects")
-def project_list(operator: Operator, response: Response):
-    response.headers.update(no_store)
+@router.get(
+    "/api/v1/projects",
+    response_model=list[ProjectInfo],
+    operation_id="listProjects",
+    responses=page_responses,
+)
+def project_list(
+    operator: Operator,
+    response: Response,
+    limit: Limit | None = None,
+    offset: Offset = 0,
+    sort: ProjectSort = "id",
+):
     try:
-        with operator.engine.connect() as connection:
-            return list_projects(connection, operator.subject)
+        with project_transaction(operator, response, snapshot=True) as connection:
+            items, total = list_projects(
+                connection, operator.subject, limit, offset, sort, with_total=True
+            )
+            response.headers["X-Total-Count"] = str(total)
+            return items
     except SQLAlchemyError:
         raise HTTPException(503, "项目登记服务暂不可用", headers=no_store) from None
 

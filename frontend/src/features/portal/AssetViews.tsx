@@ -1,8 +1,10 @@
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useState, type ReactNode } from 'react'
+import type { UseQueryResult } from '@tanstack/react-query'
 import { PaperTurn } from './PaperTurn'
 import { ArrowRight, ArrowUpRight, Braces, CheckCheck, ChevronRight, CircleDot, Clock3, Database, FileText, Layers3, Network, Search } from 'lucide-react'
-import type { EvaluationRun } from '@/api/client'
+import type { CurrentUser, EvaluationRun } from '@/api/client'
+import { SessionAccess } from '../auth/SessionAccess'
 import { LocalDraftSubmit, LocalRunStatus } from './LocalRuns'
 import { cases, codes, Empty, exampleRuns, href, Modal, projectTitles, Status, titles, useNarrow, type Asset, type Draft, type LocalDraftTarget, type Row, type Run } from './shared'
 
@@ -244,7 +246,9 @@ export function TaskForm({ asset, request, save, close }: { asset: Asset; reques
     </form>
   </Modal>
 }
-export function Drafts({ rows, asset, newTask }: { rows: Draft[]; asset: Asset; newTask: () => void }) {
+export function Drafts({ rows, asset, newTask, session }: {
+  rows: Draft[]; asset: Asset; newTask: () => void; session: UseQueryResult<CurrentUser>
+}) {
   const [id, setId] = useState('')
   const [params, setParams] = useSearchParams()
   const drafts = rows.filter(draft => draft.project === asset)
@@ -262,7 +266,9 @@ export function Drafts({ rows, asset, newTask }: { rows: Draft[]; asset: Asset; 
       <h2>任务草稿</h2>
       <button className="btn" onClick={newTask}>新建草稿</button>
     </div>
-    {runProject && runId ? <LocalRunStatus key={runProject + '/' + runId} project={runProject} id={runId} /> : null}
+    {runProject && runId && <SessionAccess session={session}>
+      <LocalRunStatus key={runProject + '/' + runId} project={runProject} id={runId} />
+    </SessionAccess>}
     {drafts.length ? drafts.map(x => <button key={x.id} className="asset-result draft" onClick={() => setId(x.id)}>
       <CheckCheck size={18} />
       <span>

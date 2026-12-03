@@ -79,7 +79,9 @@ export function usePortalRoute(): PortalRoute | null {
   if (parts.length === 1 && ['', 'overview', 'catalog'].includes(parts[0])) {
     return { asset: 'finance', view: 'catalog', detail: '' }
   }
-  const [asset, view, detail = ''] = parts
+  const [section, view, detail = ''] = parts
+  // The public release example uses the finance regression and retest records.
+  const asset = section === 'support' ? 'service' : section === 'release' ? 'finance' : section
   if (
     (asset !== 'finance' && asset !== 'service') ||
     !Object.hasOwn(views, view) ||

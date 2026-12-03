@@ -1,8 +1,8 @@
 import { useEffect, useRef, type FormEvent } from 'react'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
-import { getProject, openIssue, openRetest, readCaseWorkflow, submitDiagnosis,
+import { projectQuery, openIssue, openRetest, readCaseWorkflow, submitDiagnosis, workspaceCacheTimes,
   type DiagnosisReport, type ExperimentComparison,
 } from '@/api/client'
 import { AttemptEvidence } from './AttemptEvidence'
@@ -21,7 +21,7 @@ function useCaseWorkflow({ project, experiment, caseId }: CaseTarget, enabled: b
   return useQuery({
     queryKey: ['case-workflow', project, experiment, caseId],
     queryFn: ({ signal }) => readCaseWorkflow(project, experiment, caseId, signal),
-    enabled, gcTime: 0,
+    enabled, ...workspaceCacheTimes,
     refetchInterval: ({ state }) => poll && state.status === 'success' && state.data?.diagnosis?.state === 'queued'
       ? 1000 : false,
   })
@@ -125,12 +125,11 @@ function EstablishRetest({ project, issue, comparison, caseId, refresh }: {
   caseId: string; refresh: Refresh;
 }) {
   const { baseline, candidate, suite } = comparison.manifest
-  const registry = useQuery({
-    queryKey: ['registered-project', project], queryFn: ({ signal }) => getProject(project, signal), gcTime: 0,
-  })
+  const registry = useQuery(projectQuery(project))
+  const cache = useQueryClient()
   const submit = useMutation({
     mutationFn: (body: Parameters<typeof openRetest>[2]) => openRetest(project, issue.id, body),
-    onSuccess: refresh,
+    onSuccess: () => Promise.all([refresh(), cache.invalidateQueries({ queryKey: ['project-experiments', project] })]),
   })
   const repairs = registry.data?.versions.filter(version => version.agent_id === candidate.agent_id &&
     version.id !== baseline.id && version.id !== candidate.id) ?? []

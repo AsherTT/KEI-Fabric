@@ -5,21 +5,166 @@
     "version": "0.1.0"
   },
   "paths": {
-    "/api/v1/projects": {
-      "get": {
-        "summary": "Project List",
-        "operationId": "listProjects",
+    "/api/v1/auth/register": {
+      "post": {
+        "summary": "Register",
+        "operationId": "registerUser",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthUser"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodedErrorDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "summary": "Login",
+        "operationId": "loginUser",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/ProjectInfo"
-                  },
-                  "type": "array",
-                  "title": "Response Listprojects"
+                  "$ref": "#/components/schemas/AuthUser"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "summary": "Logout",
+        "operationId": "logoutUser",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
                 }
               }
             }
@@ -27,9 +172,142 @@
         },
         "security": [
           {
+            "SessionCookie": []
+          },
+          {}
+        ]
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "summary": "Me",
+        "operationId": "getCurrentUser",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentUser"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          },
+          {
+            "HTTPBasic": []
+          },
+          {}
+        ]
+      }
+    },
+    "/api/v1/projects": {
+      "get": {
+        "summary": "Project List",
+        "operationId": "listProjects",
+        "security": [
+          {
+            "SessionCookie": []
+          },
+          {
             "HTTPBasic": []
           }
-        ]
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 100,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 9223372036854775807,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "id",
+                "-id",
+                "name",
+                "-name"
+              ],
+              "type": "string",
+              "default": "id",
+              "title": "Sort"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProjectInfo"
+                  },
+                  "title": "Response Listprojects"
+                }
+              }
+            },
+            "headers": {
+              "X-Total-Count": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/projects/{project_id}": {
@@ -37,6 +315,9 @@
         "summary": "Project Detail",
         "operationId": "getProject",
         "security": [
+          {
+            "SessionCookie": []
+          },
           {
             "HTTPBasic": []
           }
@@ -83,6 +364,9 @@
         "operationId": "submitRun",
         "security": [
           {
+            "SessionCookie": []
+          },
+          {
             "HTTPBasic": []
           }
         ],
@@ -119,6 +403,34 @@
               }
             }
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CodedErrorDetail"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorDetail"
+                    }
+                  ],
+                  "title": "Response 403 Submitrun"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodedErrorDetail"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -136,6 +448,9 @@
         "operationId": "listRuns",
         "security": [
           {
+            "SessionCookie": []
+          },
+          {
             "HTTPBasic": []
           }
         ],
@@ -148,6 +463,48 @@
               "type": "string",
               "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
               "title": "Project Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 9223372036854775807,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "id",
+                "-id",
+                "created_at",
+                "-created_at",
+                "status",
+                "-status"
+              ],
+              "type": "string",
+              "default": "-created_at",
+              "title": "Sort"
             }
           }
         ],
@@ -162,6 +519,13 @@
                     "$ref": "#/components/schemas/RunSummary"
                   },
                   "title": "Response Listruns"
+                }
+              }
+            },
+            "headers": {
+              "X-Total-Count": {
+                "schema": {
+                  "type": "integer"
                 }
               }
             }
@@ -184,6 +548,9 @@
         "summary": "Read Run",
         "operationId": "getRun",
         "security": [
+          {
+            "SessionCookie": []
+          },
           {
             "HTTPBasic": []
           }
@@ -240,6 +607,9 @@
         "operationId": "getRunRecord",
         "security": [
           {
+            "SessionCookie": []
+          },
+          {
             "HTTPBasic": []
           }
         ],
@@ -295,6 +665,9 @@
         "operationId": "cancelRun",
         "security": [
           {
+            "SessionCookie": []
+          },
+          {
             "HTTPBasic": []
           }
         ],
@@ -331,6 +704,34 @@
               }
             }
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CodedErrorDetail"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorDetail"
+                    }
+                  ],
+                  "title": "Response 403 Cancelrun"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodedErrorDetail"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -349,6 +750,9 @@
         "summary": "Publish Suite Version",
         "operationId": "publishSuiteVersion",
         "security": [
+          {
+            "SessionCookie": []
+          },
           {
             "HTTPBasic": []
           }
@@ -406,6 +810,34 @@
               }
             }
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CodedErrorDetail"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorDetail"
+                    }
+                  ],
+                  "title": "Response 403 Publishsuiteversion"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodedErrorDetail"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -422,6 +854,9 @@
         "summary": "Read Suite Version",
         "operationId": "getSuiteVersion",
         "security": [
+          {
+            "SessionCookie": []
+          },
           {
             "HTTPBasic": []
           }
@@ -488,6 +923,9 @@
         "operationId": "freezeExperiment",
         "security": [
           {
+            "SessionCookie": []
+          },
+          {
             "HTTPBasic": []
           }
         ],
@@ -524,6 +962,34 @@
               }
             }
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CodedErrorDetail"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorDetail"
+                    }
+                  ],
+                  "title": "Response 403 Freezeexperiment"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodedErrorDetail"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -541,6 +1007,9 @@
         "operationId": "listExperiments",
         "security": [
           {
+            "SessionCookie": []
+          },
+          {
             "HTTPBasic": []
           }
         ],
@@ -553,6 +1022,54 @@
               "type": "string",
               "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
               "title": "Project Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 100,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 9223372036854775807,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "id",
+                "-id",
+                "as_of",
+                "-as_of",
+                "title",
+                "-title"
+              ],
+              "type": "string",
+              "default": "id",
+              "title": "Sort"
             }
           }
         ],
@@ -567,6 +1084,13 @@
                     "$ref": "#/components/schemas/ExperimentSummary"
                   },
                   "title": "Response Listexperiments"
+                }
+              }
+            },
+            "headers": {
+              "X-Total-Count": {
+                "schema": {
+                  "type": "integer"
                 }
               }
             }
@@ -589,6 +1113,9 @@
         "summary": "Read Experiment",
         "operationId": "getExperiment",
         "security": [
+          {
+            "SessionCookie": []
+          },
           {
             "HTTPBasic": []
           }
@@ -644,6 +1171,9 @@
         "summary": "Save Experiment Output",
         "operationId": "saveExperimentOutput",
         "security": [
+          {
+            "SessionCookie": []
+          },
           {
             "HTTPBasic": []
           }
@@ -737,6 +1267,34 @@
               }
             }
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CodedErrorDetail"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorDetail"
+                    }
+                  ],
+                  "title": "Response 403 Saveexperimentoutput"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodedErrorDetail"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -755,6 +1313,9 @@
         "summary": "Read Experiment Comparison",
         "operationId": "compareExperiment",
         "security": [
+          {
+            "SessionCookie": []
+          },
           {
             "HTTPBasic": []
           }
@@ -778,6 +1339,23 @@
               "type": "string",
               "format": "uuid",
               "title": "Experiment Id"
+            }
+          },
+          {
+            "name": "candidate_version_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Candidate Version Id"
             }
           }
         ],
@@ -810,6 +1388,9 @@
         "summary": "Publish Attempt Evidence",
         "operationId": "saveAttemptEvidence",
         "security": [
+          {
+            "SessionCookie": []
+          },
           {
             "HTTPBasic": []
           }
@@ -888,6 +1469,34 @@
               }
             }
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CodedErrorDetail"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorDetail"
+                    }
+                  ],
+                  "title": "Response 403 Saveattemptevidence"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodedErrorDetail"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -904,6 +1513,9 @@
         "summary": "Read Attempt Evidence",
         "operationId": "getAttemptEvidence",
         "security": [
+          {
+            "SessionCookie": []
+          },
           {
             "HTTPBasic": []
           }
@@ -1007,6 +1619,9 @@
         "operationId": "getCaseWorkflow",
         "security": [
           {
+            "SessionCookie": []
+          },
+          {
             "HTTPBasic": []
           }
         ],
@@ -1072,6 +1687,9 @@
         "operationId": "submitDiagnosis",
         "security": [
           {
+            "SessionCookie": []
+          },
+          {
             "HTTPBasic": []
           }
         ],
@@ -1108,6 +1726,34 @@
               }
             }
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CodedErrorDetail"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorDetail"
+                    }
+                  ],
+                  "title": "Response 403 Submitdiagnosis"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodedErrorDetail"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1126,6 +1772,9 @@
         "summary": "Read Diagnosis",
         "operationId": "getDiagnosis",
         "security": [
+          {
+            "SessionCookie": []
+          },
           {
             "HTTPBasic": []
           }
@@ -1182,6 +1831,9 @@
         "operationId": "openEvaluationIssue",
         "security": [
           {
+            "SessionCookie": []
+          },
+          {
             "HTTPBasic": []
           }
         ],
@@ -1218,6 +1870,34 @@
               }
             }
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CodedErrorDetail"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorDetail"
+                    }
+                  ],
+                  "title": "Response 403 Openevaluationissue"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodedErrorDetail"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1236,6 +1916,9 @@
         "summary": "Read Issue",
         "operationId": "getEvaluationIssue",
         "security": [
+          {
+            "SessionCookie": []
+          },
           {
             "HTTPBasic": []
           }
@@ -1268,7 +1951,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Issue"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Issue"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UnlinkedIssue"
+                    }
+                  ],
+                  "title": "Response Getevaluationissue"
                 }
               }
             }
@@ -1291,6 +1982,9 @@
         "summary": "Open Retest",
         "operationId": "openIssueRetest",
         "security": [
+          {
+            "SessionCookie": []
+          },
           {
             "HTTPBasic": []
           }
@@ -1338,6 +2032,34 @@
               }
             }
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CodedErrorDetail"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorDetail"
+                    }
+                  ],
+                  "title": "Response 403 Openissueretest"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodedErrorDetail"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1356,6 +2078,9 @@
         "summary": "Read Retest",
         "operationId": "getIssueRetest",
         "security": [
+          {
+            "SessionCookie": []
+          },
           {
             "HTTPBasic": []
           }
@@ -1422,6 +2147,9 @@
         "operationId": "recordRetestDecision",
         "security": [
           {
+            "SessionCookie": []
+          },
+          {
             "HTTPBasic": []
           }
         ],
@@ -1477,6 +2205,34 @@
                 }
               }
             }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CodedErrorDetail"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorDetail"
+                    }
+                  ],
+                  "title": "Response 403 Recordretestdecision"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodedErrorDetail"
+                }
+              }
+            },
+            "description": "Conflict"
           },
           "422": {
             "description": "Validation Error",
@@ -1603,6 +2359,67 @@
           "steps"
         ],
         "title": "AttemptEvidence"
+      },
+      "AuthError": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "AuthError"
+      },
+      "AuthUser": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "default_role": {
+            "type": "string",
+            "enum": [
+              "readonly",
+              "member",
+              "admin"
+            ],
+            "title": "Default Role"
+          },
+          "auth_method": {
+            "type": "string",
+            "enum": [
+              "cookie",
+              "basic"
+            ],
+            "title": "Auth Method"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "subject",
+          "email",
+          "display_name",
+          "default_role",
+          "auth_method"
+        ],
+        "title": "AuthUser"
       },
       "AvailableEvidence": {
         "properties": {
@@ -1756,6 +2573,24 @@
         "type": "object",
         "title": "CaseWorkflow"
       },
+      "CodedErrorDetail": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail",
+          "code"
+        ],
+        "title": "CodedErrorDetail"
+      },
       "Criterion": {
         "properties": {
           "id": {
@@ -1793,6 +2628,31 @@
           "condition"
         ],
         "title": "Criterion"
+      },
+      "CurrentUser": {
+        "properties": {
+          "authenticated": {
+            "type": "boolean",
+            "title": "Authenticated"
+          },
+          "user": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AuthUser"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "authenticated",
+          "user"
+        ],
+        "title": "CurrentUser"
       },
       "Diagnosis": {
         "properties": {
@@ -1833,6 +2693,17 @@
             "type": "string",
             "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
             "title": "Project Id"
+          },
+          "submitted_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted By"
           },
           "state": {
             "type": "string",
@@ -2034,6 +2905,19 @@
         ],
         "title": "DiagnosisSubmission"
       },
+      "ErrorDetail": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "ErrorDetail"
+      },
       "EvaluationCase": {
         "properties": {
           "id": {
@@ -2159,6 +3043,32 @@
             "pattern": "^[a-f0-9]{64}$",
             "title": "Manifest Sha256"
           },
+          "candidate_version_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Version Id"
+          },
+          "available_candidates": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/VersionInfo"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Available Candidates"
+          },
           "baseline_counts": {
             "$ref": "#/components/schemas/JudgmentCounts"
           },
@@ -2203,7 +3113,10 @@
         "properties": {
           "schema_version": {
             "type": "integer",
-            "const": 1,
+            "enum": [
+              1,
+              2
+            ],
             "title": "Schema Version",
             "default": 1
           },
@@ -2230,6 +3143,22 @@
           },
           "candidate": {
             "$ref": "#/components/schemas/VersionInfo"
+          },
+          "candidates": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/VersionInfo"
+                },
+                "type": "array",
+                "maxItems": 10,
+                "minItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidates"
           }
         },
         "additionalProperties": false,
@@ -2272,9 +3201,33 @@
             "title": "Baseline Version Id"
           },
           "candidate_version_id": {
-            "type": "string",
-            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Candidate Version Id"
+          },
+          "candidate_version_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+                },
+                "type": "array",
+                "maxItems": 10,
+                "minItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Version Ids"
           },
           "as_of": {
             "type": "string",
@@ -2290,7 +3243,6 @@
           "suite_version_id",
           "agent_id",
           "baseline_version_id",
-          "candidate_version_id",
           "as_of"
         ],
         "title": "ExperimentRequest"
@@ -2426,6 +3378,11 @@
             ],
             "title": "State"
           },
+          "diagnosis_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Diagnosis Id"
+          },
           "diagnosis": {
             "$ref": "#/components/schemas/Diagnosis"
           }
@@ -2439,6 +3396,7 @@
           "opened_by",
           "created_at",
           "state",
+          "diagnosis_id",
           "diagnosis"
         ],
         "title": "Issue"
@@ -2497,6 +3455,29 @@
           "unjudged"
         ],
         "title": "JudgmentCounts"
+      },
+      "LoginRequest": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 190,
+            "minLength": 1,
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "title": "Password",
+            "writeOnly": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "LoginRequest"
       },
       "MissingOutput": {
         "properties": {
@@ -2688,6 +3669,18 @@
             "pattern": "^[a-zA-Z0-9][a-zA-Z0-9:._@/-]{0,179}$",
             "title": "Source Ref"
           },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
           "local_run_available": {
             "anyOf": [
               {
@@ -2754,6 +3747,36 @@
           "decided_at"
         ],
         "title": "RecordedDecision"
+      },
+      "RegisterRequest": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 190,
+            "minLength": 1,
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "title": "Password",
+            "writeOnly": true
+          },
+          "display_name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Display Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "email",
+          "password",
+          "display_name"
+        ],
+        "title": "RegisterRequest"
       },
       "Retest": {
         "properties": {
@@ -3514,6 +4537,62 @@
         ],
         "title": "UnavailableEvidence"
       },
+      "UnlinkedIssue": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "project_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+            "title": "Project Id"
+          },
+          "assignee": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+            "title": "Assignee"
+          },
+          "opened_by": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+            "title": "Opened By"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "verified"
+            ],
+            "title": "State"
+          },
+          "diagnosis_id": {
+            "type": "null",
+            "title": "Diagnosis Id"
+          },
+          "diagnosis": {
+            "type": "null",
+            "title": "Diagnosis"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "assignee",
+          "opened_by",
+          "created_at",
+          "state"
+        ],
+        "title": "UnlinkedIssue"
+      },
       "ValidationError": {
         "properties": {
           "loc": {
@@ -3614,6 +4693,18 @@
             "type": "string",
             "pattern": "^[a-zA-Z0-9][a-zA-Z0-9:._@/-]{0,179}$",
             "title": "Source Ref"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
           }
         },
         "additionalProperties": false,
@@ -3635,6 +4726,11 @@
       }
     },
     "securitySchemes": {
+      "SessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "kei_session"
+      },
       "HTTPBasic": {
         "type": "http",
         "scheme": "basic"

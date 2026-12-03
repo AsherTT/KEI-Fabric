@@ -19,12 +19,13 @@ test('真实项目和 Agent 版本可刷新，拒绝跨项目并能从错误恢�
     const page = await context.newPage()
     await page.goto('/portal')
     const registry = page.getByRole('region', { name: '已登记项目' })
-    const signIn = registry.getByRole('link', { name: '验证身份' })
-    await expect(signIn).toBeVisible()
+    const signIn = registry.getByRole('link', { name: '前往登录工作台' })
+    await expect(signIn).toHaveAttribute('href', '/login?next=%2Fportal')
     const redirect = page.waitForResponse((response) =>
       new URL(response.url()).pathname === '/registry-access' && response.status() === 303,
     )
-    await signIn.click()
+    // Legacy tools and saved links can still enter the registry through HTTP Basic.
+    await page.goto('/registry-access')
     await redirect
     await expect(page).toHaveURL(/\/portal\/catalog$/)
 
@@ -53,6 +54,11 @@ test('真实项目和 Agent 版本可刷新，拒绝跨项目并能从错误恢�
     await page.unroute('**/api/v1/projects')
     await registry.getByRole('button', { name: '重试读取' }).click()
     await expect(registry.getByRole('link', { name: /TradeAgent/ })).toBeVisible()
+    await page.getByRole('button', { name: '退出登录' }).click()
+    await expect(signIn).toBeVisible()
+    await page.reload()
+    await expect(signIn).toBeVisible()
+    await expect(registry.getByRole('link', { name: /TradeAgent/ })).toHaveCount(0)
   } finally {
     await context.close()
   }

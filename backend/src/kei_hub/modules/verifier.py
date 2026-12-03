@@ -1,8 +1,20 @@
 """Queue, run and read a diagnosis for a frozen regression."""
 
+from base64 import b64decode, b64encode
+from contextlib import contextmanager
+from datetime import timedelta
 from typing import Annotated, Literal, NotRequired, TypedDict
-from uuid import UUID
+from uuid import UUID, uuid4
 
+from langgraph.checkpoint.base import (
+    WRITES_IDX_MAP,
+    BaseCheckpointSaver,
+    CheckpointTuple,
+    get_checkpoint_id,
+    get_serializable_checkpoint_metadata,
+    writes_sort_key,
+)
+from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.graph import END, START, StateGraph
 from langsmith import tracing_context
 from pydantic import AwareDatetime, Field
@@ -17,6 +29,7 @@ from sqlalchemy import (
     Table,
     Uuid,
     func,
+    or_,
     select,
 )
 from sqlalchemy.dialects.postgresql import JSONB, insert
@@ -63,9 +76,14 @@ diagnoses = Table(
     Column("case_id", String(64), nullable=False),
     Column("attempt", Integer, nullable=False),
     Column("max_rechecks", Integer, nullable=False),
+    Column("submitted_by", String(64), nullable=True),
     Column("created_at", DateTime(timezone=True), server_default=func.now(), nullable=False),
     Column("snapshot", JSONB, nullable=False),
     Column("report", JSONB),
+    Column("claimed_by", String(64)),
+    Column("claimed_at", DateTime(timezone=True)),
+    Column("lease_expires_at", DateTime(timezone=True)),
+    Column("attempt_count", Integer, nullable=False, server_default="0"),
     ForeignKeyConstraint(
         ("project_id", "experiment_id", "version_id", "case_id", "attempt"),
         tuple(output_attempts.primary_key.columns),
@@ -74,9 +92,23 @@ diagnoses = Table(
 )
 Index(
     "ix_evaluation_diagnoses_pending",
+    diagnoses.c.lease_expires_at,
     diagnoses.c.created_at,
     diagnoses.c.id,
     postgresql_where=diagnoses.c.report.is_(None),
+)
+
+diagnosis_checkpoints = Table(
+    "diagnosis_checkpoints",
+    metadata,
+    Column("thread_id", String(128), primary_key=True),
+    Column("checkpoint_ns", String, primary_key=True),
+    Column("checkpoint_id", String, primary_key=True),
+    Column("parent_checkpoint_id", String),
+    Column("checkpoint", JSONB),
+    Column("metadata", JSONB),
+    Column("pending_writes", JSONB, nullable=False, server_default="{}"),
+    Column("created_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
 )
 
 
@@ -117,6 +149,7 @@ class DiagnosisReport(Record):
 
 class Diagnosis(DiagnosisRequest):
     project_id: Key
+    submitted_by: str | None = None
     state: Literal["queued", "completed"]
     created_at: AwareDatetime
     report: DiagnosisReport | None
@@ -124,6 +157,7 @@ class Diagnosis(DiagnosisRequest):
 
 class DiagnosisSnapshot(Record):
     manifest_sha256: Digest
+    comparison_candidate_id: Key | None = None
     comparison: CaseComparison
     case: EvaluationCase
     criterion: Criterion
@@ -135,15 +169,15 @@ class DiagnosisNotApplicable(ValueError):
 
 
 class DiagnosisState(TypedDict):
-    snapshot: DiagnosisSnapshot
+    snapshot: dict
     comparison_path: str
     evidence_path: str
     max_rechecks: int
-    report: NotRequired[DiagnosisReport]
+    report: NotRequired[dict]
 
 
 def _inspect_evidence(state: DiagnosisState) -> dict:
-    snapshot = state["snapshot"]
+    snapshot = DiagnosisSnapshot.model_validate(state["snapshot"])
     evidence = snapshot.evidence
     sha256 = trace_id = None
     failed_steps = []
@@ -169,7 +203,7 @@ def _inspect_evidence(state: DiagnosisState) -> dict:
                 else "补采同一尝试的失败步骤和回执，再判断故障位置。"
             ),
             verification=RuleVerification(status="budget_exhausted", calls_used=0),
-        )
+        ).model_dump(mode="json")
     }
 
 
@@ -178,7 +212,7 @@ def _verification_route(state: DiagnosisState) -> Literal["replay_rule", "done"]
 
 
 def _replay_rule(state: DiagnosisState) -> dict:
-    snapshot = state["snapshot"]
+    snapshot = DiagnosisSnapshot.model_validate(state["snapshot"])
     original = snapshot.comparison.candidate
     judgment = judge_case(snapshot.case, snapshot.criterion.method, original.attempt)
     verification = RuleVerification(
@@ -186,7 +220,7 @@ def _replay_rule(state: DiagnosisState) -> dict:
         calls_used=1,
         observed_status=judgment.status,
     )
-    return {"report": state["report"].model_copy(update={"verification": verification})}
+    return {"report": {**state["report"], "verification": verification.model_dump(mode="json")}}
 
 
 graph = StateGraph(DiagnosisState)
@@ -197,7 +231,6 @@ graph.add_conditional_edges(
     "inspect_evidence", _verification_route, {"replay_rule": "replay_rule", "done": END}
 )
 graph.add_edge("replay_rule", END)
-verifier = graph.compile()
 
 
 def _view(row: RowMapping) -> Diagnosis:
@@ -205,6 +238,7 @@ def _view(row: RowMapping) -> Diagnosis:
     return Diagnosis(
         **{field: row[field] for field in DiagnosisRequest.model_fields},
         project_id=row["project_id"],
+        submitted_by=row["submitted_by"],
         created_at=row["created_at"],
         state="queued" if report is None else "completed",
         report=report,
@@ -241,20 +275,24 @@ def submit_diagnosis(
         project_id, body.experiment_id, body.version_id, body.case_id, body.attempt
     )
     evidence = get_evidence(connection, subject, target)
-    comparison = compare_experiment(connection, subject, project_id, body.experiment_id)
+    try:
+        comparison = compare_experiment(
+            connection, subject, project_id, body.experiment_id, body.version_id
+        )
+    except EvaluationNotFound:
+        # get_evidence already established an existing attempt (possibly the baseline).
+        raise DiagnosisNotApplicable from None
     pair = next(item for item in comparison.cases if item.case_id == body.case_id)
     candidate = pair.candidate.attempt
-    if (
-        body.version_id != comparison.manifest.candidate.id
-        or pair.change != "regressed"
-        or candidate is None
-        or candidate.attempt != body.attempt
-    ):
+    if pair.change != "regressed" or candidate is None or candidate.attempt != body.attempt:
         raise DiagnosisNotApplicable
     suite = comparison.manifest.suite
     case = next(case for case in suite.cases if case.id == body.case_id)
     snapshot = DiagnosisSnapshot(
         manifest_sha256=comparison.manifest_sha256,
+        comparison_candidate_id=(
+            body.version_id if body.version_id != comparison.manifest.candidate.id else None
+        ),
         comparison=pair,
         case=case,
         criterion=next(rule for rule in suite.rule.criteria if rule.id == case.criterion_id),
@@ -263,7 +301,10 @@ def submit_diagnosis(
     statement = (
         insert(diagnoses)
         .values(
-            project_id=project_id, snapshot=snapshot.model_dump(mode="json"), **body.model_dump()
+            project_id=project_id,
+            submitted_by=subject,
+            snapshot=snapshot.model_dump(mode="json"),
+            **body.model_dump(),
         )
         .on_conflict_do_nothing()
         .returning(diagnoses)
@@ -308,13 +349,20 @@ def find_case_diagnosis(
     return _view(row) if row is not None else None
 
 
-def execute_diagnosis_once(engine: Engine) -> UUID | None:
+DIAGNOSIS_LEASE = timedelta(seconds=30)
+
+
+def claim_diagnosis(engine: Engine, worker_id: str) -> RowMapping | None:
     with engine.begin() as connection:
+        c = diagnoses.c
         row = (
             connection.execute(
-                select(diagnoses)
-                .where(diagnoses.c.report.is_(None))
-                .order_by(diagnoses.c.created_at, diagnoses.c.id)
+                select(c.project_id, c.id)
+                .where(
+                    c.report.is_(None),
+                    or_(c.lease_expires_at.is_(None), c.lease_expires_at <= func.now()),
+                )
+                .order_by(c.created_at, c.id, c.project_id)
                 .limit(1)
                 .with_for_update(skip_locked=True)
             )
@@ -323,23 +371,201 @@ def execute_diagnosis_once(engine: Engine) -> UUID | None:
         )
         if row is None:
             return None
-        experiment_path = f"/api/v1/projects/{row['project_id']}/experiments/{row['experiment_id']}"
-        evidence_path = (
-            f"{experiment_path}/outputs/{row['version_id']}/{row['case_id']}/{row['attempt']}"
-            "/evidence"
-        )
-        with tracing_context(enabled=False):
-            result = verifier.invoke(
-                {
-                    "snapshot": DiagnosisSnapshot.model_validate(row["snapshot"]),
-                    "comparison_path": f"{experiment_path}/comparison",
-                    "evidence_path": evidence_path,
-                    "max_rechecks": row["max_rechecks"],
-                }
+        return (
+            connection.execute(
+                diagnoses.update()
+                .filter_by(**row)
+                .values(
+                    claimed_by=worker_id,
+                    claimed_at=func.now(),
+                    lease_expires_at=func.now() + DIAGNOSIS_LEASE,
+                    attempt_count=c.attempt_count + 1,
+                )
+                .returning(diagnoses)
             )
-        connection.execute(
-            diagnoses.update()
-            .where(diagnoses.c.project_id == row["project_id"], diagnoses.c.id == row["id"])
-            .values(report=result["report"].model_dump(mode="json"))
+            .mappings()
+            .one()
         )
-        return row["id"]
+
+
+def _owns_claim(row: RowMapping):
+    c = diagnoses.c
+    return (
+        c.project_id == row["project_id"],
+        c.id == row["id"],
+        c.claimed_by == row["claimed_by"],
+        c.attempt_count == row["attempt_count"],
+        c.report.is_(None),
+        c.lease_expires_at > func.now(),
+    )
+
+
+def finish_diagnosis(engine: Engine, claim: RowMapping, report: DiagnosisReport) -> bool:
+    with engine.begin() as conn:
+        return (
+            conn.scalar(
+                diagnoses.update()
+                .where(*_owns_claim(claim))
+                .values(
+                    report=report.model_dump(mode="json"),
+                    claimed_by=None,
+                    claimed_at=None,
+                    lease_expires_at=None,
+                )
+                .returning(diagnoses.c.id)
+            )
+            is not None
+        )
+
+
+class DiagnosisLeaseLost(Exception):
+    """Another attempt owns this diagnosis or its lease expired."""
+
+
+class DiagnosisCheckpointer(BaseCheckpointSaver):
+    """Synchronous LangGraph persistence scoped to one project's leased diagnosis."""
+
+    def __init__(self, engine: Engine, claim: RowMapping):
+        super().__init__(serde=JsonPlusSerializer(allowed_msgpack_modules=None))
+        self.engine = engine
+        self.claim = claim
+        self.thread_id = f"{claim['project_id']}:{claim['id']}"
+
+    @contextmanager
+    def _write(self):
+        with self.engine.begin() as conn:
+            # Fence checkpoint writers as well as final reports. The next claimant
+            # can resume this thread without a late write from a previous attempt.
+            if (
+                conn.scalar(
+                    select(diagnoses.c.id)
+                    .where(*_owns_claim(self.claim))
+                    .with_for_update(read=True)
+                )
+                is None
+            ):
+                raise DiagnosisLeaseLost
+            yield conn
+
+    def _pack(self, value):
+        kind, payload = self.serde.dumps_typed(value)
+        return [kind, b64encode(payload).decode("ascii")]
+
+    def _unpack(self, packed):
+        return self.serde.loads_typed((packed[0], b64decode(packed[1])))
+
+    def _key(self, config, checkpoint_id):
+        return {
+            "thread_id": self.thread_id,
+            "checkpoint_ns": config["configurable"].get("checkpoint_ns", ""),
+            "checkpoint_id": checkpoint_id,
+        }
+
+    def list(self, config, *, filter=None, before=None, limit=None):
+        c = diagnosis_checkpoints.c
+        query = select(diagnosis_checkpoints).where(
+            c.thread_id == self.thread_id, c.checkpoint.is_not(None)
+        )
+        if config is not None:
+            scope = config["configurable"]
+            if scope["thread_id"] != self.thread_id:
+                return
+            if "checkpoint_ns" in scope:
+                query = query.where(c.checkpoint_ns == scope["checkpoint_ns"])
+            if checkpoint_id := get_checkpoint_id(config):
+                query = query.where(c.checkpoint_id == checkpoint_id)
+        if before is not None and (cutoff := get_checkpoint_id(before)):
+            query = query.where(c.checkpoint_id < cutoff)
+        if filter:
+            query = query.where(c.metadata.contains(filter))
+        with self.engine.connect() as conn:
+            rows = (
+                conn.execute(query.order_by(c.checkpoint_id.desc()).limit(limit)).mappings().all()
+            )
+        for row in rows:
+            key = {name: row[name] for name in ("thread_id", "checkpoint_ns", "checkpoint_id")}
+            parent = row["parent_checkpoint_id"]
+            writes = sorted(row["pending_writes"].values(), key=lambda w: writes_sort_key(*w[:3]))
+            yield CheckpointTuple(
+                config={"configurable": key},
+                checkpoint=self._unpack(row["checkpoint"]),
+                metadata=row["metadata"],
+                parent_config={"configurable": {**key, "checkpoint_id": parent}}
+                if parent
+                else None,
+                pending_writes=[
+                    (task, channel, self._unpack(value)) for _, task, _, channel, value in writes
+                ],
+            )
+
+    def get_tuple(self, config):
+        return next(self.list(config, limit=1), None)
+
+    def put(self, config, checkpoint, metadata, new_versions):
+        key = self._key(config, checkpoint["id"])
+        values = {
+            "parent_checkpoint_id": get_checkpoint_id(config),
+            "checkpoint": self._pack(checkpoint),
+            "metadata": get_serializable_checkpoint_metadata(config, metadata),
+        }
+        with self._write() as conn:
+            conn.execute(
+                insert(diagnosis_checkpoints)
+                .values(**key, **values)
+                .on_conflict_do_update(
+                    index_elements=list(key),
+                    set_=values,
+                )
+            )
+        return {"configurable": key}
+
+    def put_writes(self, config, writes, task_id, task_path=""):
+        if not writes:
+            return
+        key = self._key(config, get_checkpoint_id(config))
+        with self._write() as conn:
+            # A task's pending writes may arrive before the corresponding checkpoint.
+            conn.execute(insert(diagnosis_checkpoints).values(**key).on_conflict_do_nothing())
+            pending = conn.scalar(
+                select(diagnosis_checkpoints.c.pending_writes).filter_by(**key).with_for_update()
+            )
+            for index, (channel, value) in enumerate(writes):
+                index = WRITES_IDX_MAP.get(channel, index)
+                slot = f"{task_id}:{index}"
+                if index < 0 or slot not in pending:
+                    pending[slot] = [task_path, task_id, index, channel, self._pack(value)]
+            conn.execute(
+                diagnosis_checkpoints.update().filter_by(**key).values(pending_writes=pending)
+            )
+
+
+def execute_diagnosis_once(engine: Engine) -> UUID | None:
+    row = claim_diagnosis(engine, str(uuid4()))
+    if row is None:
+        return None
+    saver = DiagnosisCheckpointer(engine, row)
+    config = {"configurable": {"thread_id": saver.thread_id, "checkpoint_ns": ""}}
+    experiment_path = f"/api/v1/projects/{row['project_id']}/experiments/{row['experiment_id']}"
+    comparison_path = f"{experiment_path}/comparison"
+    if candidate := row["snapshot"].get("comparison_candidate_id"):
+        comparison_path += f"?candidate_version_id={candidate}"
+    initial_state = {
+        "snapshot": row["snapshot"],
+        "max_rechecks": row["max_rechecks"],
+        "comparison_path": comparison_path,
+        "evidence_path": f"{experiment_path}/outputs/{row['version_id']}/{row['case_id']}/{row['attempt']}/evidence",
+    }
+    try:
+        with tracing_context(enabled=False):
+            result = graph.compile(checkpointer=saver).invoke(
+                None if saver.get_tuple(config) else initial_state,
+                config,
+                durability="sync",
+            )
+    except DiagnosisLeaseLost:
+        return None
+    return (
+        row["id"]
+        if finish_diagnosis(engine, row, DiagnosisReport.model_validate(result["report"]))
+        else None
+    )

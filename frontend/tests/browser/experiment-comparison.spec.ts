@@ -32,9 +32,8 @@ test('真实 Portal 可逐题比较、读执行和来源证据，并从超时和
     page.on('pageerror', error => pageErrors.push(error.message))
     page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()) })
 
-    await page.goto('/portal/catalog')
+    await page.goto('/registry-access')
     const registry = page.getByRole('region', { name: '已登记项目' })
-    await registry.getByRole('link', { name: '验证身份' }).click()
     await registry.getByRole('link', { name: new RegExp(project) }).click()
     await registry.getByRole('link', { name: '改动对比' }).click()
     await expect(page.getByRole('heading', { name: '改动对比' })).toBeVisible()
@@ -55,7 +54,7 @@ test('真实 Portal 可逐题比较、读执行和来源证据，并从超时和
     await expect(page).toHaveTitle(pairTitle + ' · 改动对比 | KEI Fabric')
     await page.route(`**${prefix}/*/comparison`, route => route.fulfill({ status: 403, json: {} }), { times: 1 })
     await page.getByRole('button', { name: '刷新比较' }).click()
-    await expect(page.getByText('请先验证本地操作者身份。')).toBeVisible()
+    await expect(page.getByText('请登录后查看项目记录。')).toBeVisible()
     await expect(page).toHaveTitle('改动对比 | KEI Fabric')
     await page.reload()
     await expect(page).toHaveTitle(pairTitle + ' · 改动对比 | KEI Fabric')
@@ -159,7 +158,7 @@ test('真实 Portal 可逐题比较、读执行和来源证据，并从超时和
     try {
       const unverified = await anonymous.newPage()
       await unverified.goto(qualityPath)
-      await expect(unverified.getByRole('link', { name: '验证身份' })).toBeVisible()
+      await expect(unverified.getByRole('link', { name: '前往登录工作台' })).toBeVisible()
       await expect(unverified.getByText(pairTitle, { exact: true })).toHaveCount(0)
     } finally {
       await anonymous.close()
@@ -206,8 +205,7 @@ test('多条对比记录和长回答、原文不会挤坏右栏，窄屏仍能�
   }
 
   try {
-    await page.goto('/portal/catalog')
-    await page.getByRole('link', { name: '验证身份' }).click()
+    await page.goto('/registry-access')
     const title = '财报问答 · 长文和多道题'
     const token = 'TRACEENTRY0123456789'
     const sourceText = '这是一份用来核对版面的原文。\n' + token.repeat(120) + '\n原文结束。'

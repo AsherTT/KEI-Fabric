@@ -39,8 +39,7 @@ test('登记版本的草稿可重试、刷新、完成和取消', async ({ brows
       return page.getByRole('dialog', { name: title })
     }
 
-    await page.goto('/portal/catalog')
-    await registry.getByRole('link', { name: '验证身份' }).click()
+    await page.goto('/registry-access')
     await registry.getByRole('link', { name: /queue-check/ }).click()
     const history = page.getByRole('region', { name: '运行历史列表' })
     await page.route(submitPath, route => route.fulfill({ status: 503, json: {} }))

@@ -156,6 +156,16 @@
   .return-home:hover {
     color: var(--lime);
   }
+  .account-menu, .account-login { display: flex; align-items: center; gap: 10px; font-size: 13px; white-space: nowrap; }
+  .account-menu span { max-width: 14ch; text-overflow: ellipsis; overflow: hidden; }
+  .account-menu button, .account-login { color: var(--lime); }
+  @media (max-width: 700px) {
+    .top-end { min-width: 0; }
+    .account-menu, .account-login { font-size: 12px; gap: 5px; }
+    .account-menu span { max-width: clamp(3ch, 12vw, 8ch); }
+    .top-end .global-search { min-width: 28px; padding: 4px; justify-content: center; }
+    .top-end .global-search span { display: none; }
+  }
   .shell {
     display: grid;
     grid-template-columns: var(--rail) minmax(0,1fr);
@@ -1972,7 +1982,7 @@
         opacity: 1;
       }
     }
-    .standalone .asset-result {
+    .standalone .asset-result:not(.registry *) {
       animation: row-appear 270ms var(--arrive);
     }
     .ticks i {
@@ -2191,6 +2201,106 @@
 }
 
 @scope (.portal-page) {
+  .bread {
+    flex-wrap: wrap;
+  }
+  .project-switcher {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    max-width: min(45%, 17rem);
+    padding-inline-start: 7px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    color: var(--ink);
+    background: var(--surface);
+  }
+  .project-switcher select {
+    min-width: 0;
+    max-width: 100%;
+    height: 28px;
+    border: 0;
+    background: transparent;
+    text-overflow: ellipsis;
+  }
+  .catalog-access {
+    margin-bottom: 4px;
+    color: var(--violet);
+    font-size: 12px;
+  }
+  .public-catalog {
+    margin-block: 20px;
+  }
+  .public-catalog h2 {
+    margin-bottom: 10px;
+    font-size: 17px;
+    color: var(--muted);
+  }
+  .copy-value {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+    vertical-align: middle;
+  }
+  .copy-value code {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .copy-control {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+  }
+  .copy-control button {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 4px;
+    color: var(--muted);
+  }
+  .copy-control button:hover {
+    background: var(--light);
+    color: var(--ink);
+  }
+  .copy-control svg {
+    grid-area: 1 / 1;
+  }
+  .copy-control svg:last-child, .copy-control[data-copied] svg:first-child {
+    opacity: 0;
+  }
+  .copy-control[data-copied] svg:last-child {
+    opacity: 1;
+    color: #295e3a;
+  }
+  .copy-feedback {
+    position: absolute;
+    inset-inline-end: 0;
+    bottom: 100%;
+    width: max-content;
+    pointer-events: none;
+  }
+  .copy-feedback:not(:empty) {
+    background: var(--ink);
+    color: var(--surface);
+    border-radius: 4px;
+    padding: 3px 7px;
+    font-size: 12px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .copy-control svg {
+      transition: opacity 100ms ease-out;
+    }
+    [data-stagger-index] {
+      animation: stagger-row 96ms ease-out var(--row-delay) backwards;
+    }
+    @keyframes stagger-row {
+      from { opacity: .72; }
+      to { opacity: 1; }
+    }
+  }
   .registry {
     display: grid;
     gap: 10px;

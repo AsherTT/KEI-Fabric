@@ -6,11 +6,23 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException, Response
 from sqlalchemy.exc import SQLAlchemyError
 
-from kei_hub.api.projects import Operator, Registry, no_store
+from kei_hub.api.projects import (
+    CodedError,
+    Limit,
+    Offset,
+    Operator,
+    Registry,
+    no_store,
+    page_responses,
+    project_transaction,
+    write_responses,
+)
 from kei_hub.modules.projects import Key
 from kei_hub.modules.run_queue import (
+    RUN_HISTORY_LIMIT,
     RunNotFound,
     RunRecord,
+    RunSort,
     RunSummary,
     RunUnavailable,
     RunView,
@@ -27,31 +39,47 @@ router = APIRouter(prefix="/api/v1/projects/{project_id}/runs")
 
 
 @contextmanager
-def _transaction(operator: Registry, response: Response):
-    response.headers.update(no_store)
+def _transaction(operator: Registry, response: Response, write_project=None, *, snapshot=False):
     try:
-        with operator.engine.begin() as connection:
+        with project_transaction(
+            operator, response, write_project, snapshot=snapshot
+        ) as connection:
             yield connection
     except RunNotFound:
         raise HTTPException(404, "运行或版本不存在或无权访问", headers=no_store) from None
     except RunUnavailable:
-        raise HTTPException(409, "此版本未登记本地测试入口", headers=no_store) from None
+        raise CodedError(409, "RUN_UNAVAILABLE", "此版本未登记本地测试入口") from None
     except SubmissionConflict:
-        raise HTTPException(409, "同一提交键已用于不同输入或版本", headers=no_store) from None
+        raise CodedError(409, "IDEMPOTENCY_CONFLICT", "同一提交键已用于不同输入或版本") from None
     except SQLAlchemyError:
         raise HTTPException(503, "运行服务暂不可用", headers=no_store) from None
 
 
-@router.post("", response_model=RunView, status_code=202, operation_id="submitRun")
-def submit_run(project_id: Key, body: Submission, operator: Operator, response: Response) -> RunView:
-    with _transaction(operator, response) as connection:
+@router.post(
+    "", response_model=RunView, status_code=202, operation_id="submitRun", responses=write_responses
+)
+def submit_run(
+    project_id: Key, body: Submission, operator: Operator, response: Response
+) -> RunView:
+    with _transaction(operator, response, project_id) as connection:
         return submit(connection, operator.subject, project_id, body)
 
 
-@router.get("", response_model=list[RunSummary], operation_id="listRuns")
-def run_history(project_id: Key, operator: Operator, response: Response) -> list[RunSummary]:
-    with _transaction(operator, response) as connection:
-        return list_runs(connection, operator.subject, project_id)
+@router.get("", response_model=list[RunSummary], operation_id="listRuns", responses=page_responses)
+def run_history(
+    project_id: Key,
+    operator: Operator,
+    response: Response,
+    limit: Limit = RUN_HISTORY_LIMIT,
+    offset: Offset = 0,
+    sort: RunSort = "-created_at",
+) -> list[RunSummary]:
+    with _transaction(operator, response, snapshot=True) as connection:
+        items, total = list_runs(
+            connection, operator.subject, project_id, limit, offset, sort, with_total=True
+        )
+        response.headers["X-Total-Count"] = str(total)
+        return items
 
 
 @router.get("/{run_id}", response_model=RunView, operation_id="getRun")
@@ -66,7 +94,9 @@ def run_record(project_id: Key, run_id: UUID, operator: Operator, response: Resp
         return get_run_record(connection, operator.subject, project_id, run_id)
 
 
-@router.post("/{run_id}/cancel", response_model=RunView, operation_id="cancelRun")
+@router.post(
+    "/{run_id}/cancel", response_model=RunView, operation_id="cancelRun", responses=write_responses
+)
 def cancel_run(project_id: Key, run_id: UUID, operator: Operator, response: Response) -> RunView:
-    with _transaction(operator, response) as connection:
+    with _transaction(operator, response, project_id) as connection:
         return cancel(connection, operator.subject, project_id, run_id)

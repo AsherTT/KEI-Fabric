@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KEI Fabric · 方案 C：降噪聚光（右侧主角）+ 悬停苏醒 + 双向跳焦</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23211e1c'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-size='20' fill='%23a6ff62'%3E%E2%9C%B3%3C/text%3E%3C/svg%3E">
+<style>
+  @font-face { font-family: 'Fabric Sans'; src: url('../src/assets/Geist.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: 'Fabric Chinese'; src: url('../src/assets/KEI-Text-SC.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+
+  :root {
+    --paper: #f4f3f1;
+    --surface: #ffffff;
+    --ink: #211e1c;
+    --muted: #645f5a;
+    --line: #dedbd6;
+    --lime: #a6ff62;
+    --violet: #5c3da4;
+    --lav: #e7dffb;
+    --bad: #8f3c26;
+    --bad-bright: #e87a5d;
+    --bad-bg: #f8ebe4;
+    --good: #295e3a;
+    --good-bg: #e7efe2;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--paper); color: var(--ink);
+    font-family: 'Fabric Sans', 'Fabric Chinese', 'Microsoft YaHei UI', sans-serif;
+    font-synthesis: none; font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: #e2d8ff; color: #241734; }
+  :focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
+
+  .topbar {
+    height: 54px; background: var(--ink); color: #faf9f7;
+    padding: 0 36px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .wordmark { display: inline-flex; align-items: center; gap: 6px; font-size: 24px; font-weight: 800; letter-spacing: -0.07em; }
+  .wordmark .spark { color: var(--lime); }
+  .brand-sep { width: 1px; height: 16px; background: #595450; }
+  .brand-sub { font-size: 16px; letter-spacing: -0.03em; color: #e9e5e0; }
+  .scheme-pill {
+    font-size: 11.5px; font-weight: 650; letter-spacing: 0.02em;
+    padding: 3px 9px; border-radius: 99px; background: rgba(255,255,255,0.10); color: #f4f3f1;
+    border: 1px solid rgba(255,255,255,0.22);
+  }
+  .top-right { display: flex; align-items: center; gap: 12px; font-size: 13px; color: #d5d0ca; }
+  .top-right a { color: inherit; text-decoration: none; }
+  .top-right a:hover { color: #fff; }
+  .proto-btn {
+    border: 1px solid #514b46; background: #2e2a27; color: #e7e2dc;
+    padding: 5px 11px; border-radius: 5px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+  }
+  .proto-btn:hover { background: var(--lime); color: #161813; border-color: var(--lime); }
+  .proto-btn[aria-pressed="true"] { background: #8f3c26; color: #fff; border-color: #8f3c26; }
+
+  .ticker {
+    height: 28px; background: var(--lime); color: #161813;
+    overflow: hidden; display: flex; align-items: center; width: 100%;
+    border-bottom: 1px solid rgba(33,30,28,0.14);
+  }
+  .ticker-track {
+    display: flex; width: max-content; will-change: transform;
+    animation: keiMarquee var(--marquee-dur, 28s) linear infinite;
+    font-size: 12.5px; font-weight: 600; letter-spacing: 0.015em;
+  }
+  .ticker:hover .ticker-track { animation-play-state: paused; }
+  .ticker-group { display: flex; flex-shrink: 0; white-space: nowrap; }
+  .ticker-group span { display: inline-block; padding-right: 30px; }
+  @keyframes keiMarquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  .page-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.30fr) minmax(470px, 0.90fr);
+    min-height: calc(100vh - 82px);
+  }
+
+  /* Quiet Editorial Left Stage (De-noised so Right Cockpit leads immediately) */
+  .left-stage {
+    padding: 40px 44px 34px;
+    border-right: 1px solid var(--line);
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center; gap: 20px;
+    overflow: hidden;
+  }
+  .intro-center { text-align: center; max-width: 660px; width: 100%; }
+  .h-clip { overflow: hidden; }
+  .hero-h1 {
+    margin: 0; font-size: clamp(38px, 3.4vw, 50px); font-weight: 560;
+    line-height: 1.08; letter-spacing: -0.055em;
+  }
+  .hero-h1 i { color: var(--violet); font-style: normal; padding: 0 6px; font-weight: 400; }
+  .hero-lead {
+    margin: 11px auto 0; max-width: 60ch; font-size: 14.5px; line-height: 1.6;
+    color: var(--muted); text-wrap: balance;
+  }
+  .anim-on .hero-h1 { animation: textUnmask 620ms cubic-bezier(0.16, 1, 0.3, 1) 40ms both; }
+  .anim-on .hero-lead { animation: textUnmask 620ms cubic-bezier(0.16, 1, 0.3, 1) 140ms both; }
+  @keyframes textUnmask {
+    from { transform: translateY(105%); clip-path: inset(0 0 100% 0); opacity: 0.1; }
+    to { transform: translateY(0); clip-path: inset(0 0 0 0); opacity: 1; }
+  }
+
+  .stereo-stage {
+    position: relative;
+    width: 100%; max-width: 750px; height: 390px;
+    perspective: 1400px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .depth-card {
+    position: absolute;
+    border-radius: 15px;
+    padding: 21px 23px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    transform-style: preserve-3d;
+    transition: transform 460ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 300ms ease, border-color 240ms ease;
+    will-change: transform;
+    overflow: hidden;
+  }
+  .depth-card.ink {
+    width: 368px; height: 304px;
+    left: 2px; top: 4px; z-index: 2;
+    background: #1d1a18; color: #faf9f7; cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.13),
+      0 5px 0 #0c0b0a,
+      0 26px 50px rgba(26,24,22,0.22);
+    transform: rotateX(2deg) rotateY(5.5deg) rotateZ(-1.3deg);
+  }
+  .depth-card.ink:hover {
+    border-color: rgba(166,255,98,0.44);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.20),
+      0 7px 0 #0c0b0a,
+      0 36px 64px rgba(26,24,22,0.30);
+  }
+  .depth-card.ink[data-offline="true"] { border-color: rgba(232,122,93,0.62); }
+  .depth-card.lav {
+    width: 344px; height: 296px;
+    right: 2px; bottom: 2px; z-index: 3;
+    background: var(--lav); color: var(--ink);
+    border: 1px solid rgba(92,61,164,0.20);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.75),
+      0 5px 0 #cabbe9,
+      0 28px 54px rgba(33,30,28,0.16);
+    transform: rotateX(2.2deg) rotateY(-6deg) rotateZ(1.4deg);
+  }
+  .depth-card.lav:hover {
+    border-color: rgba(92,61,164,0.46);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.88),
+      0 7px 0 #c0ace8,
+      0 38px 66px rgba(33,30,28,0.22);
+  }
+  .depth-card:hover { z-index: 5; }
+
+  .anim-on .depth-card.ink { animation: cardUnfoldLeft 840ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both; }
+  .anim-on .depth-card.lav { animation: cardUnfoldRight 880ms cubic-bezier(0.16, 1, 0.3, 1) 330ms both; }
+  @keyframes cardUnfoldLeft {
+    from { opacity: 0; transform: translate3d(-40px, 34px, -150px) rotateX(16deg) rotateY(22deg) rotateZ(-4deg) scale(0.90); }
+    to { opacity: 1; transform: rotateX(2deg) rotateY(5.5deg) rotateZ(-1.3deg); }
+  }
+  @keyframes cardUnfoldRight {
+    from { opacity: 0; transform: translate3d(42px, 40px, -160px) rotateX(18deg) rotateY(-22deg) rotateZ(5deg) scale(0.88); }
+    to { opacity: 1; transform: rotateX(2.2deg) rotateY(-6deg) rotateZ(1.4deg); }
+  }
+
+  .tilt-sheen {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: radial-gradient(circle 280px at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.26), rgba(92,61,164,0.08) 46%, transparent 74%);
+    transition: opacity 220ms ease;
+  }
+  .depth-card.ink .tilt-sheen {
+    background: radial-gradient(circle 280px at var(--mx, 50%) var(--my, 50%), rgba(166,255,98,0.18), transparent 70%);
+  }
+  .depth-card:hover .tilt-sheen { opacity: 1; }
+
+  .z-pop { transform: translateZ(18px); position: relative; z-index: 2; }
+  .tc-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+    padding-bottom: 9px; border-bottom: 1px solid rgba(255,255,255,0.11);
+  }
+  .depth-card.lav .tc-head { border-bottom-color: rgba(33,30,28,0.12); }
+
+  .health-status-tag { display: inline-flex; align-items: center; gap: 6px; color: var(--lime); font-weight: 700; }
+  .health-status-tag.off { color: var(--bad-bright); }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+  /* Scheme C Signature: De-noised Historical Bars + Single Active Lime Live Bar */
+  .bars-viz { display: flex; align-items: flex-end; gap: 9px; height: 72px; }
+  .bars-viz i {
+    flex: 1; border-radius: 3px; display: block;
+    background: rgba(255,255,255,0.18);
+    box-shadow: inset 0 2px 0 rgba(166,255,98,0.45);
+    transform-origin: bottom center;
+    transition: height 360ms cubic-bezier(0.16, 1, 0.3, 1), background-color 240ms ease, box-shadow 240ms ease;
+  }
+  .bars-viz i:last-child {
+    background: var(--lime);
+    box-shadow: inset 0 2px 0 #d7ffba;
+  }
+  .depth-card.ink:hover .bars-viz i:not(:last-child) {
+    background: rgba(166,255,98,0.34);
+    box-shadow: inset 0 2px 0 rgba(166,255,98,0.75);
+  }
+  .depth-card.ink[data-offline="true"] .bars-viz i {
+    background: rgba(232,122,93,0.28); box-shadow: inset 0 2px 0 var(--bad-bright);
+  }
+  .depth-card.ink[data-offline="true"] .bars-viz i:last-child { background: var(--bad-bright); }
+
+  .health-metric-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+  .tc-big { font-size: 35px; font-weight: 600; letter-spacing: -0.05em; line-height: 1; }
+  .tc-big small { font-size: 14px; font-weight: 500; opacity: 0.7; }
+  .ping-cue {
+    font-size: 11.5px; font-weight: 620; color: rgba(255,255,255,0.68);
+    padding: 5px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(255,255,255,0.05); cursor: pointer;
+    transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+  }
+  .depth-card.ink:hover .ping-cue { background: var(--lime); color: #161813; border-color: var(--lime); }
+  .depth-card.ink[data-offline="true"] .ping-cue { background: var(--bad-bright); color: #1d0d08; border-color: var(--bad-bright); }
+  .tc-desc { font-size: 12px; line-height: 1.5; opacity: 0.74; margin: 8px 0 0; }
+
+  /* Subtle Hover-to-Wake Footer Cue inside Cards */
+  .hover-cue {
+    margin-top: 8px; padding-top: 7px; border-top: 1px dashed rgba(255,255,255,0.14);
+    font-size: 11px; color: rgba(166,255,98,0.88);
+    display: flex; justify-content: space-between; align-items: center;
+    opacity: 0.62; transition: opacity 200ms ease;
+  }
+  .depth-card.ink:hover .hover-cue { opacity: 1; }
+  .depth-card.ink[data-offline="true"] .hover-cue { color: var(--bad-bright); opacity: 1; }
+
+  .util-list { display: flex; flex-direction: column; gap: 8px; }
+  .util-link, .check-row {
+    width: 100%; font: inherit; text-align: left;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 9px 12px; border-radius: 8px; background: rgba(255,255,255,0.84);
+    border: 1px solid rgba(92,61,164,0.14);
+    font-size: 12.5px; font-weight: 620; color: var(--ink); text-decoration: none; cursor: pointer;
+    transition: background 160ms ease, transform 160ms ease, border-color 160ms ease;
+  }
+  .util-link:hover, .check-row:hover { background: #fff; border-color: var(--violet); transform: translateX(3px); }
+  .check-row.focus-linked { background: #fff; border-color: var(--violet); box-shadow: 0 0 0 2.5px rgba(92,61,164,0.16); transform: translateX(3px); }
+  .util-arrow { color: var(--violet); font-weight: 700; }
+  .check-pill { font-size: 11px; padding: 2px 7px; border-radius: 4px; background: #ece8e1; color: var(--muted); font-weight: 650; }
+  .check-pill.ok { background: var(--good-bg); color: var(--good); }
+  .lav-foot-note { font-size: 12px; color: #4d455e; line-height: 1.5; margin: 5px 0 0; }
+
+  .left-foot {
+    width: 100%;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px;
+    padding-top: 14px; border-top: 1px solid var(--line);
+  }
+  .lf-item strong { display: block; font-size: 13.5px; font-weight: 640; margin-bottom: 3px; }
+  .lf-item span { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+  /* Right Cockpit Surface — Elevated Primary Destination */
+  .right-form {
+    background: #efede8;
+    padding: 34px 44px;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+  }
+  .cockpit {
+    position: relative;
+    width: 100%; max-width: 446px;
+    background: var(--surface);
+    border: 1px solid #d9d4cc;
+    border-radius: 14px;
+    padding: 32px 34px 28px;
+    box-shadow: 0 22px 48px rgba(33,30,28,0.09), 0 4px 12px rgba(33,30,28,0.05);
+    transition: border-color 240ms ease;
+  }
+  .cockpit.offline { border-color: rgba(143,60,38,0.45); }
+
+  .seg-switch {
+    position: relative; display: grid; grid-template-columns: 1fr 1fr;
+    background: #f0eee9; padding: 4px; border-radius: 9px; margin-bottom: 24px;
+  }
+  .seg-knob {
+    position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px);
+    background: #fff; border-radius: 6px; box-shadow: 0 2px 6px rgba(33,30,28,0.10);
+    transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .seg-switch[data-mode="register"] .seg-knob { transform: translateX(100%); }
+  .seg-btn {
+    position: relative; z-index: 1; border: 0; background: transparent;
+    padding: 9px 12px; font-size: 14.5px; font-weight: 640; color: var(--muted);
+    cursor: pointer; transition: color 180ms ease;
+  }
+  .seg-btn[aria-selected="true"] { color: var(--ink); }
+
+  .tr-clip { overflow: hidden; }
+  .tr-line { display: block; }
+  .tr-line.play { animation: textUnmask 440ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .tr-line.d1.play { animation-delay: 55ms; }
+  .f-h2 { margin: 0; font-size: 27px; font-weight: 620; letter-spacing: -0.04em; line-height: 1.18; }
+  .f-sub { margin: 6px 0 20px; font-size: 13.5px; color: var(--muted); }
+
+  .stagger-play .stagger-item {
+    animation: itemStagger 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(85ms + var(--i, 0) * 42ms);
+  }
+  @keyframes itemStagger { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  .alert { display: none; padding: 9px 12px; border-radius: 7px; margin-bottom: 14px; font-size: 13px; line-height: 1.5; }
+  .alert.show { display: block; }
+  .alert.error { background: var(--bad-bg); color: var(--bad); border: 1px solid rgba(143,60,38,0.22); }
+  .alert.ok { background: var(--good-bg); color: var(--good); border: 1px solid rgba(41,94,58,0.22); }
+
+  .fields { display: flex; flex-direction: column; gap: 15px; }
+  .field label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 620; margin-bottom: 6px; transition: color 160ms ease; }
+  .field:focus-within label { color: var(--violet); }
+  .field label .hint { font-weight: 500; font-size: 12px; color: var(--muted); }
+  .input-wrap { position: relative; display: flex; align-items: center; }
+  .input {
+    width: 100%; height: 45px; padding: 0 13px;
+    border: 1.5px solid #d0cac1; border-radius: 8px; background: #fbfaf8;
+    font: inherit; font-size: 14.5px; color: var(--ink); caret-color: var(--violet);
+    transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+  }
+  .input.has-toggle { padding-right: 42px; }
+  .input:focus { background: #fff; border-color: var(--violet); box-shadow: 0 0 0 3.5px rgba(92,61,164,0.14); outline: none; }
+  .input.invalid { border-color: var(--bad); background: #fffaf8; }
+  /* Animated bottom focus beam */
+  .focus-beam {
+    position: absolute; left: 10px; right: 10px; bottom: 0; height: 2px; border-radius: 99px;
+    background: var(--violet); transform: scaleX(0); transform-origin: center;
+    transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1); pointer-events: none;
+  }
+  .input:focus + .focus-beam, .input:focus ~ .focus-beam { transform: scaleX(1); }
+
+  .eye-btn {
+    position: absolute; right: 7px; width: 32px; height: 32px; border: 0; border-radius: 6px;
+    background: transparent; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .eye-btn:hover { background: #efece6; color: var(--ink); }
+  .eye-btn svg { width: 16px; height: 16px; }
+
+  .shake { animation: keiShake 400ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+  @keyframes keiShake {
+    0%, 100% { transform: translateX(0); }
+    16% { transform: translateX(-8px); }
+    34% { transform: translateX(7px); }
+    52% { transform: translateX(-5px); }
+    72% { transform: translateX(3px); }
+  }
+
+  .meter-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; height: 4px; margin-top: 8px; }
+  .meter-seg { background: #e8e4de; border-radius: 99px; overflow: hidden; }
+  .meter-fill { height: 100%; transform-origin: left; transform: scaleX(0); transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1), background-color 220ms ease; }
+  .meter-seg.on .meter-fill { transform: scaleX(1); }
+  .meter-meta { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; color: var(--muted); }
+  .meter-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+  .chip { font-size: 11.5px; padding: 2px 8px; border-radius: 5px; background: #f0eee9; color: var(--muted); }
+  .chip.met { background: var(--good-bg); color: var(--good); font-weight: 600; }
+
+  .btn-primary {
+    width: 100%; height: 47px; margin-top: 4px;
+    border: 0; border-radius: 8px; background: var(--ink); color: #faf9f7;
+    font-size: 15px; font-weight: 620; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+    transition: background 180ms ease, transform 120ms ease, color 180ms ease;
+  }
+  .btn-primary:hover { background: #332e2b; }
+  .btn-primary:active { transform: scale(0.99); }
+  .btn-primary .keycap {
+    font-size: 11px; padding: 2px 6px; border-radius: 4px;
+    background: rgba(166,255,98,0.16); color: var(--lime);
+  }
+  .btn-primary.offline-sync { background: var(--bad-bg); color: var(--bad); border: 1.5px solid rgba(143,60,38,0.42); }
+  .btn-primary.offline-sync .keycap { display: none; }
+
+  .form-foot { margin-top: 14px; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--muted); }
+  .text-act { border: 0; background: transparent; padding: 0; color: var(--violet); font-weight: 600; cursor: pointer; font-size: 12.5px; }
+  .text-act:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .hidden { display: none !important; }
+
+  @media (max-width: 980px) {
+    .topbar { padding: 0 18px; }
+    .proto-btn, .scheme-pill { display: none; }
+    .page-grid, .left-foot { grid-template-columns: 1fr; }
+    .left-stage { padding: 26px 18px; border-right: 0; border-bottom: 1px solid var(--line); }
+    .hero-h1 { font-size: clamp(28px, 7.6vw, 42px); white-space: nowrap; }
+    .stereo-stage { height: auto; display: flex; flex-direction: column; gap: 16px; }
+    .depth-card.ink, .depth-card.lav { position: relative; left: auto; right: auto; top: auto; bottom: auto; width: 100%; height: auto; transform: none !important; }
+    .right-form { padding: 24px 16px 32px; }
+    .cockpit { padding: 24px 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ticker-track, .anim-on .hero-h1, .anim-on .hero-lead, .anim-on .depth-card, .tr-line.play, .stagger-play .stagger-item, .shake { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="wordmark">KEI <span class="spark" aria-hidden="true">✳</span></div>
+      <span class="brand-sep" aria-hidden="true"></span>
+      <span class="brand-sub">Fabric</span>
+      <span class="scheme-pill">方案 C · 降噪聚光操作舱</span>
+    </div>
+    <div class="top-right">
+      <button class="proto-btn" type="button" id="toggleOffline" aria-pressed="false">模拟后端断连</button>
+      <button class="proto-btn" type="button" id="replayIntro">重播开场</button>
+      <a href="../index.html">返回首页</a>
+    </div>
+  </header>
+
+  <div class="ticker" id="ticker" aria-hidden="true">
+    <div class="ticker-track" id="tickerTrack"></div>
+  </div>
+
+  <main class="page-grid">
+    <section class="left-stage anim-on" id="leftStage" aria-label="服务状态与快捷入口">
+      <div class="intro-center">
+        <div class="h-clip"><h1 class="hero-h1">Agent 评测<i aria-hidden="true">✳</i>以证为尺</h1></div>
+        <div class="h-clip"><p class="hero-lead">用同一套冻结题本核对每次改动，让退化定位、修复复测与发布判断全程有据可依。</p></div>
+      </div>
+
+      <div class="stereo-stage">
+        <article class="depth-card ink" id="healthCard" data-offline="false" data-impeccable-ignore="hard-offset-shadow" data-tilt data-rest="rotateX(2deg) rotateY(5.5deg) rotateZ(-1.3deg)">
+          <div class="tilt-sheen"></div>
+          <div class="tc-head z-pop">
+            <span>SERVICE HEALTH · /api/v1/health</span>
+            <span class="health-status-tag" id="healthStatusTag"><span class="status-dot"></span><span id="healthStatusLabel">服务在线</span></span>
+          </div>
+
+          <div class="bars-viz z-pop" id="latencyBars" aria-label="最近 7 次健康检测延迟趋势">
+            <i style="height:34%"></i>
+            <i style="height:48%"></i>
+            <i style="height:38%"></i>
+            <i style="height:56%"></i>
+            <i style="height:42%"></i>
+            <i style="height:45%"></i>
+            <i style="height:36%"></i>
+          </div>
+
+          <div class="z-pop">
+            <div class="health-metric-row">
+              <div class="tc-big" id="latencyVal">18 <small>ms</small></div>
+              <button class="ping-cue" type="button" id="pingBtn">重新检测</button>
+            </div>
+            <p class="tc-desc" id="healthDesc">仅高亮最新实时探针，历史趋势保持静默不抢眼。</p>
+            <div class="hover-cue"><span id="inkHoverHint">点击卡片任意处即可实时重测延迟</span><span>↗</span></div>
+          </div>
+        </article>
+
+        <article class="depth-card lav" id="utilCard" data-impeccable-ignore="hard-offset-shadow" data-tilt data-rest="rotateX(2.2deg) rotateY(-6deg) rotateZ(1.4deg)">
+          <div class="tilt-sheen"></div>
+          <div class="tc-head z-pop">
+            <span id="utilCardEyebrow">PUBLIC ACCESS · 免登录体验</span>
+            <span id="utilCardTag">只读示例</span>
+          </div>
+
+          <div id="utilLoginView" class="z-pop" style="display:flex;flex-direction:column;justify-content:space-between;flex:1;gap:12px;padding-top:11px">
+            <div class="util-list">
+              <a class="util-link" href="../index.html#/portal/finance/quality">
+                <span>免登录浏览财报问答示例</span>
+                <span class="util-arrow">进入 →</span>
+              </a>
+              <a class="util-link" href="../index.html">
+                <span>查看产品机制与首页演示</span>
+                <span class="util-arrow">打开 →</span>
+              </a>
+            </div>
+            <div>
+              <strong style="font-size:16px;font-weight:640;letter-spacing:-0.03em;display:block">安全会话与零数据泄漏</strong>
+              <p class="lav-foot-note">未认证前不展示私有项目数据；登录后以同源 HttpOnly Cookie 维持会话。</p>
+            </div>
+          </div>
+
+          <div id="utilRegView" class="z-pop hidden" style="display:flex;flex-direction:column;justify-content:space-between;flex:1;gap:10px;padding-top:10px">
+            <div class="util-list">
+              <button class="check-row" type="button" data-target="rName" id="rowName"><span>填写姓名</span><span class="check-pill ok" id="chkName">已就绪</span></button>
+              <button class="check-row" type="button" data-target="rEmail" id="rowEmail"><span>有效工作邮箱</span><span class="check-pill ok" id="chkEmail">已就绪</span></button>
+              <button class="check-row" type="button" data-target="rPwd" id="rowPwd"><span>密码满足安全基线（≥3 项）</span><span class="check-pill ok" id="chkPwd">已达标</span></button>
+            </div>
+            <div>
+              <strong style="font-size:15.5px;font-weight:640;letter-spacing:-0.03em;display:block">点击清单项可快速定位输入框</strong>
+              <p class="lav-foot-note">完成创建后即可浏览公开示例与授权项目，项目管理员可按需开启写入权限。</p>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="left-foot">
+        <div class="lf-item"><strong>替代 Basic 弹窗</strong><span>同源 HttpOnly 会话，刷新跨标签保持登录</span></div>
+        <div class="lf-item"><strong>项目级边界</strong><span>按归属项目校验读写权限，越权自动拦截</span></div>
+        <div class="lf-item"><strong>操作留痕</strong><span>问题单与发布判断自动绑定真实登录成员</span></div>
+      </div>
+    </section>
+
+    <section class="right-form" aria-label="登录与注册操作区">
+      <div class="cockpit" id="cockpit">
+        <div class="seg-switch" id="segSwitch" data-mode="login" role="tablist">
+          <div class="seg-knob" aria-hidden="true"></div>
+          <button class="seg-btn" type="button" role="tab" data-mode="login" aria-selected="true">账号登录</button>
+          <button class="seg-btn" type="button" role="tab" data-mode="register" aria-selected="false">注册账号</button>
+        </div>
+
+        <div class="tr-clip"><h2 class="f-h2 tr-line play" id="fTitle">登录评测工作台</h2></div>
+        <div class="tr-clip"><p class="f-sub tr-line d1 play" id="fSub">输入工作邮箱与密码，承接上次访问的项目与对比记录。</p></div>
+
+        <div class="alert" id="alertBox" role="alert"></div>
+
+        <form class="fields stagger-play" id="loginForm" novalidate>
+          <div class="field stagger-item" style="--i:0">
+            <label for="lEmail">工作邮箱</label>
+            <div class="input-wrap">
+              <input class="input" id="lEmail" type="email" value="operator@kei-fabric.local" autocomplete="username" />
+              <span class="focus-beam" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="field stagger-item" id="lPwdGroup" style="--i:1">
+            <label for="lPwd"><span>密码</span><span class="hint">演示密码：kei-2026</span></label>
+            <div class="input-wrap">
+              <input class="input has-toggle" id="lPwd" type="password" value="kei-2026" autocomplete="current-password" />
+              <span class="focus-beam" aria-hidden="true"></span>
+              <button class="eye-btn" type="button" data-toggle-pwd="lPwd" aria-label="显示或隐藏密码">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 10s3-5.2 7.5-5.2S17.5 10 17.5 10s-3 5.2-7.5 5.2S2.5 10 2.5 10Z"/><circle cx="10" cy="10" r="2.3"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="stagger-item" style="--i:2">
+            <button class="btn-primary" type="submit" id="loginSubmit">
+              <span id="loginSubmitText">进入评测工作台</span>
+              <span class="keycap" aria-hidden="true">Enter ↵</span>
+            </button>
+          </div>
+          <div class="form-foot stagger-item" style="--i:3">
+            <button class="text-act" type="button" id="demoShake">测试密码错误抖动</button>
+            <span>焦点已锁定在主操作舱</span>
+          </div>
+        </form>
+
+        <form class="fields hidden" id="regForm" novalidate>
+          <div class="field stagger-item" style="--i:0">
+            <label for="rName">你的姓名</label>
+            <div class="input-wrap">
+              <input class="input" id="rName" data-row="rowName" value="林致远" autocomplete="name" />
+              <span class="focus-beam" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="field stagger-item" style="--i:1">
+            <label for="rEmail">工作邮箱</label>
+            <div class="input-wrap">
+              <input class="input" id="rEmail" data-row="rowEmail" type="email" value="lin.zy@kei-fabric.local" autocomplete="email" />
+              <span class="focus-beam" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="field stagger-item" id="rPwdGroup" style="--i:2">
+            <label for="rPwd"><span>设置密码</span><span class="hint">实时计算安全强度</span></label>
+            <div class="input-wrap">
+              <input class="input has-toggle" id="rPwd" data-row="rowPwd" type="password" value="KeiFabric#2026" autocomplete="new-password" />
+              <span class="focus-beam" aria-hidden="true"></span>
+              <button class="eye-btn" type="button" data-toggle-pwd="rPwd" aria-label="显示或隐藏密码">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 10s3-5.2 7.5-5.2S17.5 10 17.5 10s-3 5.2-7.5 5.2S2.5 10 2.5 10Z"/><circle cx="10" cy="10" r="2.3"/></svg>
+              </button>
+            </div>
+            <div class="meter-bars" id="mBars">
+              <div class="meter-seg"><div class="meter-fill"></div></div>
+              <div class="meter-seg"><div class="meter-fill"></div></div>
+              <div class="meter-seg"><div class="meter-fill"></div></div>
+              <div class="meter-seg"><div class="meter-fill"></div></div>
+            </div>
+            <div class="meter-meta"><span>密码强度</span><strong id="mLabel">强</strong></div>
+            <div class="meter-chips" id="mChips">
+              <span class="chip" data-r="len">≥ 10 位</span>
+              <span class="chip" data-r="upper">大写字母</span>
+              <span class="chip" data-r="num">数字</span>
+              <span class="chip" data-r="sym">特殊符号</span>
+            </div>
+          </div>
+          <div class="stagger-item" style="--i:3">
+            <button class="btn-primary" type="submit">
+              <span>创建账号并加入</span>
+              <span class="keycap" aria-hidden="true">Enter ↵</span>
+            </button>
+          </div>
+          <div class="form-foot stagger-item" style="--i:4">
+            <button class="text-act" type="button" id="demoWeak">测试弱密码拦截</button>
+            <span>注册后默认分配只读权限</span>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+<script>
+(() => {
+  const tickerItems = ['KEI FABRIC 评测中台', '同一题本改动对比', '退化根因自动定位', '全链路证据溯源', '修复复测快照锁定', '让每一次 Agent 迭代都有据可依'];
+  const tickerTrack = document.getElementById('tickerTrack');
+  function buildMarquee() {
+    const unitHtml = tickerItems.map(t => `<span>${t}　✳</span>`).join('');
+    const g1 = document.createElement('div');
+    g1.className = 'ticker-group';
+    g1.innerHTML = unitHtml;
+    tickerTrack.innerHTML = '';
+    tickerTrack.appendChild(g1);
+    const minW = Math.max(window.innerWidth + 240, 1600);
+    let safety = 0;
+    while (g1.offsetWidth < minW && safety++ < 12) g1.insertAdjacentHTML('beforeend', unitHtml);
+    tickerTrack.appendChild(g1.cloneNode(true));
+    tickerTrack.style.setProperty('--marquee-dur', Math.max(18, Math.round(g1.offsetWidth / 52)) + 's');
+  }
+  buildMarquee();
+  document.fonts?.ready.then(buildMarquee);
+  let rt = 0;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(buildMarquee, 160); });
+
+  const healthCard = document.getElementById('healthCard');
+  const cockpit = document.getElementById('cockpit');
+  const healthStatusTag = document.getElementById('healthStatusTag');
+  const healthStatusLabel = document.getElementById('healthStatusLabel');
+  const latencyVal = document.getElementById('latencyVal');
+  const healthDesc = document.getElementById('healthDesc');
+  const inkHoverHint = document.getElementById('inkHoverHint');
+  const latencyBars = [...document.querySelectorAll('#latencyBars i')];
+  const toggleOffline = document.getElementById('toggleOffline');
+  const loginSubmit = document.getElementById('loginSubmit');
+  const loginSubmitText = document.getElementById('loginSubmitText');
+  let simulatedOffline = false;
+  let historyMs = [17, 24, 19, 28, 21, 22, 18];
+
+  function renderHealth(online, ms) {
+    healthCard.dataset.offline = String(!online);
+    cockpit.classList.toggle('offline', !online);
+    healthStatusTag.classList.toggle('off', !online);
+    healthStatusLabel.textContent = online ? '服务在线' : '后端未连接';
+    loginSubmit.classList.toggle('offline-sync', !online);
+    loginSubmitText.textContent = online ? '进入评测工作台' : '后端未连接 · 点此重试连接';
+    if (online) {
+      historyMs = [...historyMs.slice(1), ms];
+      latencyVal.innerHTML = `${ms} <small>ms</small>`;
+      healthDesc.textContent = '仅高亮最新实时探针，历史趋势保持静默不抢眼。';
+      inkHoverHint.textContent = '点击卡片任意处即可实时重测延迟';
+      latencyBars.forEach((b, i) => { b.style.height = Math.max(22, Math.min(92, Math.round((historyMs[i] / 50) * 100))) + '%'; });
+    } else {
+      latencyVal.innerHTML = `-- <small>离线</small>`;
+      healthDesc.textContent = '无法连接 /api/v1/health（HTTP 503），请启动后端后重试。';
+      inkHoverHint.textContent = '点此立即重新探测后端服务';
+      latencyBars.forEach(b => { b.style.height = '18%'; });
+    }
+  }
+
+  async function probeHealth() {
+    if (simulatedOffline) { renderHealth(false, 0); return; }
+    if (location.protocol.startsWith('http')) {
+      const t0 = performance.now();
+      try {
+        const res = await fetch('/api/v1/health', { cache: 'no-store' });
+        renderHealth(res.ok, Math.max(1, Math.round(performance.now() - t0))); return;
+      } catch { renderHealth(false, 0); return; }
+    }
+    renderHealth(true, 14 + Math.floor(Math.random() * 14));
+  }
+
+  function triggerReconnect() {
+    if (simulatedOffline) {
+      simulatedOffline = false;
+      toggleOffline.setAttribute('aria-pressed', 'false');
+      toggleOffline.textContent = '模拟后端断连';
+    }
+    probeHealth();
+  }
+  healthCard.addEventListener('click', triggerReconnect);
+  toggleOffline.addEventListener('click', () => {
+    simulatedOffline = !simulatedOffline;
+    toggleOffline.setAttribute('aria-pressed', String(simulatedOffline));
+    toggleOffline.textContent = simulatedOffline ? '恢复在线状态' : '模拟后端断连';
+    probeHealth();
+  });
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const leftStage = document.getElementById('leftStage');
+  function releaseEntrance() { setTimeout(() => { document.querySelectorAll('[data-tilt]').forEach(c => { c.style.animation = 'none'; }); }, 1150); }
+  releaseEntrance();
+  document.getElementById('replayIntro').addEventListener('click', () => {
+    document.querySelectorAll('[data-tilt]').forEach(c => { c.style.animation = ''; c.style.transform = ''; });
+    leftStage.classList.remove('anim-on'); void leftStage.offsetWidth; leftStage.classList.add('anim-on');
+    releaseEntrance();
+  });
+
+  document.querySelectorAll('[data-tilt]').forEach(card => {
+    const sheen = card.querySelector('.tilt-sheen');
+    const rest = card.dataset.rest || 'none';
+    card.addEventListener('pointermove', e => {
+      if (reduced || e.pointerType !== 'mouse') return;
+      const r = card.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width;
+      const py = (e.clientY - r.top) / r.height;
+      card.style.transition = 'transform 70ms linear, box-shadow 220ms ease';
+      card.style.transform = `translate3d(0, -4px, 28px) rotateX(${((0.5 - py) * 7.5).toFixed(2)}deg) rotateY(${((px - 0.5) * 8.5).toFixed(2)}deg) scale(1.02)`;
+      sheen.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+      sheen.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+    });
+    card.addEventListener('pointerleave', () => {
+      card.style.transition = 'transform 460ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 320ms ease';
+      card.style.transform = rest;
+    });
+  });
+
+  document.querySelectorAll('[data-toggle-pwd]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const inp = document.getElementById(btn.dataset.togglePwd);
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+      inp.focus();
+    });
+  });
+
+  const segSwitch = document.getElementById('segSwitch');
+  const loginForm = document.getElementById('loginForm');
+  const regForm = document.getElementById('regForm');
+  const fTitle = document.getElementById('fTitle');
+  const fSub = document.getElementById('fSub');
+  const alertBox = document.getElementById('alertBox');
+  const utilLoginView = document.getElementById('utilLoginView');
+  const utilRegView = document.getElementById('utilRegView');
+  const utilCardEyebrow = document.getElementById('utilCardEyebrow');
+  const utilCardTag = document.getElementById('utilCardTag');
+  let focusedRowId = null;
+
+  function setAlert(k, m) { alertBox.className = 'alert show ' + k; alertBox.textContent = m; }
+  function replayText(el, text) { el.textContent = text; el.classList.remove('play'); void el.offsetWidth; el.classList.add('play'); }
+  function replayStagger(form) { form.classList.remove('stagger-play'); void form.offsetWidth; form.classList.add('stagger-play'); }
+
+  function syncChecklist() {
+    const nameOk = document.getElementById('rName').value.trim().length >= 2;
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(document.getElementById('rEmail').value.trim());
+    const pwdOk = evalStrength(document.getElementById('rPwd').value) >= 3;
+    const setPill = (rowId, id, ok, yes, no) => {
+      document.getElementById(rowId).classList.toggle('focus-linked', focusedRowId === rowId);
+      const el = document.getElementById(id); el.classList.toggle('ok', ok); el.textContent = ok ? yes : no;
+    };
+    setPill('rowName', 'chkName', nameOk, '已就绪', '待填写');
+    setPill('rowEmail', 'chkEmail', emailOk, '已就绪', '格式待核');
+    setPill('rowPwd', 'chkPwd', pwdOk, '已达标', '强度不足');
+  }
+
+  ['rName', 'rEmail', 'rPwd'].forEach(id => {
+    const el = document.getElementById(id);
+    el.addEventListener('focus', () => { focusedRowId = el.dataset.row; syncChecklist(); });
+    el.addEventListener('blur', () => { focusedRowId = null; syncChecklist(); });
+    el.addEventListener('input', () => { document.getElementById('rPwd').classList.remove('invalid'); syncChecklist(); });
+  });
+  document.querySelectorAll('.check-row[data-target]').forEach(row => {
+    row.addEventListener('click', () => { document.getElementById(row.dataset.target)?.focus(); });
+  });
+
+  segSwitch.addEventListener('click', e => {
+    const btn = e.target.closest('.seg-btn');
+    if (!btn) return;
+    const mode = btn.dataset.mode;
+    if (segSwitch.dataset.mode === mode) return;
+    segSwitch.dataset.mode = mode;
+    segSwitch.querySelectorAll('.seg-btn').forEach(b => b.setAttribute('aria-selected', String(b === btn)));
+    alertBox.className = 'alert';
+    const reg = mode === 'register';
+    loginForm.classList.toggle('hidden', reg);
+    regForm.classList.toggle('hidden', !reg);
+    utilLoginView.classList.toggle('hidden', reg);
+    utilRegView.classList.toggle('hidden', !reg);
+    utilCardEyebrow.textContent = reg ? 'SIGNUP CHECKLIST · 注册进度' : 'PUBLIC ACCESS · 免登录体验';
+    utilCardTag.textContent = reg ? '点击跳焦' : '只读示例';
+    replayText(fTitle, reg ? '创建工作区账号' : '登录评测工作台');
+    replayText(fSub, reg ? '完成邮箱与安全密码设置后，立即加入团队评测工作区。' : '输入工作邮箱与密码，承接上次访问的项目与对比记录。');
+    replayStagger(reg ? regForm : loginForm);
+    if (reg) syncChecklist();
+  });
+
+  function shake(el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+  function checkLogin() {
+    if (simulatedOffline) { triggerReconnect(); setAlert('ok', '已重新连接 /api/v1/health，现在可以正常登录。'); return; }
+    const pwd = document.getElementById('lPwd');
+    if (pwd.value !== 'kei-2026') {
+      pwd.classList.add('invalid'); shake(document.getElementById('lPwdGroup'));
+      setAlert('error', '邮箱或密码不匹配（演示密码 kei-2026），请核对后重试。');
+      return;
+    }
+    pwd.classList.remove('invalid');
+    setAlert('ok', '验证通过，即将进入项目评测工作区。');
+  }
+  loginForm.addEventListener('submit', e => { e.preventDefault(); checkLogin(); });
+  document.getElementById('demoShake').addEventListener('click', () => { document.getElementById('lPwd').value = 'wrong-key'; checkLogin(); });
+
+  function evalStrength(v) {
+    const r = { len: v.length >= 10, upper: /[A-Z]/.test(v), num: /\d/.test(v), sym: /[^A-Za-z0-9]/.test(v) };
+    const n = Object.values(r).filter(Boolean).length;
+    const cols = ['#8f3c26', '#8f3c26', '#b4691e', '#5c3da4', '#295e3a'];
+    const lbls = ['未输入', '弱', '一般', '良好', '强（满足安全基线）'];
+    document.querySelectorAll('#mBars .meter-seg').forEach((s, i) => {
+      s.classList.toggle('on', i < n); s.querySelector('.meter-fill').style.backgroundColor = cols[n];
+    });
+    const l = document.getElementById('mLabel'); l.textContent = lbls[n]; l.style.color = cols[n];
+    document.querySelectorAll('#mChips .chip').forEach(c => c.classList.toggle('met', r[c.dataset.r]));
+    return n;
+  }
+  document.getElementById('demoWeak').addEventListener('click', () => {
+    document.getElementById('rPwd').value = '12345'; syncChecklist();
+    document.getElementById('rPwd').classList.add('invalid'); shake(document.getElementById('rPwdGroup'));
+    setAlert('error', '密码强度不足，请至少满足 3 项安全规则。');
+  });
+  regForm.addEventListener('submit', e => {
+    e.preventDefault();
+    if (evalStrength(document.getElementById('rPwd').value) < 3) {
+      document.getElementById('rPwd').classList.add('invalid'); shake(document.getElementById('rPwdGroup'));
+      setAlert('error', '密码偏弱，请补充至 10 位混合字符。');
+      return;
+    }
+    document.getElementById('rPwd').classList.remove('invalid');
+    setAlert('ok', '账号已创建，即将进入项目目录。');
+  });
+
+  syncChecklist();
+})();
+</script>
+</body>
+</html>

@@ -9,8 +9,9 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from kei_hub.api.auth import router as auth_router
 from kei_hub.api.experiments import router as experiments_router
-from kei_hub.api.projects import configure_registry
+from kei_hub.api.projects import CodedError, coded_error_response, configure_registry
 from kei_hub.api.projects import router as projects_router
 from kei_hub.api.runs import router as runs_router
 
@@ -23,6 +24,8 @@ class Health(BaseModel):
 def create_app(web_dir: Path | None = None) -> FastAPI:
     api = FastAPI(title="KEI Fabric", version="0.1.0", docs_url=None, redoc_url=None)
     configure_registry(api)
+    api.add_exception_handler(CodedError, coded_error_response)
+    api.include_router(auth_router)
     api.include_router(projects_router)
     api.include_router(runs_router)
     api.include_router(experiments_router)
@@ -39,6 +42,8 @@ def create_app(web_dir: Path | None = None) -> FastAPI:
         api.mount("/assets", StaticFiles(directory=assets), name="assets")
 
     @api.get("/", include_in_schema=False)
+    @api.get("/login", include_in_schema=False)
+    @api.get("/register", include_in_schema=False)
     @api.get("/portal", include_in_schema=False)
     @api.get("/portal/{route:path}", include_in_schema=False)
     def page(route: str = "") -> FileResponse:

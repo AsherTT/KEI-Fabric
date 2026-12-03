@@ -1,0 +1,2 @@
+# Preserve the exact bytes of historical S4.0 acceptance reports.
+s4-0[a-c]/reports/*.md -text

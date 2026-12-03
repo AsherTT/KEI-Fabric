@@ -18,6 +18,7 @@ from pydantic import (
 )
 from sqlalchemy import (
     Column,
+    DateTime,
     ForeignKey,
     ForeignKeyConstraint,
     Integer,
@@ -31,6 +32,7 @@ from sqlalchemy.engine import Connection
 
 from kei_hub.modules.projects import (
     Digest,
+    EnrollmentConflict,
     Key,
     Record,
     VersionInfo,
@@ -38,6 +40,7 @@ from kei_hub.modules.projects import (
     metadata,
     permitted_projects,
     projects,
+    read_page,
     versions,
 )
 
@@ -178,7 +181,8 @@ class ExperimentRequest(Record):
     suite_version_id: Key
     agent_id: Key
     baseline_version_id: Key
-    candidate_version_id: Key
+    candidate_version_id: Key | None = None
+    candidate_version_ids: Annotated[list[Key], Field(min_length=2, max_length=10)] | None = None
     as_of: AwareDatetime
 
     @field_validator("as_of", mode="before")
@@ -192,23 +196,57 @@ class ExperimentRequest(Record):
 
     @model_validator(mode="after")
     def validate_selection(self):
-        if self.baseline_version_id == self.candidate_version_id:
-            raise ValueError("基准与候选须为两个不同的 Agent 版本")
+        if self.candidate_version_ids is None and self.candidate_version_id is None:
+            raise ValueError("请指定候选版本")
+        if self.candidate_version_ids and self.candidate_version_id not in (
+            None,
+            self.candidate_version_ids[0],
+        ):
+            raise ValueError("单个候选编号须与候选列表首项一致")
+        selected = self.selected_candidates
+        if self.baseline_version_id in selected or len(selected) != len(set(selected)):
+            raise ValueError("基准与各候选须为不同的 Agent 版本")
         try:
             self.as_of = self.as_of.astimezone(UTC)
         except OverflowError:
             raise ValueError("评测时间超出可用范围") from None
         return self
 
+    @property
+    def selected_candidates(self) -> list[str]:
+        if self.candidate_version_ids is not None:
+            return self.candidate_version_ids
+        return [self.candidate_version_id] if self.candidate_version_id is not None else []
+
 
 class ExperimentManifest(Record):
-    schema_version: Literal[1] = 1
+    schema_version: Literal[1, 2] = 1
     id: UUID
     project_id: Key
     as_of: AwareDatetime
     suite: SuiteVersion
     baseline: VersionInfo
     candidate: VersionInfo
+    candidates: Annotated[list[VersionInfo], Field(min_length=2, max_length=10)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def check_candidates(self):
+        if (self.schema_version == 2) != (self.candidates is not None):
+            raise ValueError("实验清单版本与候选数量不一致")
+        if self.candidates:
+            ids = [version.id for version in self.candidates]
+            if (
+                self.candidate != self.candidates[0]
+                or len({self.baseline.id, *ids}) != len(ids) + 1
+            ):
+                raise ValueError("实验清单的候选版本重复或顺序不一致")
+        return self
+
+    @property
+    def candidate_versions(self) -> list[VersionInfo]:
+        return self.candidates or [self.candidate]
 
 
 class FrozenExperiment(Record):
@@ -237,25 +275,35 @@ def _can_access(subject: str, project_id: str):
     return permitted_projects(subject).where(projects.c.id == project_id).exists()
 
 
+ExperimentSort = Literal["id", "-id", "as_of", "-as_of", "title", "-title"]
+
+
 def list_experiments(
-    connection: Connection, subject: str, project_id: str
-) -> list[ExperimentSummary]:
+    connection: Connection,
+    subject: str,
+    project_id: str,
+    limit=None,
+    offset=0,
+    sort: ExperimentSort = "id",
+    *,
+    with_total=False,
+):
     if not connection.scalar(select(_can_access(subject, project_id))):
         raise EvaluationNotFound
     stored = experiments.c.manifest
-    rows = connection.execute(
-        select(
-            experiments.c.id,
-            stored["suite"]["title"].astext.label("title"),
-            experiments.c.suite_version_id,
-            stored["baseline"]["id"].astext.label("baseline_version_id"),
-            stored["candidate"]["id"].astext.label("candidate_version_id"),
-            stored["as_of"].astext.label("as_of"),
-        )
-        .where(experiments.c.project_id == project_id)
-        .order_by(experiments.c.id)
-    ).mappings()
-    return [ExperimentSummary.model_validate(row) for row in rows]
+    as_of = stored["as_of"].astext
+    query = select(
+        experiments.c.id,
+        stored["suite"]["title"].astext.label("title"),
+        experiments.c.suite_version_id,
+        stored["baseline"]["id"].astext.label("baseline_version_id"),
+        stored["candidate"]["id"].astext.label("candidate_version_id"),
+        as_of.label("as_of"),
+    ).where(experiments.c.project_id == project_id)
+    return read_page(
+        connection, query, ExperimentSummary, limit, offset, sort, with_total=with_total,
+        sort_columns={"as_of": as_of.cast(DateTime(timezone=True))},
+    )
 
 
 def publish_suite(
@@ -337,38 +385,58 @@ def freeze_experiment(
     body: ExperimentRequest,
 ) -> FrozenExperiment:
     suite = get_suite(connection, subject, project_id, body.suite_id, body.suite_version_id)
+    selection = body.selected_candidates
+    multi = body.candidate_version_ids is not None
+    # The v1 bytes predate created_at, including for versions registered after 0009.
+    fields = [name for name in VersionInfo.model_fields if multi or name != "created_at"]
     rows = connection.execute(
-        select(*(versions.c[name] for name in VersionInfo.model_fields)).where(
+        select(*(versions.c[name] for name in fields)).where(
             versions.c.project_id == project_id,
             versions.c.agent_id == body.agent_id,
-            versions.c.id.in_((body.baseline_version_id, body.candidate_version_id)),
+            versions.c.id.in_([body.baseline_version_id, *selection]),
         )
     ).mappings()
-    candidates = {row["id"]: VersionInfo.model_validate(row) for row in rows}
-    if len(candidates) != 2:
+    candidates = {}
+    for row in rows:
+        version = VersionInfo.model_validate(row)
+        if version.created_at is not None:
+            version.created_at = version.created_at.astimezone(UTC)
+        candidates[version.id] = version
+    if len(candidates) != 1 + len(selection):
         raise EvaluationNotFound
     manifest = ExperimentManifest(
+        schema_version=2 if multi else 1,
         id=body.id,
         project_id=project_id,
         as_of=body.as_of,
         suite=suite,
         baseline=candidates[body.baseline_version_id],
-        candidate=candidates[body.candidate_version_id],
+        candidate=candidates[selection[0]],
+        candidates=[candidates[key] for key in selection] if multi else None,
     )
     snapshot = manifest.model_dump(mode="json")
     digest = snapshot_digest(snapshot)
-    add_record(
-        connection,
-        experiments,
-        {
-            "project_id": project_id,
-            "id": body.id,
-            "suite_id": body.suite_id,
-            "suite_version_id": body.suite_version_id,
-            "manifest": snapshot,
-            "manifest_sha256": digest,
-        },
-    )
+    try:
+        add_record(
+            connection,
+            experiments,
+            {
+                "project_id": project_id,
+                "id": body.id,
+                "suite_id": body.suite_id,
+                "suite_version_id": body.suite_version_id,
+                "manifest": snapshot,
+                "manifest_sha256": digest,
+            },
+        )
+    except EnrollmentConflict:
+        if not multi:
+            raise
+        # Older v2 snapshots used the session offset. Compare instants, preserving the frozen SHA.
+        stored = get_experiment(connection, subject, project_id, body.id)
+        if stored.manifest != manifest:
+            raise
+        return stored
     return FrozenExperiment(manifest=manifest, manifest_sha256=digest)
 
 

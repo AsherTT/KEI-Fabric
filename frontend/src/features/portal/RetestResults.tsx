@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
-import { ProjectRequestError, readComparison, recordRetestDecision, saveAttempt,
+import { ProjectRequestError, readComparison, recordRetestDecision, saveAttempt, workspaceCacheTimes,
   type AttemptOutput, type CaseJudgment, type ExperimentComparison, type FrozenSource, type Retest, type RetestDecision,
 } from '@/api/client'
 import { RegistryFailure } from './ProjectRegistry'
@@ -147,11 +147,12 @@ export function RetestResults({ project, retest, issue, comparison, refresh }: {
   comparison: ExperimentComparison; refresh: Refresh;
 }) {
   const { decision, experiment_id: experiment, results } = retest
+  const cache = useQueryClient()
   const { suite } = comparison.manifest
   const savedRows = [results.wrong_case, results.control_case]
   const latest = useQuery({
     queryKey: ['experiment-comparison', project, experiment],
-    queryFn: ({ signal }) => readComparison(project, experiment, signal), enabled: Boolean(decision), gcTime: 0,
+    queryFn: ({ signal }) => readComparison(project, experiment, signal), enabled: Boolean(decision), ...workspaceCacheTimes,
   })
   const liveRows = latest.isSuccess ? savedRows.map(row => ({
     ...row, repaired: latest.data.cases.find(item => item.case_id === row.case_id)?.candidate ?? row.repaired,
@@ -164,7 +165,8 @@ export function RetestResults({ project, retest, issue, comparison, refresh }: {
     if (editing === null) editTrigger.current?.focus()
   }, [editing])
   async function refreshResults() {
-    await Promise.all(decision ? [refresh(), latest.refetch()] : [refresh()])
+    await Promise.all([refresh(), decision ? latest.refetch()
+      : cache.invalidateQueries({ queryKey: ['experiment-comparison', project, experiment] })])
   }
   function closeEditor() {
     setEditing(null)

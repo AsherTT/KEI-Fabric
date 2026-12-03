@@ -36,6 +36,7 @@ from kei_hub.modules.experiments import (
 )
 from kei_hub.modules.projects import enroll, memberships
 from kei_hub.modules.run_worker import execute_once
+from kei_hub.modules.verifier import diagnoses
 
 TEST_DB_URL = "KEI_HUB_S2B_TEST_DATABASE_URL"
 PROJECT = "s2-comparison"
@@ -260,10 +261,8 @@ def test_comparison_in_postgresql(monkeypatch):
             _check_pair_scores(client)
             _check_missing_and_retry(client, engine)
             _check_attempt_evidence(client, engine)
-            diagnosis = _check_diagnoses(client, engine, evidence.json())
             assert "evaluation_issues" not in inspect(engine).get_table_names()
-            migrate("upgrade", "head")
-            migrate("check")
+            migrate("upgrade", "0007_issue_retests")
             with engine.connect() as connection:
                 assert (
                     connection.exec_driver_sql(
@@ -271,9 +270,26 @@ def test_comparison_in_postgresql(monkeypatch):
                     ).scalar_one()
                     == "0007_issue_retests"
                 )
-            diagnosis_url = PREFIX.removesuffix("/experiments") + f"/diagnoses/{diagnosis['id']}"
-            assert client.get(diagnosis_url).json() == diagnosis
+            legacy_id = _seed_0007_diagnosis(client, engine, evidence.json())
+            migrate("upgrade", "head")
+            migrate("check")
+            diagnosis_url = PREFIX.removesuffix("/experiments") + f"/diagnoses/{legacy_id}"
+            legacy = client.get(diagnosis_url).json()
+            assert legacy["id"] == str(legacy_id) and legacy["submitted_by"] is None
+            workflow_url = f"{PREFIX}/{PAIR_ID}/cases/income/workflow"
+            assert client.get(workflow_url).json()["diagnosis"] == legacy
+            with engine.connect() as conn:
+                assert (
+                    conn.execute(
+                        select(diagnoses.c.submitted_by).where(diagnoses.c.id == legacy_id)
+                    ).scalar_one()
+                    is None
+                )
+            assert execute_once(engine) == legacy_id
+            diagnosis = client.get(diagnosis_url).json()
+            assert diagnosis["state"] == "completed" and diagnosis["submitted_by"] is None
             assert _read_run(client, run_id) == original_run
+            _check_diagnoses(client, engine, evidence.json())
             retest_experiment = _check_issue_retest(client, engine, diagnosis)
             _check_scope_and_integrity(client, engine, retest_experiment)
             _check_portal_workflow(client, engine)
@@ -288,6 +304,37 @@ def _read_run(client, run_id):
     for response in responses:
         assert response.status_code == 200, response.text
     return tuple(response.json() for response in responses)
+
+
+def _seed_0007_diagnosis(client, engine, evidence):
+    # Write a genuine pre-account row while the author column does not exist.
+    comparison, cases = read(client, PAIR_ID)
+    suite = comparison["manifest"]["suite"]
+    case = next(item for item in suite["cases"] if item["id"] == "income")
+    criterion = next(
+        item for item in suite["rule"]["criteria"] if item["id"] == case["criterion_id"]
+    )
+    legacy_id = uuid4()
+    with engine.begin() as conn:
+        conn.execute(
+            diagnoses.insert().values(
+                project_id=PROJECT,
+                id=legacy_id,
+                experiment_id=UUID(PAIR_ID),
+                version_id="v2",
+                case_id="income",
+                attempt=1,
+                max_rechecks=0,
+                snapshot={
+                    "manifest_sha256": comparison["manifest_sha256"],
+                    "comparison": cases["income"],
+                    "case": case,
+                    "criterion": criterion,
+                    "evidence": evidence,
+                },
+            )
+        )
+    return legacy_id
 
 
 def _seed_legacy_run(client, engine):
@@ -579,6 +626,7 @@ def _check_diagnoses(client, engine, evidence):
         submissions = [pool.submit(_queue_diagnosis, client, path, request) for _ in range(2)]
         first, duplicate = [submission.result(timeout=10) for submission in submissions]
     assert first == duplicate
+    assert first["submitted_by"] == SUBJECT
     assert client.post(path, json={**request, "max_rechecks": 1}).status_code == 409
     assert client.post(path, json=request).json() == first
     first_path = f"{path}/{request['id']}"
@@ -634,6 +682,7 @@ def _check_diagnoses(client, engine, evidence):
 
     saved = client.get(first_path).json()
     assert saved["state"] == "completed"
+    assert saved["submitted_by"] == SUBJECT
     report = saved["report"]
     assert report["manifest_sha256"] == original["manifest_sha256"]
     assert report["comparison"] == pairs["income"]
@@ -672,7 +721,6 @@ def _check_diagnoses(client, engine, evidence):
     assert completed["failed_steps"] == []
     assert execute_once(engine) is None
     assert read(client, PAIR_ID)[0] == updated
-    return saved
 
 
 def _queue_diagnosis(client, path, request):
@@ -690,7 +738,6 @@ def _check_issue_retest(client, engine, diagnosis):
     prefix = PREFIX.removesuffix("/experiments")
     issues = prefix + "/issues"
     request = {"diagnosis_id": diagnosis["id"], "assignee": SUBJECT}
-    issue_path = f"{issues}/{diagnosis['id']}"
     assert client.post(issues, json=request, auth=None).status_code == 401
     assert client.post(issues.replace(PROJECT, PRIVATE_PROJECT), json=request).status_code == 404
     assert client.post(issues, json={**request, "diagnosis_id": str(uuid4())}).status_code == 404
@@ -700,7 +747,8 @@ def _check_issue_retest(client, engine, diagnosis):
     assert response.status_code == 201 and response.headers["cache-control"] == "no-store"
     issue = response.json()
     assert issue["assignee"] == issue["opened_by"] == SUBJECT
-    assert issue["id"] == diagnosis["id"]
+    assert issue["id"] != diagnosis["id"] == issue["diagnosis_id"]
+    issue_path = f"{issues}/{issue['id']}"
     assert issue["diagnosis"] == diagnosis and issue["state"] == "open"
     assert client.post(issues, json=request).json() == issue
     assert client.get(issue_path).json() == issue
@@ -810,16 +858,50 @@ def _check_portal_workflow(client, engine):
         "attempt": 1,
         "max_rechecks": 1,
     }
-    started = client.post(f"{project}/diagnoses", json=diagnosis_body).json()
+    with TestClient(client.app) as member:
+        registered = member.post(
+            "/api/v1/auth/register",
+            json={
+                "email": f"{uuid4().hex}@example.org",
+                "display_name": "诊断成员",
+                "password": secrets.token_hex(16) + "A!",
+            },
+        )
+        assert registered.status_code == 201
+        author = registered.json()["subject"]
+        enroll(engine, enrollment(PROJECT, author))
+        assert (
+            member.post(
+                f"{project}/diagnoses", json={**diagnosis_body, "submitted_by": SUBJECT}
+            ).status_code
+            == 422
+        )
+        submitted = member.post(f"{project}/diagnoses", json=diagnosis_body)
+        assert submitted.status_code == 202
+        started = submitted.json()
+        assert started["submitted_by"] == author != SUBJECT
+        with engine.connect() as conn:
+            assert (
+                conn.execute(
+                    select(diagnoses.c.submitted_by).where(
+                        diagnoses.c.project_id == PROJECT,
+                        diagnoses.c.id == UUID(started["id"]),
+                    )
+                ).scalar_one()
+                == author
+            )
+    # A different, authorized caller can retry or read without changing authorship.
     assert client.post(f"{project}/diagnoses", json=diagnosis_body).json() == started
+    assert client.get(f"{project}/diagnoses/{started['id']}").json() == started
     assert client.get(path).json()["diagnosis"] == started
     assert client.get(path).json()["assignees"] == []
     for _ in range(2):
         execute_once(engine)
     workflow = client.get(path).json()
     assert workflow["diagnosis"]["state"] == "completed"
+    assert workflow["diagnosis"]["submitted_by"] == author
     assert workflow["diagnosis"]["report"]["source"] == SOURCE
-    assert workflow["assignees"] == ["repair-owner", SUBJECT]
+    assert workflow["assignees"] == ["repair-owner", SUBJECT, author]
 
     issue = client.post(
         f"{project}/issues", json={"diagnosis_id": started["id"], "assignee": "repair-owner"}

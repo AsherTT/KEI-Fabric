@@ -29,6 +29,7 @@
     "src",
     "vite.config.ts",
     "playwright.config.ts",
-    "tests"
+    "tests",
+    "e2e"
   ]
 }

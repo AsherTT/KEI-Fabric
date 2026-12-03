@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { readAttemptEvidence } from '@/api/client'
+import { readAttemptEvidence, workspaceCacheTimes } from '@/api/client'
+import { CopyValue } from '@/components/CopyButton'
 import { dateLabel } from './recordLabels'
 
 const kindLabel = { node: '处理', tool: '调用工具', model: '调用模型' } as const
@@ -13,7 +14,7 @@ export function AttemptEvidence({ project, experiment, version, caseId, attempt 
     queryKey: ['attempt-evidence', project, experiment, version, caseId, attempt],
     queryFn: ({ signal }) => readAttemptEvidence(project, experiment, version, caseId, attempt, signal),
     enabled: expanded,
-    gcTime: 0,
+    ...workspaceCacheTimes,
   })
   const data = query.isSuccess ? query.data : undefined
 
@@ -41,7 +42,7 @@ export function AttemptEvidence({ project, experiment, version, caseId, attempt 
           <dl className="details">
             <div><dt>追踪编号</dt><dd><code>{data.evidence.trace_id}</code></dd></div>
             <div><dt>记录来源</dt><dd><code>{data.evidence.collector}</code></dd></div>
-            <div><dt>记录校验值</dt><dd><code>{data.sha256}</code></dd></div>
+            <div><dt>记录校验值</dt><dd><CopyValue value={data.sha256} label="记录校验值" /></dd></div>
           </dl>
         </details>
       </>}

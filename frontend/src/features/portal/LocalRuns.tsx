@@ -1,6 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
 import { Link } from 'react-router'
-import { cancelRun, ProjectRequestError, readRun, submitRun, type EvaluationRun } from '@/api/client'
+import { LoginLink } from '../auth/SessionAccess'
+import { cancelRun, ProjectRequestError, readRun, runRecordQuery, submitRun, type EvaluationRun } from '@/api/client'
+import { CopyValue } from '@/components/CopyButton'
 import { runHistoryHref, type Draft, type LocalDraftTarget } from './shared'
 
 export const runStatusLabels: Record<EvaluationRun['status'], string> = {
@@ -20,7 +23,7 @@ export function RunError({ error }: { error: Error }) {
   if (error instanceof ProjectRequestError) {
     if (error.status === 401 || error.status === 403) {
       return <p className="failure-msg" role="alert">
-        请先验证本地操作者身份。 <a className="text-link" href="/registry-access">验证身份</a>
+        请登录后继续操作。 <LoginLink className="text-link" />
       </p>
     }
     if (error.status === 404) message = '运行不存在或无权访问。'
@@ -35,11 +38,13 @@ export function LocalDraftSubmit({ draft, target, onSubmitted }: {
   target: LocalDraftTarget
   onSubmitted: (run: EvaluationRun) => void
 }) {
+  const cache = useQueryClient()
   const submission = useMutation({
     mutationFn: () => submitRun(target.projectId, {
       agent_id: target.agentId, version_id: target.versionId,
       input_text: draft.input, submission_key: draft.id,
     }),
+    onSuccess: () => cache.invalidateQueries({ queryKey: ['run-history', target.projectId] }),
   })
 
   return <div className="dialog-actions">
@@ -53,6 +58,7 @@ export function LocalDraftSubmit({ draft, target, onSubmitted }: {
 
 export function LocalRunStatus({ project, id }: { project: string; id: string }) {
   const cache = useQueryClient()
+  const [showRecord, setShowRecord] = useState(false)
   const queryKey = ['local-run', project, id]
   const query = useQuery({
     queryKey,
@@ -60,14 +66,19 @@ export function LocalRunStatus({ project, id }: { project: string; id: string })
     refetchInterval: (current) => current.state.status === 'success' && runIsActive(current.state.data)
       ? 1000 : false,
   })
+  const record = useQuery({ ...runRecordQuery(project, id), enabled: showRecord })
   const cancellation = useMutation({
     mutationFn: () => cancelRun(project, id),
     onSuccess: async (run) => {
       await cache.cancelQueries({ queryKey, exact: true })
-      cache.setQueryData(queryKey, run)
+      cache.setQueriesData({ queryKey, exact: true }, run)
+      await Promise.all([
+        cache.invalidateQueries({ queryKey: ['run-history', project] }),
+        cache.invalidateQueries({ queryKey: runRecordQuery(project, id).queryKey }),
+      ])
     },
   })
-  const run = query.data
+  const run = query.isSuccess ? query.data : undefined
 
   return <section className="registry-detail" aria-label="本地运行">
     <h3>本地运行</h3>
@@ -81,9 +92,18 @@ export function LocalRunStatus({ project, id }: { project: string; id: string })
       <div><dt>运行次数</dt><dd>{run.attempt_count}</dd></div>
       {run.result ? <>
         <div><dt>输入字符数</dt><dd>{run.result.character_count}</dd></div>
-        <div><dt>输入校验值</dt><dd><code>{run.result.input_sha256}</code></dd></div>
+        <div><dt>输入校验值</dt><dd><CopyValue value={run.result.input_sha256} label="输入校验值" /></dd></div>
       </> : null}
     </dl> : null}
+    {run && <details className="record-details" onToggle={event => setShowRecord(event.currentTarget.open)}>
+      <summary>技术记录</summary>
+      {showRecord && (record.isSuccess ? <dl className="registry-version">
+        <div><dt>代码提交</dt><dd><CopyValue value={record.data.source_commit} label="代码提交" /></dd></div>
+        <div><dt>构建校验值</dt><dd><CopyValue value={record.data.build_sha256} label="构建校验值" /></dd></div>
+      </dl> : record.isError ? <>
+        <RunError error={record.error} /><button className="btn small" type="button" onClick={() => void record.refetch()}>重试读取详情</button>
+      </> : <p role="status">正在读取运行记录…</p>)}
+    </details>}
     {cancellation.error ? <RunError error={cancellation.error} /> : null}
     {runIsActive(run) ? <button className="btn" type="button" disabled={cancellation.isPending}
       onClick={() => cancellation.mutate()}>

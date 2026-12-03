@@ -1,10 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
 import { Clock3 } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
-import { getProject, listRuns, readRunRecord, type RunRecord } from '@/api/client'
+import { listRuns, projectQuery, runRecordQuery, workspaceCacheTimes, type RunRecord } from '@/api/client'
+import { CopyValue } from '@/components/CopyButton'
 import { RunError, runIsActive, runStatusLabels } from './LocalRuns'
 import { dateLabel, registeredVersionLabels, versionKey } from './recordLabels'
 import { catalogLink, Empty, Modal, runHistoryHref, Status, useNarrow } from './shared'
+import { staggerRow } from './staggerRows'
 
 function Attempt({ attempt }: { attempt: RunRecord['attempts'][number] }) {
   const { started_at: started, finished_at: finished } = attempt
@@ -43,15 +45,15 @@ function RecordPanel({ record, name }: { record: RunRecord; name?: string }) {
       <h3>本地运行结果</h3>
       {record.result ? <dl className="details">
         <div><dt>输入字符数</dt><dd>{record.result.character_count}</dd></div>
-        <div><dt>输入校验值</dt><dd><code>{record.result.input_sha256}</code></dd></div>
+        <div><dt>输入校验值</dt><dd><CopyValue value={record.result.input_sha256} label="输入校验值" /></dd></div>
       </dl> : <p>还没有结果。</p>}
       <p>本地试跑仅记录任务输入和运行状态。</p>
       <details className="record-details">
         <summary>技术记录</summary>
         <dl className="details">
           <div><dt>登记编号</dt><dd><code>{record.agent_id} / {record.version_id}</code></dd></div>
-          <div><dt>代码提交</dt><dd><code>{record.source_commit}</code></dd></div>
-          <div><dt>构建校验值</dt><dd><code>{record.build_sha256}</code></dd></div>
+          <div><dt>代码提交</dt><dd><CopyValue value={record.source_commit} label="代码提交" /></dd></div>
+          <div><dt>构建校验值</dt><dd><CopyValue value={record.build_sha256} label="构建校验值" /></dd></div>
         </dl>
       </details>
     </div>
@@ -64,21 +66,15 @@ export function ProjectRunHistory({ project, detail }: { project: string; detail
   const history = useQuery({
     queryKey: ['run-history', project],
     queryFn: ({ signal }) => listRuns(project, signal),
-    gcTime: 0,
+    ...workspaceCacheTimes,
   })
   const record = useQuery({
-    queryKey: ['run-record', project, detail],
-    queryFn: ({ signal }) => readRunRecord(project, detail, signal),
+    ...runRecordQuery(project, detail),
     enabled: Boolean(detail),
     refetchInterval: (current) => current.state.status === 'success' && runIsActive(current.state.data)
       ? 1000 : false,
-    gcTime: 0,
   })
-  const registry = useQuery({
-    queryKey: ['registered-project', project],
-    queryFn: ({ signal }) => getProject(project, signal),
-    gcTime: 0,
-  })
+  const registry = useQuery(projectQuery(project))
   const names = registry.data && registeredVersionLabels(registry.data)
   const selected = record.isSuccess ? record.data : undefined
   const panel = selected ? <RecordPanel record={selected} name={names?.get(versionKey(selected.agent_id, selected.version_id))} /> : (
@@ -102,8 +98,8 @@ export function ProjectRunHistory({ project, detail }: { project: string; detail
       {history.isSuccess && (history.data.length === 0 ? <Empty title="这个项目暂无运行" /> : <div className="table-scroll">
         <table>
           <thead><tr><th>运行编号</th><th>当时用的版本</th><th>提交时间</th><th>状态</th></tr></thead>
-          <tbody>{history.data.map(run => (
-            <tr key={run.id}>
+          <tbody>{history.data.map((run, index) => (
+            <tr key={run.id} {...staggerRow(index)}>
               <td><Link className="row-name" to={runHistoryHref(project, run.id)}
                 aria-current={run.id === detail ? 'page' : undefined} aria-label={'运行 ' + run.id}>
                 <code>{run.id.slice(0, 8)}</code>

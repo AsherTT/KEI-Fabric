@@ -5,7 +5,8 @@ const port = Number(process.env.KEI_HUB_E2E_PORT ?? 18187)
 const baseURL = `http://127.0.0.1:${port}`
 const python = resolve('../backend/.venv/Scripts/python.exe')
 export default defineConfig({
-  testDir: './tests/browser',
+  testDir: '.',
+  testMatch: ['**/tests/browser/*.spec.ts', '**/e2e/*.spec.ts'],
   workers: 1,
   retries: 0,
   reporter: 'list',

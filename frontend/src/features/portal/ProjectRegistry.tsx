@@ -1,9 +1,28 @@
-import { useQuery } from '@tanstack/react-query'
-import { Link, useSearchParams } from 'react-router'
+import { useQuery, type UseQueryResult } from '@tanstack/react-query'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { ChevronRight, FolderOpen } from 'lucide-react'
-import { listProjects, getProject, ProjectRequestError } from '@/api/client'
-import { registeredVersionLabels, versionKey } from './recordLabels'
+import { projectListQuery, projectQuery, ProjectRequestError, type CurrentUser } from '@/api/client'
+import { CopyValue } from '@/components/CopyButton'
+import { LoginLink, SessionAccess } from '../auth/SessionAccess'
+import { distinctRecordLabels, registeredVersionLabels, versionKey } from './recordLabels'
 import { catalogLink, experimentHref, runHistoryHref, type LocalDraftTarget } from './shared'
+import { staggerRow } from './staggerRows'
+
+export function ProjectSwitcher({ project }: { project: string | null }) {
+  const catalog = useQuery(projectListQuery)
+  const navigate = useNavigate()
+  if (!catalog.isSuccess || !catalog.data.length) return null
+  const selected = catalog.data.find(item => item.id === project)
+  const labels = distinctRecordLabels(catalog.data.map(item => item.name))
+  return <label className="project-switcher">
+    <FolderOpen size={14} aria-hidden="true" />
+    <select aria-label="切换项目" value={selected?.id ?? ''}
+      onChange={event => void navigate(catalogLink(event.currentTarget.value))}>
+      <option value="" disabled>切换项目</option>
+      {catalog.data.map((item, index) => <option key={item.id} value={item.id}>{labels[index]}</option>)}
+    </select>
+  </label>
+}
 
 export function RegistryFailure({ error, retry, unavailable = '暂时无法读取项目记录。',
   notFound = '项目不存在或无权访问。' }: {
@@ -14,8 +33,8 @@ export function RegistryFailure({ error, retry, unavailable = '暂时无法读�
     if (error.status === 401 || error.status === 403) {
       return (
         <div className="registry-alert">
-          <p role="status">请先验证本地操作者身份。</p>
-          <a className="btn" href="/registry-access">验证身份</a>
+          <p role="status">请登录后查看项目记录。</p>
+          <LoginLink />
         </div>
       )
     }
@@ -29,37 +48,48 @@ export function RegistryFailure({ error, retry, unavailable = '暂时无法读�
   )
 }
 
-export function ProjectRegistry({ onLocalDraft }: { onLocalDraft: (target: LocalDraftTarget) => void }) {
-  const [params] = useSearchParams()
-  const project = params.get('project') ?? ''
+type RegistryActions = { onLocalDraft: (target: LocalDraftTarget) => void }
+
+export function ProjectRegistry({ session, onLocalDraft }: RegistryActions & { session: UseQueryResult<CurrentUser> }) {
+  return <section className="registry" aria-labelledby="registered-projects-title">
+    <header><p className="catalog-access">已授权项目工作区</p><h2 id="registered-projects-title">已登记项目</h2></header>
+    <SessionAccess session={session}><RegisteredProjects onLocalDraft={onLocalDraft} /></SessionAccess>
+  </section>
+}
+
+function RegisteredProjects({ onLocalDraft }: RegistryActions) {
+  const { pathname, search, hash } = useLocation()
+  const params = new URLSearchParams(search)
+  const project = params.get('project')
   const agent = params.get('agent')
   const version = params.get('version')
-  const catalog = useQuery({
-    queryKey: ['registered-projects'],
-    queryFn: ({ signal }) => listProjects(signal),
-    gcTime: 0,
-  })
+  const catalog = useQuery(projectListQuery)
+  const emptyCatalog = catalog.isSuccess && catalog.data.length === 0
   const selected = useQuery({
-    queryKey: ['registered-project', project],
-    queryFn: ({ signal }) => getProject(project, signal),
-    enabled: catalog.isSuccess && Boolean(project),
-    gcTime: 0,
+    ...projectQuery(project ?? ''),
+    enabled: catalog.isSuccess && !emptyCatalog && Boolean(project),
   })
 
-  const detail = selected.data
+  if (emptyCatalog) {
+    params.delete('project')
+    return <>
+      <p role="status">当前身份没有可查看的项目。</p>
+      {project !== null && <Navigate replace to={{ pathname, search: params.toString(), hash }} />}
+    </>
+  }
+
+  const detail = catalog.isSuccess && selected.isSuccess ? selected.data : undefined
   const versionLabels = detail && registeredVersionLabels(detail)
   const current = detail?.versions.find((item) => item.agent_id === agent && item.id === version)
   const environment = detail?.environments.find((item) => item.id === current?.environment_id)
   const agentInfo = detail?.agents.find((item) => item.id === current?.agent_id)
 
   return (
-    <section className="registry" aria-labelledby="registered-projects-title">
-      <h2 id="registered-projects-title" className="catalog-label">已登记项目</h2>
+    <>
       {catalog.isPending && <p role="status">正在读取项目…</p>}
       {catalog.isError && <RegistryFailure error={catalog.error} retry={() => void catalog.refetch()} />}
-      {catalog.data?.length === 0 && <p role="status">当前身份没有可查看的项目。</p>}
-      {catalog.data?.map((item) => (
-        <Link className="asset-result" key={item.id} to={catalogLink(item.id)}
+      {catalog.isSuccess && catalog.data.map((item, index) => (
+        <Link className="asset-result" key={item.id} to={catalogLink(item.id)} {...staggerRow(index)}
           aria-current={item.id === project ? 'page' : undefined}>
           <span className="asset-glyph"><FolderOpen size={21} /></span>
           <span><b>{item.name}</b><small>{item.id}</small></span>
@@ -78,9 +108,9 @@ export function ProjectRegistry({ onLocalDraft }: { onLocalDraft: (target: Local
             </div>
           </div>
           {detail.versions.length === 0 && <p role="status">这个项目暂无登记版本。</p>}
-          <ul>
-            {detail.versions.map((item) => (
-              <li key={item.agent_id + '/' + item.id}>
+          <ul key={detail.id}>
+            {detail.versions.map((item, index) => (
+              <li key={item.agent_id + '/' + item.id} {...staggerRow(index)}>
                 <Link className="text-link" to={catalogLink(detail.id, item.agent_id, item.id)}
                   aria-current={item.id === current?.id && item.agent_id === current?.agent_id ? 'page' : undefined}>
                   {versionLabels?.get(versionKey(item.agent_id, item.id))}
@@ -102,8 +132,8 @@ export function ProjectRegistry({ onLocalDraft }: { onLocalDraft: (target: Local
                 <summary>技术记录</summary>
                 <dl className="registry-version">
                   <div><dt>登记编号</dt><dd><code>{current.id}</code></dd></div>
-                  <div><dt>代码提交</dt><dd><code>{current.source_commit}</code></dd></div>
-                  <div><dt>构建校验值</dt><dd><code>{current.build_sha256}</code></dd></div>
+                  <div><dt>代码提交</dt><dd><CopyValue value={current.source_commit} label="代码提交" /></dd></div>
+                  <div><dt>构建校验值</dt><dd><CopyValue value={current.build_sha256} label="构建校验值" /></dd></div>
                   <div><dt>使用的模型</dt><dd><code>{current.model_ref}</code></dd></div>
                   <div><dt>使用的提示词</dt><dd><code>{current.prompt_ref}</code></dd></div>
                   <div><dt>工具配置</dt><dd><code>{current.tool_ref}</code></dd></div>
@@ -120,6 +150,6 @@ export function ProjectRegistry({ onLocalDraft }: { onLocalDraft: (target: Local
           )}
         </div>
       )}
-    </section>
+    </>
   )
 }

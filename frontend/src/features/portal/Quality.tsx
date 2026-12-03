@@ -2,7 +2,9 @@ import { Link, useNavigate } from 'react-router'
 import { useRef, useState, type ReactNode } from 'react'
 import type { CaseJudgment, ExperimentComparison, FrozenSource } from '@/api/client'
 import { ProjectRequestError } from '@/api/client'
+import { LoginLink } from '../auth/SessionAccess'
 import { MovingMark } from './Motion'
+import { staggerRow } from './staggerRows'
 import { ArrowDownRight, ArrowRight, ArrowUpRight, BookOpen, ChevronDown, ChevronLeft, ChevronRight, FileText, ListFilter, PanelRight, Search, X } from 'lucide-react'
 import { findSource, sourceLabel, versionName } from './recordLabels'
 import { cases, Empty, href, Modal, Status, useEscape, useNarrow, type Row } from './shared'
@@ -41,7 +43,7 @@ export function QualityAnswer({ value, label, name, result, details }: {
   value: string; label: string; name?: string; result: (typeof judgmentLabels)[keyof typeof judgmentLabels]
   details?: ReactNode
 }) {
-  const amount = value.match(/^([+\-]?\d[\d,.]*)\s+(亿元|万元|元)$/)
+  const amount = value.match(/^([+-]?\d[\d,.]*)\s+(亿元|万元|元)$/)
   return <div className={'answer ' + (result === '未通过' ? 'miss' : '')}
     data-long={value.length > 160 || value.includes('\n') || undefined}>
     <span>{label}{name && <small>{name}</small>}</span>
@@ -94,7 +96,7 @@ export function QualityActionError({ error, action }: { error: Error; action: st
   if (error instanceof ProjectRequestError) {
     if (error.status === 401 || error.status === 403) {
       return <p className="failure-msg" role="alert">
-        请先验证本地操作者身份。 <a className="text-link" href="/registry-access">验证身份</a>
+        请登录后继续操作。 <LoginLink className="text-link" />
       </p>
     }
     if (error.status === 404) message = '所选记录不存在或无权访问，请刷新后核对。'
@@ -234,7 +236,9 @@ export function QualityTable<T extends QualityRow>({ rows: allRows, detail, to, 
               <th scope="col" aria-label="查看详情" />
             </tr>
           </thead>
-          <tbody>{rows.map(row => <tr key={row.id} className={selected?.id === row.id ? 'selected' : ''} onClick={e => { if (!(e.target as HTMLElement).closest('a')) e.currentTarget.querySelector('a')?.click() }}>
+          <tbody key={comparison ? JSON.stringify([filter, query]) : undefined}>{rows.map((row, index) => <tr
+            key={row.id} {...(comparison && staggerRow(index))} className={selected?.id === row.id ? 'selected' : ''}
+            onClick={e => { if (!(e.target as HTMLElement).closest('a')) e.currentTarget.querySelector('a')?.click() }}>
             <td>
               <Link to={to(row.id)} aria-current={selected?.id === row.id ? 'true' : undefined} onClick={e => { lastTrigger.current = e.currentTarget }}>
                 <b>{row.title}</b>

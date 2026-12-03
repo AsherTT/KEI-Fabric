@@ -1,8 +1,9 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useLayoutEffect, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowUpRight, BookOpen, Braces, CircleDot, FileText, Layers3, Network, Sheet, SquareCheck } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
-import { listExperiments, readComparison, type CaseJudgment, type ExperimentComparison, type FrozenSource } from '@/api/client'
+import { listExperiments, readComparison, workspaceCacheTimes, type CaseJudgment, type ExperimentComparison, type FrozenSource } from '@/api/client'
+import { CopyValue } from '@/components/CopyButton'
 import { LineageGraph, SampleFields, type LineageNode, type LineageNodeId } from './AssetViews'
 import { AttemptEvidence } from './AttemptEvidence'
 import { RegistryFailure } from './ProjectRegistry'
@@ -14,6 +15,7 @@ import { catalogLink, experimentHref, Modal, Status, views, type ExperimentRoute
 const tabs = [['quality', SquareCheck], ['schema', Sheet], ['lineage', Network]] as const
 const methods = { amount: '换算金额', citation_page: '核对原文页码', refusal: '核对是否说明资料不足' } as const
 const changes = { regressed: '由对变错', fixed: '已修复', unjudged: '未判定' } as const
+export const comparisonPageTitle = '改动对比 | KEI Fabric'
 
 const pageLabel = (page: number) => `第 ${page} 页`
 
@@ -25,16 +27,16 @@ function ExperimentDirectory({ project }: { project: string }) {
   const catalog = useQuery({
     queryKey: ['project-experiments', project],
     queryFn: ({ signal }) => listExperiments(project, signal),
-    gcTime: 0,
+    ...workspaceCacheTimes,
   })
-  useEffect(() => { document.title = '改动对比 | KEI Fabric' }, [])
+  useLayoutEffect(() => { document.title = comparisonPageTitle }, [])
   const names = distinctRecordLabels(catalog.data?.map(experiment => experiment.title) ?? [])
   return <section className="standalone motion-page experiment-directory">
     <header>
       <h1>改动对比</h1>
       <Link className="text-link" to={catalogLink(project)}>返回项目目录</Link>
     </header>
-    {catalog.isFetching && <p role="status">正在读取对比记录…</p>}
+    {catalog.isPending && <p role="status">正在读取对比记录…</p>}
     {catalog.isError && <RegistryFailure error={catalog.error} retry={() => void catalog.refetch()}
       unavailable="暂时无法读取对比记录。" />}
     {catalog.isSuccess && catalog.data.length === 0 && <p role="status">这个项目还没有对比记录。</p>}
@@ -53,11 +55,12 @@ function ReadComparison({ route }: { route: ExperimentRoute }) {
   const comparison = useQuery({
     queryKey: ['experiment-comparison', project, id],
     queryFn: ({ signal }) => readComparison(project, id, signal),
-    gcTime: 0,
+    ...workspaceCacheTimes,
   })
   const title = comparison.isSuccess ? comparison.data.manifest.suite.title : undefined
-  useEffect(() => {
-    document.title = title ? title + ' · 改动对比 | KEI Fabric' : '改动对比 | KEI Fabric'
+  useLayoutEffect(() => {
+    document.title = title ? title + ' · ' + comparisonPageTitle : comparisonPageTitle
+    return () => { document.title = comparisonPageTitle }
   }, [title])
   const directory = <Link className="text-link" to={experimentHref(project)}>返回改动对比</Link>
   if (!comparison.isSuccess) {
@@ -145,8 +148,8 @@ function Comparison({ route, data, directory, refreshing, refresh }: {
       <summary>技术记录</summary>
       <dl className="registry-version">
         <div><dt>登记编号</dt><dd><code>{version.id}</code></dd></div>
-        <div><dt>代码提交</dt><dd><code>{version.source_commit}</code></dd></div>
-        <div><dt>构建校验值</dt><dd><code>{version.build_sha256}</code></dd></div>
+        <div><dt>代码提交</dt><dd><CopyValue value={version.source_commit} label="代码提交" /></dd></div>
+        <div><dt>构建校验值</dt><dd><CopyValue value={version.build_sha256} label="构建校验值" /></dd></div>
         <div><dt>资料引用</dt><dd><code>{version.source_ref}</code></dd></div>
       </dl>
     </details>
@@ -167,7 +170,7 @@ function Comparison({ route, data, directory, refreshing, refresh }: {
         <div><dt>对比记录编号</dt><dd><code>{id}</code></dd></div>
         <div><dt>评测集记录</dt><dd><code>{suite.suite_id} / {suite.version_id}</code></dd></div>
         <div><dt>评分规则记录</dt><dd><code>{suite.rule.id} / {suite.rule.version_id}</code></dd></div>
-        <div><dt>清单校验值</dt><dd><code>{digest}</code></dd></div>
+        <div><dt>清单校验值</dt><dd><CopyValue value={digest} label="清单校验值" /></dd></div>
       </dl>
     </details>
     <div className="tabbar">
@@ -214,7 +217,7 @@ function Comparison({ route, data, directory, refreshing, refresh }: {
           <summary>技术记录</summary>
           <dl>
             <div><dt>资料记录</dt><dd><code>{source.source_id} / {source.version_id}</code></dd></div>
-            <div><dt>摘录校验值</dt><dd><code>{source.sha256}</code></dd></div>
+            <div><dt>摘录校验值</dt><dd><CopyValue value={source.sha256} label="摘录校验值" /></dd></div>
           </dl>
         </details>
         {view !== 'lineage' && <Link className="text-link" to={experimentHref(project, id, 'lineage', 'source')}

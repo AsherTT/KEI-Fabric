@@ -2,10 +2,11 @@
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints
 from sqlalchemy import (
     CheckConstraint,
     Column,
+    DateTime,
     ForeignKey,
     ForeignKeyConstraint,
     MetaData,
@@ -13,6 +14,7 @@ from sqlalchemy import (
     Table,
     and_,
     case,
+    func,
     select,
 )
 from sqlalchemy.dialects.postgresql import insert
@@ -30,6 +32,8 @@ memberships = Table(
     metadata,
     Column("project_id", ForeignKey("projects.id"), primary_key=True),
     Column("subject", String(64), primary_key=True),
+    Column("role", String(24), nullable=False, server_default="member"),
+    CheckConstraint("role IN ('readonly','member','admin')", name="ck_project_memberships_role"),
 )
 environments = Table(
     "project_environments",
@@ -63,6 +67,7 @@ versions = Table(
     Column("source_ref", String(180), nullable=False),
     Column("entry_ref", String(240), nullable=False),
     Column("credential_ref", String(120), nullable=True),
+    Column("created_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
     ForeignKeyConstraint(("project_id", "agent_id"), ("agents.project_id", "agents.id")),
     ForeignKeyConstraint(
         ("project_id", "environment_id"),
@@ -103,6 +108,7 @@ class VersionInfo(ProjectInfo):
     prompt_ref: Ref
     tool_ref: Ref
     source_ref: Ref
+    created_at: AwareDatetime | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class ProjectVersion(VersionInfo):
@@ -139,7 +145,11 @@ def add_record(connection: Connection, table: Table, values: dict) -> None:
     )
     if connection.execute(statement).first() is not None:
         return
-    current = connection.execute(select(table).where(*keys)).mappings().one()
+    # Compare the submitted identity. Server-generated fields (e.g. role and time)
+    # belong to the stored row and may legitimately differ on a later enrollment.
+    current = (
+        connection.execute(select(*(table.c[key] for key in values)).where(*keys)).mappings().one()
+    )
     if dict(current) != values:
         raise EnrollmentConflict(f"{table.name}: 已有 ID 的登记内容不一致")
 
@@ -162,7 +172,7 @@ def enroll(engine: Engine, enrollment: Enrollment) -> None:
             versions,
             {
                 "project_id": project_id,
-                **version.model_dump(),
+                **version.model_dump(exclude_none=True),
                 "entry_ref": enrollment.entry_ref,
                 "credential_ref": enrollment.credential_ref,
             },
@@ -181,9 +191,52 @@ def local_run_available():
     )
 
 
-def list_projects(connection: Connection, subject: str) -> list[ProjectInfo]:
-    rows = connection.execute(permitted_projects(subject).order_by(projects.c.id)).mappings()
-    return [ProjectInfo.model_validate(item) for item in rows]
+ProjectSort = Literal["id", "-id", "name", "-name"]
+
+
+def read_page(
+    connection: Connection,
+    query,
+    model,
+    limit: int | None,
+    offset: int,
+    sort: str,
+    *,
+    with_total: bool,
+    sort_columns=None,
+):
+    columns = query.selected_columns
+    field = sort.removeprefix("-")
+    order = [(sort_columns or {}).get(field, columns[field])]
+    if field != "id":
+        order.append(columns.id)
+    if sort.startswith("-"):
+        order = [column.desc() for column in order]
+    rows = connection.execute(query.order_by(*order).limit(limit).offset(offset)).mappings()
+    items = [model.model_validate(row) for row in rows]
+    if with_total:
+        return items, connection.scalar(select(func.count()).select_from(query.subquery()))
+    return items
+
+
+def list_projects(
+    connection: Connection,
+    subject: str,
+    limit=None,
+    offset=0,
+    sort: ProjectSort = "id",
+    *,
+    with_total=False,
+):
+    return read_page(
+        connection,
+        permitted_projects(subject),
+        ProjectInfo,
+        limit,
+        offset,
+        sort,
+        with_total=with_total,
+    )
 
 
 def get_project(connection: Connection, subject: str, project_id: str) -> ProjectDetail | None:
@@ -204,7 +257,9 @@ def get_project(connection: Connection, subject: str, project_id: str) -> Projec
     ).mappings()
     visible_versions = connection.execute(
         select(
-            *(versions.c[field] for field in VersionInfo.model_fields),
+            *(versions.c[field] for field in VersionInfo.model_fields if field != "created_at"),
+            # 0001–0008 have no creation timestamp. Return it only when physically present.
+            func.to_jsonb(versions.table_valued()).op("->>")("created_at").label("created_at"),
             case((local_run_available(), True)).label("local_run_available"),
         )
         .where(versions.c.project_id == project_id)

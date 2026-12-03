@@ -30,7 +30,7 @@ from kei_hub.modules.experiments import (
     SourceLocation,
     get_experiment,
 )
-from kei_hub.modules.projects import Key, Record, add_record, metadata
+from kei_hub.modules.projects import Key, Record, VersionInfo, add_record, metadata
 
 output_attempts = Table(
     "evaluation_output_attempts",
@@ -96,6 +96,10 @@ class JudgmentCounts(Record):
 
 
 class ExperimentComparison(FrozenExperiment):
+    candidate_version_id: Key | None = Field(default=None, exclude_if=lambda value: value is None)
+    available_candidates: list[VersionInfo] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     baseline_counts: JudgmentCounts
     candidate_counts: JudgmentCounts
     regressions: int
@@ -105,9 +109,10 @@ class ExperimentComparison(FrozenExperiment):
 
 
 def require_output_target(manifest: ExperimentManifest, version_id: str, case_id: str) -> None:
-    if version_id not in (manifest.baseline.id, manifest.candidate.id) or all(
-        case.id != case_id for case in manifest.suite.cases
-    ):
+    if version_id not in {
+        manifest.baseline.id,
+        *(v.id for v in manifest.candidate_versions),
+    } or all(case.id != case_id for case in manifest.suite.cases):
         raise EvaluationNotFound
 
 
@@ -198,15 +203,26 @@ def _counts(judgments: list[CaseJudgment]) -> JudgmentCounts:
 
 
 def compare_experiment(
-    connection: Connection, subject: str, project_id: str, experiment_id: UUID
+    connection: Connection,
+    subject: str,
+    project_id: str,
+    experiment_id: UUID,
+    candidate_version_id: str | None = None,
 ) -> ExperimentComparison:
     frozen = get_experiment(connection, subject, project_id, experiment_id)
     manifest = frozen.manifest
+    selected = candidate_version_id or manifest.candidate.id
+    if all(version.id != selected for version in manifest.candidate_versions):
+        raise EvaluationNotFound
     attempt = output_attempts.c
     latest = connection.execute(
         select(attempt.version_id, attempt.case_id, attempt.attempt, attempt.output)
         .ext(distinct_on(attempt.version_id, attempt.case_id))
-        .where(attempt.project_id == project_id, attempt.experiment_id == experiment_id)
+        .where(
+            attempt.project_id == project_id,
+            attempt.experiment_id == experiment_id,
+            attempt.version_id.in_((manifest.baseline.id, selected)),
+        )
         .order_by(attempt.version_id, attempt.case_id, attempt.attempt.desc())
     ).mappings()
     by_pair = {
@@ -221,7 +237,7 @@ def compare_experiment(
     for case in manifest.suite.cases:
         method = methods[case.criterion_id]
         baseline = judge_case(case, method, by_pair.get((manifest.baseline.id, case.id)))
-        candidate = judge_case(case, method, by_pair.get((manifest.candidate.id, case.id)))
+        candidate = judge_case(case, method, by_pair.get((selected, case.id)))
         change = _change(baseline.status, candidate.status)
         comparisons.append(
             CaseComparison(
@@ -234,6 +250,8 @@ def compare_experiment(
         if case.critical and change == "regressed":
             critical_regressions += 1
     return ExperimentComparison(
+        available_candidates=manifest.candidates,
+        candidate_version_id=selected if manifest.candidates else None,
         manifest=manifest,
         manifest_sha256=frozen.manifest_sha256,
         baseline_counts=_counts([row.baseline for row in comparisons]),

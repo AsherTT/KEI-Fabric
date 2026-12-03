@@ -39,6 +39,7 @@ from kei_hub.modules.projects import (
     metadata,
     permitted_projects,
     projects,
+    read_page,
     versions,
 )
 
@@ -205,17 +206,25 @@ def get_run(connection: Connection, subject: str, project_id: str, run_id: UUID)
     return _run_view(row)
 
 
-def list_runs(connection: Connection, subject: str, project_id: str) -> list[RunSummary]:
-    permitted = permitted_projects(subject).where(projects.c.id == project_id).subquery()
-    rows = connection.execute(
-        select(*(runs.c[field] for field in RunSummary.model_fields))
-        .select_from(permitted.outerjoin(runs, runs.c.project_id == permitted.c.id))
-        .order_by(runs.c.created_at.desc(), runs.c.id.desc())
-        .limit(RUN_HISTORY_LIMIT)
-    ).mappings().all()
-    if not rows:
+RunSort = Literal["id", "-id", "created_at", "-created_at", "status", "-status"]
+
+
+def list_runs(
+    connection: Connection,
+    subject: str,
+    project_id: str,
+    limit=RUN_HISTORY_LIMIT,
+    offset=0,
+    sort: RunSort = "-created_at",
+    *,
+    with_total=False,
+):
+    if not connection.scalar(select(_can_read(subject, project_id))):
         raise RunNotFound
-    return [RunSummary.model_validate(row) for row in rows if row["id"] is not None]
+    query = select(*(runs.c[field] for field in RunSummary.model_fields)).where(
+        runs.c.project_id == project_id
+    )
+    return read_page(connection, query, RunSummary, limit, offset, sort, with_total=with_total)
 
 
 def get_run_record(connection: Connection, subject: str, project_id: str, run_id: UUID) -> RunRecord:

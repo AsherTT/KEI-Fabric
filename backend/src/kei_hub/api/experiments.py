@@ -7,7 +7,17 @@ from fastapi import APIRouter, HTTPException, Response
 from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 
-from kei_hub.api.projects import Operator, Registry, no_store
+from kei_hub.api.projects import (
+    CodedError,
+    Limit,
+    Offset,
+    Operator,
+    Registry,
+    no_store,
+    page_responses,
+    project_transaction,
+    write_responses,
+)
 from kei_hub.modules.attempt_evidence import (
     AttemptEvidence,
     AttemptReference,
@@ -27,6 +37,7 @@ from kei_hub.modules.experiment_comparison import (
 from kei_hub.modules.experiments import (
     EvaluationNotFound,
     ExperimentRequest,
+    ExperimentSort,
     ExperimentSummary,
     FrozenExperiment,
     ManifestIntegrityError,
@@ -47,6 +58,7 @@ from kei_hub.modules.issues import (
     RetestDecision,
     RetestRequest,
     RetestSubmission,
+    UnlinkedIssue,
     create_issue,
     create_retest,
     decide_retest,
@@ -71,24 +83,32 @@ output_path = experiment_path + "/outputs/{version_id}/{case_id}/{attempt}"
 
 
 @contextmanager
-def _transaction(operator: Registry, response: Response):
-    response.headers.update(no_store)
+def _transaction(operator: Registry, response: Response, write_project=None, *, snapshot=False):
     try:
-        with operator.engine.begin() as connection:
+        with project_transaction(
+            operator, response, write_project, snapshot=snapshot
+        ) as connection:
             yield connection
     except EvaluationNotFound:
         raise HTTPException(404, "题本、实验或登记版本不存在或无权访问", headers=no_store) from None
     except DiagnosisNotApplicable:
-        raise HTTPException(409, "请选择当前退化的候选尝试", headers=no_store) from None
+        raise CodedError(409, "DIAGNOSIS_NOT_APPLICABLE", "请选择当前退化的候选尝试") from None
     except QualityActionConflict as exc:
-        raise HTTPException(409, str(exc), headers=no_store) from None
+        raise CodedError(409, exc.code, str(exc)) from None
     except EnrollmentConflict:
-        raise HTTPException(409, "该编号已固定其他内容，请使用新编号", headers=no_store) from None
+        raise CodedError(
+            409, "IDEMPOTENCY_CONFLICT", "该编号已固定其他内容，请使用新编号"
+        ) from None
     except (ManifestIntegrityError, SQLAlchemyError, ValidationError):
         raise HTTPException(503, "评测记录暂不可用", headers=no_store) from None
 
 
-@router.put(suite_version_path, response_model=SuiteVersion, operation_id="publishSuiteVersion")
+@router.put(
+    suite_version_path,
+    response_model=SuiteVersion,
+    operation_id="publishSuiteVersion",
+    responses=write_responses,
+)
 def publish_suite_version(
     project_id: Key,
     suite_id: Key,
@@ -97,7 +117,7 @@ def publish_suite_version(
     operator: Operator,
     response: Response,
 ) -> SuiteVersion:
-    with _transaction(operator, response) as connection:
+    with _transaction(operator, response, project_id) as connection:
         return publish_suite(connection, operator.subject, project_id, suite_id, version_id, body)
 
 
@@ -118,6 +138,7 @@ def read_suite_version(
     response_model=FrozenExperiment,
     status_code=201,
     operation_id="freezeExperiment",
+    responses=write_responses,
 )
 def create_experiment(
     project_id: Key,
@@ -125,16 +146,25 @@ def create_experiment(
     operator: Operator,
     response: Response,
 ) -> FrozenExperiment:
-    with _transaction(operator, response) as connection:
+    with _transaction(operator, response, project_id) as connection:
         return freeze_experiment(connection, operator.subject, project_id, body)
 
 
-@router.get("/experiments", operation_id="listExperiments")
+@router.get("/experiments", operation_id="listExperiments", responses=page_responses)
 def read_experiments(
-    project_id: Key, operator: Operator, response: Response
+    project_id: Key,
+    operator: Operator,
+    response: Response,
+    limit: Limit | None = None,
+    offset: Offset = 0,
+    sort: ExperimentSort = "id",
 ) -> list[ExperimentSummary]:
-    with _transaction(operator, response) as connection:
-        return list_experiments(connection, operator.subject, project_id)
+    with _transaction(operator, response, snapshot=True) as connection:
+        items, total = list_experiments(
+            connection, operator.subject, project_id, limit, offset, sort, with_total=True
+        )
+        response.headers["X-Total-Count"] = str(total)
+        return items
 
 
 @router.get(experiment_path, response_model=FrozenExperiment, operation_id="getExperiment")
@@ -151,6 +181,7 @@ def read_experiment(
 @router.put(
     output_path,
     operation_id="saveExperimentOutput",
+    responses=write_responses,
 )
 def save_experiment_output(
     project_id: Key,
@@ -162,7 +193,7 @@ def save_experiment_output(
     operator: Operator,
     response: Response,
 ) -> OutputAttempt:
-    with _transaction(operator, response) as connection:
+    with _transaction(operator, response, project_id) as connection:
         return save_attempt(
             connection,
             operator.subject,
@@ -176,14 +207,23 @@ def save_experiment_output(
 
 @router.get(experiment_path + "/comparison", operation_id="compareExperiment")
 def read_experiment_comparison(
-    project_id: Key, experiment_id: UUID, operator: Operator, response: Response
+    project_id: Key,
+    experiment_id: UUID,
+    operator: Operator,
+    response: Response,
+    candidate_version_id: Key | None = None,
 ) -> ExperimentComparison:
     with _transaction(operator, response) as connection:
-        return compare_experiment(connection, operator.subject, project_id, experiment_id)
+        return compare_experiment(
+            connection, operator.subject, project_id, experiment_id, candidate_version_id
+        )
 
 
 @router.put(
-    output_path + "/evidence", response_model=AvailableEvidence, operation_id="saveAttemptEvidence"
+    output_path + "/evidence",
+    response_model=AvailableEvidence,
+    operation_id="saveAttemptEvidence",
+    responses=write_responses,
 )
 def publish_attempt_evidence(
     project_id: Key,
@@ -196,7 +236,7 @@ def publish_attempt_evidence(
     response: Response,
 ) -> AvailableEvidence:
     target = AttemptReference(project_id, experiment_id, version_id, case_id, attempt)
-    with _transaction(operator, response) as connection:
+    with _transaction(operator, response, project_id) as connection:
         return record_evidence(connection, operator.subject, target, body)
 
 
@@ -226,7 +266,11 @@ def read_case_workflow(
 
 
 @router.post(
-    "/diagnoses", response_model=Diagnosis, status_code=202, operation_id="submitDiagnosis"
+    "/diagnoses",
+    response_model=Diagnosis,
+    status_code=202,
+    operation_id="submitDiagnosis",
+    responses=write_responses,
 )
 def create_diagnosis(
     project_id: Key, body: DiagnosisSubmission, operator: Operator, response: Response
@@ -236,8 +280,10 @@ def create_diagnosis(
         f"diagnosis:{body.version_id}:{body.case_id}:{body.attempt}:{body.max_rechecks}",
     )
     request = DiagnosisRequest(id=request_id, **body.model_dump(exclude={"id"}))
-    with _transaction(operator, response) as connection:
-        return submit_diagnosis(connection, operator.subject, project_id, request)
+    with _transaction(operator, response, project_id) as connection:
+        return submit_diagnosis(
+            connection, subject=operator.subject, project_id=project_id, body=request
+        )
 
 
 @router.get("/diagnoses/{diagnosis_id}", response_model=Diagnosis, operation_id="getDiagnosis")
@@ -245,19 +291,29 @@ def read_diagnosis(
     project_id: Key, diagnosis_id: UUID, operator: Operator, response: Response
 ) -> Diagnosis:
     with _transaction(operator, response) as connection:
-        return get_diagnosis(connection, operator.subject, project_id, diagnosis_id)
+        return get_diagnosis(
+            connection, subject=operator.subject, project_id=project_id, diagnosis_id=diagnosis_id
+        )
 
 
-@router.post("/issues", response_model=Issue, status_code=201, operation_id="openEvaluationIssue")
+@router.post(
+    "/issues",
+    response_model=Issue,
+    status_code=201,
+    operation_id="openEvaluationIssue",
+    responses=write_responses,
+)
 def open_issue(
     project_id: Key, body: IssueRequest, operator: Operator, response: Response
 ) -> Issue:
-    with _transaction(operator, response) as connection:
+    with _transaction(operator, response, project_id) as connection:
         return create_issue(connection, operator.subject, project_id, body)
 
 
-@router.get("/issues/{issue_id}", response_model=Issue, operation_id="getEvaluationIssue")
-def read_issue(project_id: Key, issue_id: UUID, operator: Operator, response: Response) -> Issue:
+@router.get("/issues/{issue_id}", operation_id="getEvaluationIssue")
+def read_issue(
+    project_id: Key, issue_id: UUID, operator: Operator, response: Response
+) -> Issue | UnlinkedIssue:
     with _transaction(operator, response) as connection:
         return get_issue(connection, operator.subject, project_id, issue_id)
 
@@ -267,6 +323,7 @@ def read_issue(project_id: Key, issue_id: UUID, operator: Operator, response: Re
     response_model=Retest,
     status_code=201,
     operation_id="openIssueRetest",
+    responses=write_responses,
 )
 def open_retest(
     project_id: Key, issue_id: UUID, body: RetestSubmission, operator: Operator, response: Response
@@ -275,7 +332,7 @@ def open_retest(
         issue_id, f"retest:{body.repair_version_id}:{body.control_case_id}"
     )
     request = RetestRequest(id=request_id, **body.model_dump(exclude={"id"}))
-    with _transaction(operator, response) as connection:
+    with _transaction(operator, response, project_id) as connection:
         return create_retest(connection, operator.subject, project_id, issue_id, request)
 
 
@@ -293,6 +350,7 @@ def read_retest(
     "/issues/{issue_id}/retests/{retest_id}/decision",
     response_model=Retest,
     operation_id="recordRetestDecision",
+    responses=write_responses,
 )
 def record_decision(
     project_id: Key,
@@ -302,5 +360,5 @@ def record_decision(
     operator: Operator,
     response: Response,
 ) -> Retest:
-    with _transaction(operator, response) as connection:
+    with _transaction(operator, response, project_id) as connection:
         return decide_retest(connection, operator.subject, project_id, issue_id, retest_id, body)

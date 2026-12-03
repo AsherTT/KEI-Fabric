@@ -4,6 +4,74 @@
  */
 
 export interface paths {
+    "/api/v1/auth/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Register */
+        post: operations["registerUser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Login */
+        post: operations["loginUser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Logout */
+        post: operations["logoutUser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Me */
+        get: operations["getCurrentUser"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects": {
         parameters: {
             query?: never;
@@ -398,6 +466,32 @@ export interface components {
             /** Steps */
             steps: components["schemas"]["ExecutionStep"][];
         };
+        /** AuthError */
+        AuthError: {
+            /** Detail */
+            detail: string;
+        };
+        /** AuthUser */
+        AuthUser: {
+            /** Id */
+            id: string;
+            /** Subject */
+            subject: string;
+            /** Email */
+            email: string;
+            /** Display Name */
+            display_name: string;
+            /**
+             * Default Role
+             * @enum {string}
+             */
+            default_role: "readonly" | "member" | "admin";
+            /**
+             * Auth Method
+             * @enum {string}
+             */
+            auth_method: "cookie" | "basic";
+        };
         /** AvailableEvidence */
         AvailableEvidence: {
             /**
@@ -440,6 +534,13 @@ export interface components {
             /** Assignees */
             assignees?: string[];
         };
+        /** CodedErrorDetail */
+        CodedErrorDetail: {
+            /** Detail */
+            detail: string;
+            /** Code */
+            code: string;
+        };
         /** Criterion */
         Criterion: {
             /** Id */
@@ -448,6 +549,12 @@ export interface components {
             condition: string;
             /** Method */
             method?: ("amount" | "citation_page" | "refusal") | null;
+        };
+        /** CurrentUser */
+        CurrentUser: {
+            /** Authenticated */
+            authenticated: boolean;
+            user: components["schemas"]["AuthUser"] | null;
         };
         /** Diagnosis */
         Diagnosis: {
@@ -474,6 +581,8 @@ export interface components {
             max_rechecks: number;
             /** Project Id */
             project_id: string;
+            /** Submitted By */
+            submitted_by?: string | null;
             /**
              * State
              * @enum {string}
@@ -543,6 +652,11 @@ export interface components {
              */
             max_rechecks: number;
         };
+        /** ErrorDetail */
+        ErrorDetail: {
+            /** Detail */
+            detail: string;
+        };
         /** EvaluationCase */
         EvaluationCase: {
             /** Id */
@@ -588,6 +702,10 @@ export interface components {
             manifest: components["schemas"]["ExperimentManifest"];
             /** Manifest Sha256 */
             manifest_sha256: string;
+            /** Candidate Version Id */
+            candidate_version_id?: string | null;
+            /** Available Candidates */
+            available_candidates?: components["schemas"]["VersionInfo"][] | null;
             baseline_counts: components["schemas"]["JudgmentCounts"];
             candidate_counts: components["schemas"]["JudgmentCounts"];
             /** Regressions */
@@ -604,9 +722,9 @@ export interface components {
             /**
              * Schema Version
              * @default 1
-             * @constant
+             * @enum {integer}
              */
-            schema_version: 1;
+            schema_version: 1 | 2;
             /**
              * Id
              * Format: uuid
@@ -622,6 +740,8 @@ export interface components {
             suite: components["schemas"]["SuiteVersion"];
             baseline: components["schemas"]["VersionInfo"];
             candidate: components["schemas"]["VersionInfo"];
+            /** Candidates */
+            candidates?: components["schemas"]["VersionInfo"][] | null;
         };
         /** ExperimentRequest */
         ExperimentRequest: {
@@ -639,7 +759,9 @@ export interface components {
             /** Baseline Version Id */
             baseline_version_id: string;
             /** Candidate Version Id */
-            candidate_version_id: string;
+            candidate_version_id?: string | null;
+            /** Candidate Version Ids */
+            candidate_version_ids?: string[] | null;
             /**
              * As Of
              * Format: date-time
@@ -716,6 +838,11 @@ export interface components {
              * @enum {string}
              */
             state: "open" | "verified";
+            /**
+             * Diagnosis Id
+             * Format: uuid
+             */
+            diagnosis_id: string;
             diagnosis: components["schemas"]["Diagnosis"];
         };
         /** IssueRequest */
@@ -740,6 +867,16 @@ export interface components {
             failed: number;
             /** Unjudged */
             unjudged: number;
+        };
+        /** LoginRequest */
+        LoginRequest: {
+            /** Email */
+            email: string;
+            /**
+             * Password
+             * Format: password
+             */
+            password: string;
         };
         /** MissingOutput */
         MissingOutput: {
@@ -808,6 +945,8 @@ export interface components {
             tool_ref: string;
             /** Source Ref */
             source_ref: string;
+            /** Created At */
+            created_at?: string | null;
             /** Local Run Available */
             local_run_available?: true | null;
         };
@@ -827,6 +966,18 @@ export interface components {
              * Format: date-time
              */
             decided_at: string;
+        };
+        /** RegisterRequest */
+        RegisterRequest: {
+            /** Email */
+            email: string;
+            /**
+             * Password
+             * Format: password
+             */
+            password: string;
+            /** Display Name */
+            display_name: string;
         };
         /** Retest */
         Retest: {
@@ -1110,6 +1261,34 @@ export interface components {
              */
             status: "missing" | "damaged";
         };
+        /** UnlinkedIssue */
+        UnlinkedIssue: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Project Id */
+            project_id: string;
+            /** Assignee */
+            assignee: string;
+            /** Opened By */
+            opened_by: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "open" | "verified";
+            /** Diagnosis Id */
+            diagnosis_id?: null;
+            /** Diagnosis */
+            diagnosis?: null;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -1150,6 +1329,8 @@ export interface components {
             tool_ref: string;
             /** Source Ref */
             source_ref: string;
+            /** Created At */
+            created_at?: string | null;
         };
     };
     responses: never;
@@ -1160,7 +1341,163 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    listProjects: {
+    registerUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthUser"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedErrorDetail"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthError"];
+                };
+            };
+        };
+    };
+    loginUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthUser"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthError"];
+                };
+            };
+        };
+    };
+    logoutUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthError"];
+                };
+            };
+        };
+    };
+    getCurrentUser: {
         parameters: {
             query?: never;
             header?: never;
@@ -1175,7 +1512,50 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/json": components["schemas"]["CurrentUser"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthError"];
+                };
+            };
+        };
+    };
+    listProjects: {
+        parameters: {
+            query?: {
+                limit?: number | null;
+                offset?: number;
+                sort?: "id" | "-id" | "name" | "-name";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    "X-Total-Count"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
                     "application/json": components["schemas"]["ProjectInfo"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1213,7 +1593,11 @@ export interface operations {
     };
     listRuns: {
         parameters: {
-            query?: never;
+            query?: {
+                limit?: number;
+                offset?: number;
+                sort?: "id" | "-id" | "created_at" | "-created_at" | "status" | "-status";
+            };
             header?: never;
             path: {
                 project_id: string;
@@ -1225,6 +1609,7 @@ export interface operations {
             /** @description Successful Response */
             200: {
                 headers: {
+                    "X-Total-Count"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -1264,6 +1649,24 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RunView"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedErrorDetail"] | components["schemas"]["ErrorDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedErrorDetail"];
                 };
             };
             /** @description Validation Error */
@@ -1362,6 +1765,24 @@ export interface operations {
                     "application/json": components["schemas"]["RunView"];
                 };
             };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedErrorDetail"] | components["schemas"]["ErrorDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedErrorDetail"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -1432,6 +1853,24 @@ export interface operations {
                     "application/json": components["schemas"]["SuiteVersion"];
                 };
             };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedErrorDetail"] | components["schemas"]["ErrorDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedErrorDetail"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -1445,7 +1884,11 @@ export interface operations {
     };
     listExperiments: {
         parameters: {
-            query?: never;
+            query?: {
+                limit?: number | null;
+                offset?: number;
+                sort?: "id" | "-id" | "as_of" | "-as_of" | "title" | "-title";
+            };
             header?: never;
             path: {
                 project_id: string;
@@ -1457,6 +1900,7 @@ export interface operations {
             /** @description Successful Response */
             200: {
                 headers: {
+                    "X-Total-Count"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -1496,6 +1940,24 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FrozenExperiment"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedErrorDetail"] | components["schemas"]["ErrorDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedErrorDetail"];
                 };
             };
             /** @description Validation Error */
@@ -1569,6 +2031,24 @@ export interface operations {
                     "application/json": components["schemas"]["OutputAttempt"];
                 };
             };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedErrorDetail"] | components["schemas"]["ErrorDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedErrorDetail"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -1582,7 +2062,9 @@ export interface operations {
     };
     compareExperiment: {
         parameters: {
-            query?: never;
+            query?: {
+                candidate_version_id?: string | null;
+            };
             header?: never;
             path: {
                 project_id: string;
@@ -1675,6 +2157,24 @@ export interface operations {
                     "application/json": components["schemas"]["AvailableEvidence"];
                 };
             };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedErrorDetail"] | components["schemas"]["ErrorDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedErrorDetail"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -1741,6 +2241,24 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Diagnosis"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedErrorDetail"] | components["schemas"]["ErrorDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedErrorDetail"];
                 };
             };
             /** @description Validation Error */
@@ -1810,6 +2328,24 @@ export interface operations {
                     "application/json": components["schemas"]["Issue"];
                 };
             };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedErrorDetail"] | components["schemas"]["ErrorDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedErrorDetail"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -1839,7 +2375,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Issue"];
+                    "application/json": components["schemas"]["Issue"] | components["schemas"]["UnlinkedIssue"];
                 };
             };
             /** @description Validation Error */
@@ -1876,6 +2412,24 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Retest"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedErrorDetail"] | components["schemas"]["ErrorDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedErrorDetail"];
                 };
             };
             /** @description Validation Error */
@@ -1946,6 +2500,24 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Retest"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedErrorDetail"] | components["schemas"]["ErrorDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedErrorDetail"];
                 };
             };
             /** @description Validation Error */
