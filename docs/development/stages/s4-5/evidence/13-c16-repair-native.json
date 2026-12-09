@@ -1,0 +1,17 @@
+{
+  "actor": "codex-sol-s4-5-13-repair-c16",
+  "model_family": "gpt",
+  "session_id": "01a25008-410a-7e61-929b-b9b6b056ad2f",
+  "turn_id": "01a25008-41ca-7d21-ac8a-ab40b961db0b",
+  "model": "gpt-6.2-sol",
+  "effort": "max",
+  "rollout_path": "E:\\Codex存储\\Codex-cli\\dot-codex\\sessions\\2026\\12\\07\\rollout-2026-12-07T18-24-08-01a25008-410a-7e61-929b-b9b6b056ad2f.jsonl",
+  "session_meta_line": 1,
+  "session_meta_sha256": "090870fe31f37601cb7371eb7603cc1655e798cfb90589a03ddbbe68b2ee1bfc",
+  "turn_context_line": 10,
+  "turn_context_sha256": "c54cbf4898ce63188000be8c82e386caa736eb14642ff8b1eca1ffe553821876",
+  "dispatch_id": "ctx_5efac61ca463",
+  "task_id": "task_5c3f770d6411",
+  "terminal": "term_1d92f68d-13f5-4a41-9dba-8040613463a0",
+  "verified_at": "2026-12-07T18:24:45+08:00"
+}

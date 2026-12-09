@@ -1,0 +1,9 @@
+{
+  "decision": "replace_glm",
+  "stage": "S4.5",
+  "model_family": "deepseek",
+  "evidence": {
+    "path": "docs/development/stages/s4-1/user-direction.json",
+    "sha256": "20a09fb8791f200ef9efaee49b81d8e09850827dc48f4c87fd79cc755fdba877"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "actor": "deepseek-s4-5-wave01-independent",
+  "session_id": "b7a15872-042d-459f-9f57-1e50d0abc488",
+  "model_family": "deepseek",
+  "source": "host_record",
+  "evidence": {
+    "path": "docs/development/stages/s4-5/evidence/wave-01-deepseek-native.json",
+    "sha256": "4657f6bb44137cbe73833153e264b5556aca02a6df8aeb31ac52e84a5b2ba945"
+  }
+}

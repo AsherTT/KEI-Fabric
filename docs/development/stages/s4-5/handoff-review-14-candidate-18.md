@@ -1,0 +1,14 @@
+# 工作包 14 · 候选 18 只读技术复核（关闭 P1-1 四路并发反馈入池）
+
+本单对已冻结且完成 DeepSeek 独立复测的工作包 14 返修候选 `s4-5-candidate-18` 执行**只读技术复核**（在当前保留的独立原生 `gpt-6.2-sol / max` 复核会话 `01a25115-1ccf-7042-a144-18c4de84ec57` 第 2 轮中继续执行，与开发会话 `01a25008-410a-7e61-929b-b9b6b056ad2f` 严格独立）。本机 Run `run_1b66df764517`（Gemini 主控 `orca_session_id:97b93482-d3c7-4bb7-bfb6-e82a2278d78b`，第 4 代），`dev @ 74e36499efe26992eeb34789231b740d0a2218c2`。冻结清单 **246 项**，SHA-256 `7f5e7ad48dc2b2e09280da8422a3a3bcfae817e479a3d98cdd498a0ce615e067`（相对候选 17 仅变动 5 个文件；0025 迁移与 OpenAPI/TS 保持不变）。领取先运行 `./scripts/collaboration.ps1 context` 和 `check`。**产品工作树、冻结副本、开发及独验签署原件均严格只读**；全部隔离实跑与报告归档写入 `E:/Codex存储/KEI-Fabric-audits/scenario-library/backend-wave-11/technical-review-14-candidate-18/`。[阶段规格](spec.md) · [候选 17 退修裁定](<E:/Codex存储/KEI-Fabric-audits/scenario-library/backend-wave-11/14-candidate-17-need-fix.json>) · [候选 18 冻结记录](<E:/Codex存储/KEI-Fabric-audits/scenario-library/backend-wave-11/14-candidate-18-freeze.json>) · [开发自检](<E:/Codex存储/KEI-Fabric-audits/scenario-library/backend-wave-11/repair-14-candidate-18/developer-handoff.md>) · [独验复测报告](<E:/Codex存储/KEI-Fabric-audits/scenario-library/backend-wave-11/independent-14-candidate-18/report.md>) · [主控独验回读](<E:/Codex存储/KEI-Fabric-audits/scenario-library/backend-wave-11/14-candidate-18-independent-readback.json>)
+
+1. **5 项精确变更源码与契约复核**：通读相对候选 17 变动的全部 5 个文件（`backend/src/kei_hub/api/case_candidates.py`、`backend/src/kei_hub/api/experiments.py`、`backend/src/kei_hub/modules/case_candidates.py`、`backend/src/kei_hub/modules/experiments.py`、`backend/tests/test_case_candidates.py`），重点检查：
+   - **重试策略与快照一致性**：核对反馈入池最大重试次数调整及 `on_conflict_do_nothing` 在旧 `REPEATABLE READ` 快照下未见新行时的回滚重开逻辑，确认每次重试均在单一新 `REPEATABLE READ` 快照内完整执行角色检查、证据解析与写入，且无死锁、无脏写、无非预期的异常吞咽；核对其他写入口仍维持原重试上限与行为不变。
+   - **幂等、冲突与权限边界未回退**：核对同来源同内容并发重放、同来源改内容并发冲突（`409 IDEMPOTENCY_CONFLICT`）、不可见受保护记录冲突统一 `409` 且仅含 `code/detail`、以及受保护留出冻结前后各角色可见范围未因并发改动产生任何行为偏移。
+   - **迁移与契约不变性**：核对 `0025_case_candidates.py`、`frontend/openapi.json`（71 paths / 281 schemas / 85 operations）与 `frontend/src/api/generated.ts` 摘要与候选 17 逐字节一致。
+2. **隔离 PostgreSQL 正式 HTTP 定向复验**：在 `technical-review-14-candidate-18/` 使用本人候选 18 副本与隔离 PostgreSQL 实跑：
+   - **关闭 P1-1 验证（客户端零重试）**：复用或重建候选 17 的 12 轮普通四路并发与 4 轮锁同步四路并发（及 8 来源宽并发）用例，验证每轮首发全部返回 HTTP `201`、**0 次 `503`**、首次回读即单候选完整来源/授权/提交人/摘要，且 PostgreSQL 日志记录真实序列化冲突重试、0 死锁。
+   - **核心并发回归与原件交叉核验**：实测并发同内容重放、并发改内容 409、并发审批与候选 17 `0025` 停写备份回读兼容；核对 246 项冻结清单四方一致及 DeepSeek 复测报告与签署回执关键引用无失配。
+3. **独立裁定与归档**：给出明确 `PASS` 或 `NEED_FIX` 裁定（按 P0/P1/P2 分级），明确写明原 P1-1（及 P2-1）关闭结论。始末核对 246 项冻结清单与工作树只读未改、停清全部隔离进程并保护 `127.0.0.1:8187`。写入 `report.md`、`technical-review-receipt.json`（含本人原生会话/第 2 轮/模型与全部制品/引用 SHA-256）存入 `technical-review-14-candidate-18/`，经本 Dispatch 的 `worker_done` 回传主控。
+
+Placement: this machine (local), the user authorized independent GPT technical review for this project.

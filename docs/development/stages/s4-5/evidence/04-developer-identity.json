@@ -1,0 +1,10 @@
+{
+  "actor": "codex-sol-s4-5-backend-04",
+  "session_id": "01a24684-3370-7e91-9d5a-5e0afdea6589",
+  "model_family": "gpt",
+  "source": "host_record",
+  "evidence": {
+    "path": "docs/development/stages/s4-5/evidence/04-developer-native.json",
+    "sha256": "8aaf80af7e3cf5b6fb14fa1547ae7ee52255c8d7daf67eaa0f8a7544c5e17a25"
+  }
+}

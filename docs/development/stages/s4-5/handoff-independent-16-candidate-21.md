@@ -1,0 +1,19 @@
+# 工作包 16 · 候选 21 独立验收（项目切换与兼容演练）
+
+本单对已冻结的工作包 16 候选 `s4-5-candidate-21` 执行**独立验收**（全新原生 DeepSeek 会话；基线 `dev @ 74e36499efe26992eeb34789231b740d0a2218c2`，本机 Run `run_1b66df764517`，Gemini 主控 `orca_session_id:97b93482-d3c7-4bb7-bfb6-e82a2278d78b` 第 4 代）。冻结清单 **258 项**，SHA-256 `1440db36b0f36f72aa6c40dbb54a76c6a3c98ee34bb55529ea089699f3e0ce96`（相对候选 20 精确变更 26 个文件，迁移升至 `0027_project_cutover`，OpenAPI 为 86 paths / 334 schemas / 105 operations，完整保留既有 92 个操作）。领取先运行 `./scripts/collaboration.ps1 context` 和 `check`。**产品工作树、冻结副本与开发自检原件全程严格只读**；全部隔离实跑、截图与签署报告写入 `E:/Codex存储/KEI-Fabric-audits/scenario-library/backend-wave-13/independent-16-candidate-21/`，且**所有权威运行索引必须准确标注 `candidate=s4-5-candidate-21`、`work_package=16`**。[阶段规格](spec.md) · [工作包 16 工单](handoff-backend-16.md) · [候选 21 冻结记录](<E:/Codex存储/KEI-Fabric-audits/scenario-library/backend-wave-13/16-candidate-21-freeze.json>) · [开发自检交接](<E:/Codex存储/KEI-Fabric-audits/scenario-library/backend-wave-13/16/developer-handoff.md>) · [主控开发回读](<E:/Codex存储/KEI-Fabric-audits/scenario-library/backend-wave-13/16-candidate-21-developer-readback.json>)
+
+1. **清单、差异与加载源码核验**：
+   - 始末核对 `258` 项清单在产品工作树、`frozen-candidate-21/source` 与本人独立副本三方零差异；核对相对 `frozen-candidate-20` 精确为 26 个文件；记录隔离服务实际加载的源码指纹并与冻结副本比对一致。
+2. **隔离 PostgreSQL + 正式 HTTP 独立实测（双项目多角色合成数据）**：
+   - **切换配置、单一权威写入、开关回退与视图偏好**：验证未配置非试点项目默认 `legacy_only`（`enforce_single_writer=false`）行为不变；验证试点项目 `legacy_only → dual_read → scenario_primary` 切换及 `POST /cutover/rollback` 一键回退，实测过期版本 `409`、同键重放与改内容 `409 IDEMPOTENCY_CONFLICT`、真实并发 `40001` 重试（PG 日志留证、0 死锁）、不可变切换历史 `GET /cutover/transitions`；实测 `enforce_single_writer=true` 在 `authoritative_writer="scenario"` 时拦截旧写路径返回 `409 CUTOVER_WRITER_LOCKED` 而旧 `GET` 快照/报告/实验/问题/决定仍 `200`，在 `authoritative_writer="legacy"` 时拦截场景主写而场景只读与双读可读；实测只读成员与普通成员可将个人 `view-preference` 切回 `legacy` 而不改项目权威写入方，只读修改项目切换返回 `403`，跨项目返回 `404`。
+   - **在途工作关账与未决试跑结算**：实测存在活跃旧运行（`queued`/`running`）、场景执行批次（`exec_queued`/`exec_running`/`exec_cancelling`）或未结算配置试跑（`pending`/`unknown`）时切换权威写入被 `409 IN_FLIGHT_WORK_ACTIVE` 拦截；实测已固化 `unknown` 试跑经 `PUT/GET .../settlement` 登记结算凭据后原试跑回执与摘要保持不变；清零后切换成功并固化关账计数，同时核对未关闭 `evaluation_issues` 与待审 `evaluation_case_candidates` 在关账清单中的呈现与 `holdout_access` 权限过滤。
+   - **新旧报告双读比对**：覆盖 `matched`、`explained_delta`、`mismatch` 三类结果（含 v1 报告与旧实验选定用例对账新版 v2 报告），核对分母/结论/检查项/关联问题与决定及双侧冻结 SHA-256；验证幂等重放与改内容 `409`、只读 `POST 403 / GET 200`、跨项目 `404`、受保护留出冻结前后（含回读重查权限）严格隔离。
+   - **旧链接直达解析**：覆盖既有 Portal 评测（`workspace/prepare/plan/run/record/results/reasons`）、实验（`quality/schema/lineage`）、运行历史路径及对象参数，验证 `legacy_path`、`target_path`、`effective_path`（随项目模式与个人 `preferred_view` 变化）与 `api_read_path`；验证不存在、跨项目与未冻结受保护留出对象统一 `404`。
+   - **增量迁移 `0026 → 0027 → 0026 → 0027` 往返与停写备份恢复**：在 `0026` 预置老快照/权限/决定及工作包 06–15 对象并录基线 SHA-256；升级 `0027` 确认历史回读逐字节一致；完成切换、双读、试跑结算与回退后采集独立停写备份 `quiesced-cutover-0027.dump`；降级 `0026` 验证全部老快照、权限、问题与决定与基线逐字节一致；再升 `0027` 验证切换表洁净为空；另库恢复本人 `quiesced-cutover-0027.dump`（并抽验恢复开发签署备份 `7209d121…`）证明切换配置、回退历史、视图偏好、试跑结算与双读快照完整可追查。
+3. **回归、契约与既有 Portal 抽查**：
+   - 运行后端定向（含 `test_project_cutover.py`）与全量 `backend/tests/`（**92/92 零跳过**，保存 JUnit XML）；校验 live OpenAPI（86 paths / 334 schemas / 105 operations，既有 92 操作与 307 schema 无变更）与 `frontend/openapi.json`、`frontend/src/api/generated.ts` 逐字节一致；运行 `tsc --noEmit`、lint、test、build 均退出 0。
+   - 使用原生 `dsh-browser-cdp` 对既有 Portal 关键页面做桌面（1264）与窄屏（500）回归抽查，每张落盘 PNG 须由本人实际 `read_image` 阅图并确保落盘与原生附件 SHA-256 逐字节一致；如实说明工作包 16 切换界面在产品前端尚未接入（仅 API 验证）。
+4. **收尾与签署归档**：
+   - 停清全部隔离服务与 PostgreSQL（`postmaster.pid` 为 0），保护 `127.0.0.1:8187`（PID 6956），复核 258 项清单与 HEAD 未变。在 `independent-16-candidate-21/` 写入 `report.md`、`independent-receipt.json`（含本人原生会话/实际模型与轮次、报告与所有权威证据/JUnit/备份/截图 SHA-256、清晰边界与未覆盖项），经本 Dispatch 的 `worker_done` 回传主控。
+
+Placement: this machine (local), the user authorized independent DeepSeek acceptance for S4.5.

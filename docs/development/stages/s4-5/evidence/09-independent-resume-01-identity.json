@@ -1,0 +1,10 @@
+{
+  "actor": "deepseek-s4-5-09-c07-independent-resume-01",
+  "model_family": "deepseek",
+  "session_id": "eaf3946d-7fbf-47ec-ba67-6e2992ee6c29",
+  "source": "host_record",
+  "evidence": {
+    "path": "docs/development/stages/s4-5/evidence/09-independent-resume-01-native.json",
+    "sha256": "361b2a6ce36e200053815010ff1c96220ead63b3e2a0918af9f825fc62bb4b96"
+  }
+}

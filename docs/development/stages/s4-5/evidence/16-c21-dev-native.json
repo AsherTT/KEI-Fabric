@@ -1,0 +1,17 @@
+{
+  "actor": "codex-sol-s4-5-backend-16",
+  "model_family": "gpt",
+  "session_id": "01a2566b-05b3-7502-bfe0-0e9129918424",
+  "turn_id": "01a2566b-0682-7871-8533-906e6893ac59",
+  "model": "gpt-6.2-sol",
+  "effort": "max",
+  "rollout_path": "C:\\Users\\Administrator\\AppData\\Roaming\\Orca\\codex-runtime-home\\home\\sessions\\2026\\12\\09\\rollout-2026-12-09T00-09-44-01a2566b-05b3-7502-bfe0-0e9129918424.jsonl",
+  "session_meta_line": 1,
+  "session_meta_sha256": "f4490a51f19fd469ebeff9d68006969a19a19c551966e1c609d930dfa6c01d71",
+  "turn_context_line": 10,
+  "turn_context_sha256": "9899d6edcf4d6070e038173e32c73202bf28c9b2a1e361d58c2565ac7633374b",
+  "dispatch_id": "ctx_7e387bad4be1",
+  "task_id": "task_1d631db08ab9",
+  "terminal": "term_d9632ec9-fb49-49e6-913c-f3b642fee770",
+  "verified_at": "2026-12-09T00:10:10+08:00"
+}

@@ -1,0 +1,10 @@
+{
+  "actor": "codex-sol-s4-5-05-c02-review",
+  "session_id": "01a247b3-7b26-7d32-ba05-4d5cb11f00c1",
+  "model_family": "gpt",
+  "source": "host_record",
+  "evidence": {
+    "path": "docs/development/stages/s4-5/evidence/05-review-native.json",
+    "sha256": "ebbe7ac80259dc11f18fc3d04a781eb93d9edaa879cab80018e460a4532c2eda"
+  }
+}

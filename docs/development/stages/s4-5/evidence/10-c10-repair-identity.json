@@ -1,0 +1,10 @@
+{
+  "actor": "codex-sol-s4-5-10-repair-c10",
+  "model_family": "gpt",
+  "session_id": "01a24bca-99ca-7560-84a7-def98e0ff3af",
+  "source": "host_record",
+  "evidence": {
+    "path": "docs/development/stages/s4-5/evidence/10-c10-repair-native.json",
+    "sha256": "d415b710fb9964e7b20bf5b4171ff12398f8b7394b2b6e7123ed2486dae3fa35"
+  }
+}

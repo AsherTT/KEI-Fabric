@@ -1,0 +1,15 @@
+# 工作包 13 · 候选 16 三项返修独立复测
+
+本单承接你的候选 15 独立验收，针对技术复核退修后的候选 **`s4-5-candidate-16`** 执行独立复测。本机 Run `run_1b66df764517`（Gemini 主控 `orca_session_id:97b93482-d3c7-4bb7-bfb6-e82a2278d78b`，第 4 代），`dev @ 74e36499efe26992eeb34789231b740d0a2218c2`。冻结清单 **240 项**，SHA-256 `ca21743d51bd63223c371ac2b6cae4a423fef27275cf6e6b7561c6b076eace5b`（相对候选 15 仅变动 4 个文件：`issues.py`、`scenario_issue_evidence.py`、`scenario_issues.py`、`test_scenario_issues.py`）。领取先运行 `./scripts/collaboration.ps1 context` 和 `check`，核实本人同一原生 DSH 会话 `3ba7c2e8-17b6-4761-932e-10b4df588b1f`、实际宿主 `trae / deepseek-v4.1-flash / xhigh` 与本轮新 Dispatch。审计根 `E:/Codex存储/KEI-Fabric-audits/scenario-library/backend-wave-10`，全部执行在 **`independent-13-candidate-16/`** 使用本人候选 16 副本、隔离 PostgreSQL、回环服务与 E 盘缓存；产品工作树、冻结副本与既有签署原件严格只读。[候选 15 退修裁定](<E:/Codex存储/KEI-Fabric-audits/scenario-library/backend-wave-10/13-candidate-15-need-fix.json>) · [候选 16 冻结记录](<E:/Codex存储/KEI-Fabric-audits/scenario-library/backend-wave-10/13-candidate-16-freeze.json>) · [主控开发回读](<E:/Codex存储/KEI-Fabric-audits/scenario-library/backend-wave-10/13-candidate-16-developer-readback.json>)
+
+1. **三项技术裁定（1 P1 + 2 P2）独立实跑核验**：在本人候选 16 副本与隔离 PostgreSQL 上构造独立合成样本逐条验证：
+   - **P1-1 · S4 问题状态汇总受保护复测过滤**：对一个**公开 S4 问题**提交并采用一条引用未冻结受保护留出样本的成对复测。核实**冻结前**：留出登记人读取该公开问题 `state == "verified"` 且可读该复测；维护人、普通项目成员与只读成员读取同一公开问题均为 `state == "open"`（且读取该复测为 404）。再通过正式校准接口**冻结**后复读：留出登记人与获准维护人读取该问题为 `state == "verified"`，无权查看该留出复测的普通成员与只读成员仍为 `state == "open"`；旧 S3 问题状态不受影响。
+   - **P2-1 · 比较来源建问题校验真实退化**：实跑同条件比较下 `POST /issues`（`kind="comparison"`）：真实退化项返回 **201**；`baseline` 槽位、改动前后均失败的 `unchanged` 项、`incomparable` 项、`fixed` 项与 `passed` 项均返回 **409**；同时核实 `unchanged` 失败项仍可通过 `report` 或 `diagnostic` 来源合法建单 201。
+   - **P2-2 · 共享复测编号冲突统一返回 409**：在同一项目内，分别从 **S4 `POST /retests`** 与 **S3 `POST /retests`** 提交已被受保护 S4 复测占用的 `retest_id`，核两者均返回 **409**（与提交公开复测被占编号的状态码及错误正文结构一致）；同问题同形态同正文且有权限的重放仍返回原记录；对同一无权编号执行 `GET` 与 `PUT decision` 仍统一返回 **404**。
+2. **存量兼容与 `0023 ↔ 0024` 迁移补齐验证**：
+   - 补齐**真实 `0023 → 0024 → 0023 → 0024`**（搭配候选 14 / 0023 构建，停留在 `0023_scenario_comparisons` 而非降到 0022）及停写备份另库恢复：验证降回 0023 后既有比较与旧 S3 记录 200 原样可读且 S4 扩展移除、再升 0024 为空、停写备份另库恢复找回全部 S4 问题/复测/决定与受保护基准历史；并核对回执字段自洽（勿再出现 `s3_identical_all_stages` 顶层与内层矛盾）。
+   - 验证**候选 15 停写备份另库恢复后升级到候选 16 构建**的核心回读兼容（旧 S3、S4 问题/复测/决定与基准历史），以及核心回归（4 类不可采用门禁、单快照与决定只写一次）。
+3. **全量回归、契约与既有页面核验**：在本人候选 16 副本上运行后端定向与全量 pytest（核 **86/86 零跳过**）、OpenAPI 导出（65 paths / 262 schemas，与候选 15 摘要一致）、`npm run generate:api` 摘要一致、`tsc --noEmit`、前端 lint / test / build。按 `docs/collaboration/roles-and-workflow.md` 使用原生 DSH `dsh-browser-cdp` 对本人候选 16 服务可达的既有 Portal 页做桌面与窄屏抽查并亲自 `read_image` 阅图，确保每一张最终落盘的截图与原生入模附件 SHA-256 逐字节一致（阅图后勿覆盖原图）。
+4. **收尾与签署**：始末核对 240 项清单、服务实际加载源码指纹与工作树洁净，停止全部隔离库与服务，保护 `127.0.0.1:8187`。原始 HTTP（省略注册密码正文）与命令按运行分目录留存，计数与原始文件严格对齐。将 `report.md` 与 `independent-receipt.json` 写入 `independent-13-candidate-16/`，经本 Dispatch 的 `worker_done` 回传；主控核验后再交保留的独立 Sol / max 技术复核会话（29%）审定关闭三项问题。
+
+Placement: this machine (local), the user authorized independent DeepSeek acceptance for this project.

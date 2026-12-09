@@ -1,0 +1,10 @@
+{
+  "actor": "deepseek-s4-5-08-c06-independent",
+  "model_family": "deepseek",
+  "session_id": "afff4d91-62d5-43e2-b01d-59d7da6a47a7",
+  "source": "host_record",
+  "evidence": {
+    "path": "docs/development/stages/s4-5/evidence/08-independent-native.json",
+    "sha256": "c19aebe90368586534e57a00baef745cca8551cfc6fc7190991c38c8a8b15661"
+  }
+}

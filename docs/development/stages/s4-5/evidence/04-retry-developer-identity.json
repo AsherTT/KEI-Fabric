@@ -1,0 +1,10 @@
+{
+  "actor": "codex-sol-s4-5-backend-04-retry",
+  "session_id": "01a24687-14e2-79a1-b9d8-ad571c1109c7",
+  "model_family": "gpt",
+  "source": "host_record",
+  "evidence": {
+    "path": "docs/development/stages/s4-5/evidence/04-retry-developer-native.json",
+    "sha256": "01916126da30acf6ea0c73d903521c91bdde618c02121e74290277b471fdb7b8"
+  }
+}
