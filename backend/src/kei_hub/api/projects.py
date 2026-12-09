@@ -7,7 +7,9 @@ from dataclasses import dataclass
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request, Response
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.routing import APIRoute
 from fastapi.security import APIKeyCookie, HTTPBasic, HTTPBasicCredentials
 from pydantic import BaseModel
 from sqlalchemy import create_engine, func, literal_column, select
@@ -21,6 +23,17 @@ from kei_hub.modules.auth import (
     local_user,
     session_user,
     users,
+)
+from kei_hub.modules.cutover_guard import Writer, guard_policy
+from kei_hub.modules.project_connections import (
+    ConnectionCheck,
+    ConnectionCheckConflict,
+    ConnectionCheckRequest,
+    ConnectionInputMismatch,
+    ConnectionNotFound,
+    VersionConnection,
+    check_version_connection,
+    get_version_connection,
 )
 from kei_hub.modules.projects import (
     Key,
@@ -58,14 +71,15 @@ write_responses = {
 
 
 class CodedError(HTTPException):
-    def __init__(self, status: int, code: str, detail: str):
+    def __init__(self, status: int, code: str, detail: str, **context):
         super().__init__(status, detail, headers=no_store)
         self.code = code
+        self.context = context
 
 
 async def coded_error_response(request: Request, exc: CodedError) -> JSONResponse:
     return JSONResponse(
-        {"code": exc.code, "detail": exc.detail}, exc.status_code, headers=exc.headers
+        {"code": exc.code, "detail": exc.detail, **exc.context}, exc.status_code, headers=exc.headers
     )
 
 
@@ -129,7 +143,8 @@ def require_project_write(conn: Connection, project_id: str, subject: str) -> No
 
 @contextmanager
 def project_transaction(
-    operator: Registry, response: Response, write_project=None, *, snapshot=False
+    operator: Registry, response: Response, write_project=None, *, snapshot=False,
+    writer: Writer | None = None, starts_work: bool = False,
 ):
     response.headers.update(no_store)
     engine = operator.engine
@@ -138,7 +153,19 @@ def project_transaction(
     with engine.begin() as connection:
         if write_project is not None:
             require_project_write(connection, write_project, operator.subject)
+            if writer is not None:
+                require_cutover_writer(connection, write_project, writer, starts_work=starts_work)
         yield connection
+
+
+def require_cutover_writer(conn: Connection, project_id: str, writer: Writer, *, starts_work=False):
+    state = guard_policy(conn, project_id, starts_work=starts_work)
+    if state.enforce_single_writer and state.authoritative_writer != writer:
+        raise CodedError(
+            409, "CUTOVER_WRITER_LOCKED",
+            f"当前切换模式为 {state.mode}，权威写入方为 {state.authoritative_writer}",
+            mode=state.mode, authoritative_writer=state.authoritative_writer,
+        )
 
 
 def configure_registry(app: FastAPI) -> None:
@@ -219,7 +246,9 @@ def basic_registry(request: Request, credentials: Credentials, user: CookieUser)
 BasicRegistry = Annotated[Registry | None, Depends(basic_registry)]
 
 
-def require_operator(request: Request, user: CookieUser, registry: BasicRegistry) -> Registry:
+def _resolve_operator(
+    request: Request, user: CookieUser, registry: BasicRegistry, background_status: int
+) -> Registry:
     if user:
         require_same_origin(request)
         return Registry(request.app.state.auth_engine, user.subject, "")
@@ -230,7 +259,7 @@ def require_operator(request: Request, user: CookieUser, registry: BasicRegistry
     detail = "请验证本地操作者身份"
     # Let background browser requests finish so the page can show the sign-in link.
     if request.headers.get("sec-fetch-dest") == "empty":
-        raise HTTPException(403, detail, headers=no_store)
+        raise HTTPException(background_status, detail, headers=no_store)
     raise HTTPException(
         401,
         detail,
@@ -238,7 +267,18 @@ def require_operator(request: Request, user: CookieUser, registry: BasicRegistry
     )
 
 
+def require_operator(request: Request, user: CookieUser, registry: BasicRegistry) -> Registry:
+    return _resolve_operator(request, user, registry, 403)
+
+
+def require_assessment_operator(
+    request: Request, user: CookieUser, registry: BasicRegistry
+) -> Registry:
+    return _resolve_operator(request, user, registry, 401)
+
+
 Operator = Annotated[Registry, Depends(require_operator)]
+AssessmentOperator = Annotated[Registry, Depends(require_assessment_operator)]
 
 
 @router.get("/registry-access", include_in_schema=False)
@@ -301,3 +341,63 @@ def project_detail(project_id: Key, operator: Operator, response: Response):
     if detail is None:
         raise HTTPException(404, "项目不存在或无权访问", headers=no_store)
     return detail
+
+
+class ConnectionRoute(APIRoute):
+    def get_route_handler(self):
+        handler = super().get_route_handler()
+
+        async def checked(request: Request) -> Response:
+            try:
+                return await handler(request)
+            except RequestValidationError:
+                # A malformed client input can contain connection secrets.
+                raise HTTPException(422, "连接检查参数无效", headers=no_store) from None
+
+        return checked
+
+
+connection_router = APIRouter(route_class=ConnectionRoute)
+version_path = "/api/v1/projects/{project_id}/agents/{agent_id}/versions/{version_id}"
+connection_responses = {code: {"model": ErrorDetail} for code in (401, 403, 404, 422, 503)}
+
+
+@connection_router.get(
+    version_path + "/connection", operation_id="getVersionConnection", responses=connection_responses,
+)
+def version_connection(
+    project_id: Key, agent_id: Key, version_id: Key, operator: Operator, response: Response,
+) -> VersionConnection:
+    try:
+        with project_transaction(operator, response, snapshot=True) as connection:
+            return get_version_connection(connection, operator.subject, project_id, agent_id, version_id)
+    except ConnectionNotFound:
+        raise HTTPException(404, "Agent 版本不存在或无权访问", headers=no_store) from None
+    except SQLAlchemyError:
+        raise HTTPException(503, "连接检查服务暂不可用", headers=no_store) from None
+
+
+@connection_router.post(
+    version_path + "/connection-checks", operation_id="checkVersionConnection",
+    responses={**connection_responses, **write_responses},
+)
+def version_connection_check(
+    project_id: Key, agent_id: Key, version_id: Key, body: ConnectionCheckRequest,
+    operator: Operator, response: Response,
+) -> ConnectionCheck:
+    try:
+        with project_transaction(operator, response, project_id) as connection:
+            return check_version_connection(
+                connection, operator.subject, project_id, agent_id, version_id, body,
+            )
+    except ConnectionNotFound:
+        raise HTTPException(404, "Agent 版本不存在或无权访问", headers=no_store) from None
+    except ConnectionInputMismatch:
+        raise CodedError(409, "CONNECTION_INPUT_MISMATCH", "环境或构建与此版本的登记不符") from None
+    except ConnectionCheckConflict:
+        raise CodedError(409, "CONNECTION_CHECK_CONFLICT", "此项目的检查 ID 已用于其他输入") from None
+    except SQLAlchemyError:
+        raise HTTPException(503, "连接检查服务暂不可用", headers=no_store) from None
+
+
+router.include_router(connection_router)

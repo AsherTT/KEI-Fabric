@@ -72,6 +72,41 @@ def initial_suite() -> dict:
     }
 
 
+def plan_body():
+    return {
+        "id": str(uuid4()),
+        "agent_id": "runner",
+        "version_id": "v1",
+        "suite_id": "finance",
+        "suite_version_id": "v1",
+        "goal": "根据给定摘录回答本期收入并标明出处",
+        "scenarios": [
+            {
+                "case_id": "income",
+                "checks": [
+                    {
+                        "id": "amount",
+                        "condition": "金额和单位为 120 万元",
+                        "required_evidence": "答案中的金额与单位",
+                    },
+                    {
+                        "id": "citation",
+                        "condition": "标注 sample / first 第 2 页",
+                        "required_evidence": "答案中的来源、版本和页码",
+                        "source": {"source_id": "sample", "version_id": "first", "page": 2},
+                    },
+                ],
+            }
+        ],
+        "access": {
+            "identity": "资料只读演示身份",
+            "allowed_data": "财务题本已发布摘录",
+            "allowed_actions": "只读摘录，业务写入 0 次",
+        },
+        "budget": {"max_external_calls": 0, "max_cost_cents": 0, "currency": "CNY"},
+    }
+
+
 def migrate(*arguments: str):
     subprocess.run(
         [sys.executable, "-B", "-m", "alembic", *arguments],

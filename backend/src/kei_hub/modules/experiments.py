@@ -2,17 +2,19 @@
 
 import hashlib
 import json
-from datetime import UTC, datetime
+import re
+from datetime import UTC, date, datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import (
+    AfterValidator,
     AwareDatetime,
+    BeforeValidator,
     Field,
     SerializerFunctionWrapHandler,
     StrictBool,
     StringConstraints,
-    field_validator,
     model_serializer,
     model_validator,
 )
@@ -43,6 +45,7 @@ from kei_hub.modules.projects import (
     read_page,
     versions,
 )
+from kei_hub.modules.workflow_rules import PublishedWorkflow
 
 rule_versions = Table(
     "evaluation_rule_versions",
@@ -93,12 +96,40 @@ Title = Annotated[str, StringConstraints(max_length=120, pattern=NonBlank)]
 CaseText = Annotated[str, StringConstraints(max_length=4000, pattern=NonBlank)]
 ExcerptText = Annotated[str, StringConstraints(max_length=16000, pattern=NonBlank)]
 Page = Annotated[int, Field(strict=True, ge=1, le=2_147_483_647)]
+ResultMethod = Literal["amount", "citation_page", "refusal"]
+
+
+def parse_cutoff(value: object) -> datetime:
+    if isinstance(value, str):
+        return datetime.fromisoformat(value)
+    if isinstance(value, datetime):
+        return value
+    raise ValueError("评测时间需要带时区的日期时间")
+
+
+def cutoff_in_utc(value: datetime) -> datetime:
+    try:
+        return value.astimezone(UTC)
+    except OverflowError:
+        raise ValueError("评测时间超出可用范围") from None
+
+
+def parse_business_date(value: object) -> date:
+    if isinstance(value, str) and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
+        return date.fromisoformat(value)
+    if type(value) is date:
+        return value
+    raise ValueError("业务日期需要 YYYY-MM-DD")
+
+
+Cutoff = Annotated[AwareDatetime, BeforeValidator(parse_cutoff), AfterValidator(cutoff_in_utc)]
+BusinessDate = Annotated[date, BeforeValidator(parse_business_date)]
 
 
 class Criterion(Record):
     id: Key
     condition: CaseText
-    method: Literal["amount", "citation_page", "refusal"] | None = None
+    method: ResultMethod | None = None
 
     @model_serializer(mode="wrap")
     def serialize_criterion(self, handler: SerializerFunctionWrapHandler):
@@ -124,16 +155,32 @@ class SourceLocation(Record):
         return self.source_id, self.version_id, self.page
 
 
+class SyntheticLookupAvailability(Record):
+    business_date: BusinessDate
+    available_at: Cutoff
+
+
 class SourceExcerpt(SourceLocation):
     title: Title
     text: ExcerptText
     sha256: Digest
+    synthetic_lookup: SyntheticLookupAvailability | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+        description="仅对获准在本机试查的合成资料登记业务日期和生效截点。",
+    )
 
     @model_validator(mode="after")
     def check_excerpt_digest(self):
         if hashlib.sha256(self.text.encode("utf-8")).hexdigest() != self.sha256:
             raise ValueError("来源摘录的 SHA-256 不符")
         return self
+
+
+class CaseResultCheck(Record):
+    criterion_id: Key
+    required: StrictBool
+    expected: CaseText | None = None
+    source: SourceLocation | None = None
 
 
 class EvaluationCase(Record):
@@ -143,6 +190,15 @@ class EvaluationCase(Record):
     critical: StrictBool
     criterion_id: Key
     source: SourceLocation | None = None
+    # Legacy suites, plans, and reports serialize without the new checks.
+    result_checks: Annotated[list[CaseResultCheck], Field(max_length=100)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    workflow: PublishedWorkflow | None = Field(default=None, exclude_if=lambda value: value is None)
+
+    def source_keys(self) -> set[tuple[str, str, int]]:
+        sources = [check.source for check in self.result_checks or ()]
+        return {source.key() for source in (self.source, *sources) if source is not None}
 
 
 class SuiteDefinition(Record):
@@ -153,26 +209,44 @@ class SuiteDefinition(Record):
 
     @model_validator(mode="after")
     def check_references(self):
-        criterion_ids = {criterion.id for criterion in self.rule.criteria}
+        criteria = {criterion.id: criterion for criterion in self.rule.criteria}
         source_keys = {source.key() for source in self.sources}
         case_ids = {case.id for case in self.cases}
-        if len(criterion_ids) != len(self.rule.criteria):
+        if len(criteria) != len(self.rule.criteria):
             raise ValueError("评分条件编号重复")
         if len(source_keys) != len(self.sources):
             raise ValueError("来源、版本和页码重复")
         if len(case_ids) != len(self.cases):
             raise ValueError("用例编号重复")
         for case in self.cases:
-            if case.criterion_id not in criterion_ids:
+            if case.criterion_id not in criteria:
                 raise ValueError(f"用例 {case.id} 的评分条件不存在")
-            if case.source is not None and case.source.key() not in source_keys:
+            if not case.source_keys().issubset(source_keys):
                 raise ValueError(f"用例 {case.id} 的来源版本或页码不存在")
+            checks = case.result_checks or ()
+            if len({check.criterion_id for check in checks}) != len(checks):
+                raise ValueError(f"用例 {case.id} 的结果判据重复")
+            for check in checks:
+                criterion = criteria.get(check.criterion_id)
+                if criterion is None or criterion.method is None:
+                    raise ValueError(f"用例 {case.id} 的结果判据须绑定可执行条件")
+                if criterion.method == "citation_page":
+                    if check.source is None or check.expected is not None:
+                        raise ValueError(f"用例 {case.id} 的引用判据须指定资料、版本和页码")
+                elif check.expected is None:
+                    raise ValueError(f"用例 {case.id} 的结果判据须指定预期答复")
         return self
 
 
 class SuiteVersion(SuiteDefinition):
     suite_id: Key
     version_id: Key
+
+
+class SuiteVersionSummary(Record):
+    suite_id: Key
+    version_id: Key
+    title: Title
 
 
 class ExperimentRequest(Record):
@@ -183,16 +257,7 @@ class ExperimentRequest(Record):
     baseline_version_id: Key
     candidate_version_id: Key | None = None
     candidate_version_ids: Annotated[list[Key], Field(min_length=2, max_length=10)] | None = None
-    as_of: AwareDatetime
-
-    @field_validator("as_of", mode="before")
-    @classmethod
-    def parse_cutoff(cls, value: object):
-        if isinstance(value, str):
-            return datetime.fromisoformat(value)
-        if isinstance(value, datetime):
-            return value
-        raise ValueError("评测时间需要带时区的日期时间")
+    as_of: Cutoff
 
     @model_validator(mode="after")
     def validate_selection(self):
@@ -206,10 +271,6 @@ class ExperimentRequest(Record):
         selected = self.selected_candidates
         if self.baseline_version_id in selected or len(selected) != len(set(selected)):
             raise ValueError("基准与各候选须为不同的 Agent 版本")
-        try:
-            self.as_of = self.as_of.astimezone(UTC)
-        except OverflowError:
-            raise ValueError("评测时间超出可用范围") from None
         return self
 
     @property
@@ -271,7 +332,11 @@ class ManifestIntegrityError(ValueError):
     """The stored experiment body and its digest disagree."""
 
 
-def _can_access(subject: str, project_id: str):
+class SnapshotRetryRequired(RuntimeError):
+    """A competing write must be resolved using a fresh transaction snapshot."""
+
+
+def can_access_project(subject: str, project_id: str):
     return permitted_projects(subject).where(projects.c.id == project_id).exists()
 
 
@@ -288,7 +353,7 @@ def list_experiments(
     *,
     with_total=False,
 ):
-    if not connection.scalar(select(_can_access(subject, project_id))):
+    if not connection.scalar(select(can_access_project(subject, project_id))):
         raise EvaluationNotFound
     stored = experiments.c.manifest
     as_of = stored["as_of"].astext
@@ -314,7 +379,7 @@ def publish_suite(
     version_id: str,
     body: SuiteDefinition,
 ) -> SuiteVersion:
-    if not connection.scalar(select(_can_access(subject, project_id))):
+    if not connection.scalar(select(can_access_project(subject, project_id))):
         raise EvaluationNotFound
     add_record(
         connection,
@@ -365,12 +430,25 @@ def get_suite(
             suite_versions.c.project_id == project_id,
             suite_versions.c.suite_id == suite_id,
             suite_versions.c.version_id == version_id,
-            _can_access(subject, project_id),
+            can_access_project(subject, project_id),
         )
     )
     if definition is None:
         raise EvaluationNotFound
     return SuiteVersion(suite_id=suite_id, version_id=version_id, **definition)
+
+
+def list_suite_versions(
+    connection: Connection, subject: str, project_id: str
+) -> list[SuiteVersionSummary]:
+    if not connection.scalar(select(can_access_project(subject, project_id))):
+        raise EvaluationNotFound
+    cols = suite_versions.c
+    query = select(cols.suite_id, cols.version_id, cols.definition["title"].astext.label("title"))
+    rows = connection.execute(
+        query.where(cols.project_id == project_id).order_by(cols.suite_id, cols.version_id)
+    ).mappings()
+    return [SuiteVersionSummary.model_validate(row) for row in rows]
 
 
 def snapshot_digest(snapshot: dict) -> str:
@@ -451,7 +529,7 @@ def get_experiment(
             select(experiments.c.manifest, experiments.c.manifest_sha256).where(
                 experiments.c.project_id == project_id,
                 experiments.c.id == experiment_id,
-                _can_access(subject, project_id),
+                can_access_project(subject, project_id),
             )
         )
         .mappings()

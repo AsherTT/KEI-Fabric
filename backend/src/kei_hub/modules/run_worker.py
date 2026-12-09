@@ -9,6 +9,8 @@ from uuid import UUID
 from sqlalchemy.engine import Engine
 
 from kei_hub.api.projects import DB_URL, database_engine
+from kei_hub.modules.assessment_trials import execute_trial_once
+from kei_hub.modules.financial_trial_worker import execute_financial_trial_once
 from kei_hub.modules.run_queue import RunResult, claim_run, finish_run
 from kei_hub.modules.verifier import execute_diagnosis_once
 
@@ -16,7 +18,7 @@ from kei_hub.modules.verifier import execute_diagnosis_once
 def execute_once(engine: Engine) -> UUID | None:
     claim = claim_run(engine)
     if claim is None:
-        return execute_diagnosis_once(engine)
+        return execute_diagnosis_once(engine) or execute_financial_trial_once(engine) or execute_trial_once(engine)
     result = RunResult(
         character_count=len(claim.input_text),
         input_sha256=hashlib.sha256(claim.input_text.encode("utf-8")).hexdigest(),

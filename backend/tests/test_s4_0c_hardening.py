@@ -12,6 +12,7 @@ import sqlalchemy as sa
 from fastapi.testclient import TestClient
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import IntegrityError
+from starlette.routing import compile_path
 from test_auth import account
 from test_experiment_comparison import (
     LEGACY_ID,
@@ -33,7 +34,7 @@ from test_experiment_comparison import (
     seed_portal_workflow,
     suite_definition,
 )
-from test_experiments import initial_suite, migrate
+from test_experiments import initial_suite, migrate, plan_body
 from test_run_queue import enrollment, submit_body
 
 from kei_hub.api.app import create_app
@@ -434,11 +435,160 @@ def test_scoped_pagination_sort_ties_and_version_time(database, http):
 def test_readonly_member_admin_and_nonmember_routes(database, http):
     seed_portal_workflow(http)
     rid = http.post(PROJECT_API + "/runs", json=submit_body("已有运行")).json()["id"]
+    version = enrollment(PROJECT, SUBJECT).version
+    scenario_content = {
+        "name": "核对本期收入",
+        "goal": "按已发布题本核对金额",
+        "suite_id": "finance",
+        "suite_version_id": "portal-workflow",
+        "case_ids": ["income"],
+    }
+    created = http.post(PROJECT_API + "/scenarios", json=scenario_content)
+    assert created.status_code == 201, created.text
+    draft = created.json()
+    scenario_path = f"/scenarios/{draft['id']}"
+    revision = {"expected_revision": draft["revision"]}
+    published = http.post(PROJECT_API + scenario_path + "/versions", json=revision)
+    assert published.status_code == 201, published.text
+    trial_plan = plan_body()
+    trial_plan["suite_version_id"] = "portal-workflow"
+    trial_plan["scenarios"][0]["checks"][1]["source"] = (
+        suite_definition("已发布题本")["cases"][0]["source"]
+    )
+    trial_plan["budget"] = {"max_external_calls": 2, "max_cost_cents": 5, "currency": "CNY"}
+    assert http.post(PROJECT_API + "/assessments", json=trial_plan).status_code == 201
+    model_path = "/model-connections/finance-reference/versions/v1"
+    model_body = {
+        "agent_id": version.agent_id, "agent_version_id": version.id, "model": "local-sha256-v1",
+        "participant_prompt": "核对收入。", "scoring_prompt": "核对出处。", "parameters": {},
+        "price_list": {
+            "source": "matrix", "version": "one", "currency": "CNY",
+            "participant_per_call_micros": 1000, "scoring_per_call_micros": 1000,
+        },
+    }
+    assert http.put(PROJECT_API + model_path, json=model_body).status_code == 200
+    trial_path = f"/assessments/{trial_plan['id']}/configuration-trials"
+    trial_body = {
+        "id": str(uuid4()), "case_id": "income", "budget": trial_plan["budget"],
+        "connection": {"name": "finance-reference", "version": "v1"},
+    }
+    calibration_path = f"/calibrations/{uuid4()}"
+    sample_path = calibration_path + f"/samples/{uuid4()}"
     with TestClient(http.app) as session:
         registered = session.post("/api/v1/auth/register", json=account())
         assert registered.status_code == 201
         subject = registered.json()["subject"]
+        report = {"kind": "report", "report_id": str(uuid4())}
+        comparison_variant = {"standard": {"kind": "published", "version": 1}, "cases": {"income": report}}
+        feedback = f"/case-candidates/{uuid4()}"
+        feedback_reason = {"expected_revision": 1, "reason": "核对权限"}
+        patrol_id = str(uuid4())
+        window = {"start_at": "2026-12-04T00:00:00Z", "end_at": "2026-12-05T00:00:00Z"}
+        cohort = {**window, "agent_id": version.agent_id, "version_id": version.id}
+        cutover_change = {"id": str(uuid4()), "expected_version": 0, "reason": "核对切换权限"}
         targets = [
+            ("PUT", "/cutover", {
+                **cutover_change, "mode": "dual_read", "authoritative_writer": "legacy",
+                "enforce_single_writer": True,
+            }),
+            ("POST", "/cutover/rollback", cutover_change),
+            ("PUT", "/cutover/view-preference", {"preferred_view": "legacy"}),
+            ("POST", "/cutover/dual-read-comparisons", {
+                "id": str(uuid4()), "legacy": {"kind": "assessment_report", "run_id": "permission-test"},
+                "scenario_report_id": str(uuid4()),
+            }),
+            ("PUT", f"/cutover/closeout/assessments/{trial_plan['id']}/configuration-trials/{uuid4()}/settlement", {
+                "trial_sha256": "1" * 64, "evidence_ref": "local:test", "reason": "核对结算权限",
+            }),
+            ("PUT", f"/operations/patrols/{patrol_id}", {
+                "authorized_subject": subject, "scope": window, "sampling": {"limit": 2},
+            }),
+            ("POST", "/operations/patrol-runs", {"id": str(uuid4()), "patrol_id": patrol_id}),
+            ("POST", "/operations/comparisons", {
+                "id": str(uuid4()), "baseline": cohort, "candidate": {**cohort, "version_id": "v2"},
+            }),
+            ("POST", "/case-candidates", {
+                "source": {"kind": "compliance", "reference_id": "matrix", "summary": "人工核对"},
+                "authorization": {"subject": subject, "scope": ["triage"]},
+            }),
+            ("PUT", feedback + "/triage", {**feedback_reason, "attribution": "case_error"}),
+            ("POST", feedback + "/dispositions", {**feedback_reason, "choice": "rejected"}),
+            ("POST", feedback + "/approvals", {
+                **feedback_reason,
+                "target": {"kind": "issue", "assignee": subject, "source": {**report, "criterion_id": "amount"}},
+            }),
+            (
+                "PUT", f"/scenario-comparisons/{uuid4()}",
+                {"scenario_id": draft["id"], "baseline": {**comparison_variant, "id": "base"},
+                 "candidates": [{**comparison_variant, "id": name} for name in ("next", "third")]},
+            ),
+            (
+                "PUT", calibration_path,
+                {"scenario_id": draft["id"], "baseline_version": 1,
+                 "holdout_curator": "curator", "reviewers": ["reviewer-a", "reviewer-b"]},
+            ),
+            (
+                "PUT", sample_path,
+                {"purpose": "calibration", "report_id": str(uuid4()), "target": {"kind": "workflow"},
+                 "source": {"group": "sample", "reference": "local:sample", "version": "one",
+                            "item": "row", "origin": "synthetic"}},
+            ),
+            ("PUT", sample_path + "/adjudication", {"verdict": "passed", "basis": "对照原件"}),
+            ("PUT", calibration_path + "/freeze", {"candidate_version": 1, "basis": "冻结证据"}),
+            ("PUT", calibration_path + "/holdout-validation", None),
+            ("PUT", model_path, model_body),
+            ("POST", trial_path, trial_body),
+            (
+                "POST",
+                f"/assessments/{trial_plan['id']}/scenarios/income/tools/finance-excerpt/versions/v1/queries",
+                {
+                    "id": str(uuid4()),
+                    "arguments": {
+                        "business_date": "2026-12-06",
+                        "source": trial_plan["scenarios"][0]["checks"][1]["source"],
+                    },
+                },
+            ),
+            (
+                "POST",
+                f"/agents/{version.agent_id}/versions/{version.id}/connection-checks",
+                {
+                    "id": str(uuid4()),
+                    "environment_id": version.environment_id,
+                    "build_sha256": version.build_sha256,
+                },
+            ),
+            ("POST", "/scenarios", scenario_content),
+            ("PUT", scenario_path, {**scenario_content, **revision, "name": "更新收入核对"}),
+            ("POST", scenario_path + "/versions", revision),
+            (
+                "POST",
+                scenario_path + f"/versions/{published.json()['version']}/reports/v2",
+                {
+                    "kind": "import",
+                    "agent_id": version.agent_id,
+                    "version_id": version.id,
+                    "case_id": "income",
+                    "record": {
+                        "run_id": "report-matrix",
+                        "source": "synthetic",
+                        "coverage": "partial",
+                        "steps": [],
+                    },
+                },
+            ),
+            ("POST", "/assessments", plan_body()),
+            (
+                "POST",
+                f"/assessments/{uuid4()}/scenarios/income/run-records",
+                {"run_id": "sample", "source": "synthetic", "coverage": "partial", "steps": []},
+            ),
+            (
+                "POST",
+                f"/assessments/{uuid4()}/trial-batches",
+                {"id": str(uuid4()), "case_id": "income", "mode": "independent", "planned": 3},
+            ),
+            ("POST", f"/assessments/{trial_plan['id']}/trial-batches/{uuid4()}/cancel", None),
             ("POST", "/runs", submit_body("只读不可提交")),
             ("POST", f"/runs/{rid}/cancel", None),
             ("PUT", "/suites/finance/versions/other", initial_suite()),
@@ -485,14 +635,26 @@ def test_readonly_member_admin_and_nonmember_routes(database, http):
             ),
         ]
         # Exercise every currently published project mutation with a valid request body.
-        published = [
-            method
+        published = {
+            (method.upper(), path): compile_path(path)[0]
             for path, operations in http.app.openapi()["paths"].items()
             if path.startswith("/api/v1/projects/")
-            for method in operations
+            for method, spec in operations.items()
             if method in {"post", "put", "delete", "patch"}
-        ]
-        assert len(targets) == len(published)
+            # Blind votes use a distinct project assignment and are covered in test_calibration.
+            if spec["operationId"] not in {"previewTrialBatch", "castCalibrationVote"}
+        }
+        covered = set()
+        for method, suffix, _ in targets:
+            matches = [
+                (verb, path)
+                for (verb, path), pattern in published.items()
+                if verb == method and pattern.fullmatch(PROJECT_API + suffix)
+            ]
+            assert len(matches) == 1, (method, suffix, matches)
+            assert matches[0] not in covered, matches[0]
+            covered.add(matches[0])
+        assert covered == published.keys()
         for method, suffix, body in targets:
             assert session.request(method, PROJECT_API + suffix, json=body).status_code == 404
         enroll(database, enrollment(PROJECT, subject))
@@ -511,12 +673,19 @@ def test_readonly_member_admin_and_nonmember_routes(database, http):
             assert session.get(PROJECT_API + suffix).status_code == 200
         for method, suffix, body in targets:
             response = session.request(method, PROJECT_API + suffix, json=body)
+            if suffix == "/cutover/view-preference":
+                assert response.status_code == 200
+                assert response.json() == {"preferred_view": "legacy", "effective_view": "legacy"}
+                continue
             assert_error(response, 403, "FORBIDDEN_READONLY_ROLE")
             assert response.json()["detail"] == "当前项目成员角色为只读，无权执行写入操作"
         for role in ("member", "admin"):
             with database.begin() as conn:
                 conn.execute(membership.values(role=role))
             assert session.post(PROJECT_API + "/runs", json=submit_body(role)).status_code == 202
+            assert session.put(PROJECT_API + model_path, json=model_body).status_code == 200
+            result = session.post(PROJECT_API + trial_path, json={**trial_body, "id": str(uuid4())})
+            assert result.status_code == 201 and result.json()["snapshot"]["status"] == "completed"
         with pytest.raises(IntegrityError), database.begin() as conn:
             conn.execute(membership.values(role="invalid"))
 

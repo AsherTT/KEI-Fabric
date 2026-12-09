@@ -2,7 +2,7 @@
 
 from typing import Annotated, Literal
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints, field_validator
 from sqlalchemy import (
     CheckConstraint,
     Column,
@@ -17,7 +17,7 @@ from sqlalchemy import (
     func,
     select,
 )
-from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.dialects.postgresql import JSONB, insert
 from sqlalchemy.engine import Connection, Engine
 
 metadata = MetaData()
@@ -67,6 +67,7 @@ versions = Table(
     Column("source_ref", String(180), nullable=False),
     Column("entry_ref", String(240), nullable=False),
     Column("credential_ref", String(120), nullable=True),
+    Column("diagnostic_source_map", JSONB, nullable=True),
     Column("created_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
     ForeignKeyConstraint(("project_id", "agent_id"), ("agents.project_id", "agents.id")),
     ForeignKeyConstraint(
@@ -87,6 +88,30 @@ LOCAL_ENTRY = "local:kei-fabric-smoke-v1"
 
 class Record(BaseModel):
     model_config = ConfigDict(extra="forbid")
+
+
+FrameworkName = Literal["langchain", "langgraph", "pydantic-ai"]
+NodeKey = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$")]
+SourceFile = Annotated[
+    str, StringConstraints(max_length=240, pattern=r"^[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$")
+]
+
+
+class CodePosition(Record):
+    path: SourceFile
+    line: Annotated[int, Field(strict=True, ge=1, le=2_147_483_647)]
+
+    @field_validator("path")
+    @classmethod
+    def relative_source_path(cls, path):
+        if any(part in (".", "..") for part in path.split("/")):
+            raise ValueError("源码定位须为构建内的相对路径")
+        return path
+
+
+class BuildSourceMap(Record):
+    framework: FrameworkName
+    nodes: Annotated[dict[NodeKey, CodePosition], Field(min_length=1, max_length=100)]
 
 
 class ProjectInfo(Record):
@@ -129,13 +154,14 @@ class Enrollment(Record):
     version: VersionInfo
     entry_ref: Ref
     credential_ref: CredentialRef | None = None
+    diagnostic_source_map: BuildSourceMap | None = None
 
 
 class EnrollmentConflict(ValueError):
     """An existing ID was registered with different metadata."""
 
 
-def add_record(connection: Connection, table: Table, values: dict) -> None:
+def add_record(connection: Connection, table: Table, values: dict, *, require_new=False) -> None:
     keys = [column == values[column.name] for column in table.primary_key.columns]
     statement = (
         insert(table)
@@ -145,6 +171,8 @@ def add_record(connection: Connection, table: Table, values: dict) -> None:
     )
     if connection.execute(statement).first() is not None:
         return
+    if require_new:
+        raise EnrollmentConflict(f"{table.name}: 登记留出须使用新记录")
     # Compare the submitted identity. Server-generated fields (e.g. role and time)
     # belong to the stored row and may legitimately differ on a later enrollment.
     current = (
@@ -175,6 +203,10 @@ def enroll(engine: Engine, enrollment: Enrollment) -> None:
                 **version.model_dump(exclude_none=True),
                 "entry_ref": enrollment.entry_ref,
                 "credential_ref": enrollment.credential_ref,
+                **(
+                    {"diagnostic_source_map": enrollment.diagnostic_source_map.model_dump(mode="json")}
+                    if enrollment.diagnostic_source_map is not None else {}
+                ),
             },
         )
 

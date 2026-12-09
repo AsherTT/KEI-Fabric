@@ -54,6 +54,9 @@ issues = Table(
     Column("project_id", String(64), primary_key=True),
     Column("id", Uuid, primary_key=True),
     Column("diagnosis_id", Uuid),
+    Column("scenario_source_key", String(64)),
+    Column("scenario_source", JSONB),
+    Column("scenario_source_sha256", String(64)),
     Column("assignee", String(64), nullable=False),
     Column("opened_by", String(64), nullable=False),
     Column("created_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
@@ -71,6 +74,13 @@ Index(
     unique=True,
     postgresql_where=issues.c.diagnosis_id.is_not(None),
 )
+Index(
+    "uq_evaluation_issues_scenario_source",
+    issues.c.project_id,
+    issues.c.scenario_source_key,
+    unique=True,
+    postgresql_where=issues.c.scenario_source_key.is_not(None),
+)
 
 retests = Table(
     "evaluation_retests",
@@ -78,12 +88,15 @@ retests = Table(
     Column("project_id", String(64), primary_key=True),
     Column("id", Uuid, primary_key=True),
     Column("issue_id", Uuid, nullable=False),
-    Column("experiment_id", Uuid, nullable=False),
+    Column("experiment_id", Uuid),
     Column("repair_version_id", String(64), nullable=False),
     Column("control_case_id", String(64), nullable=False),
     Column("control_original", JSONB, nullable=False),
     Column("created_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
     Column("decision", JSONB),
+    Column("scenario_snapshot", JSONB),
+    Column("scenario_sha256", String(64)),
+    Column("scenario_request_sha256", String(64)),
     ForeignKeyConstraint(
         ("project_id", "issue_id"), ("evaluation_issues.project_id", "evaluation_issues.id")
     ),
@@ -183,21 +196,29 @@ class RetestAlreadyDecided(QualityActionConflict):
     code = "RETEST_ALREADY_DECIDED"
 
 
-def _issue_view(connection: Connection, row: RowMapping, diagnosis: Diagnosis | None):
-    adopted = select(retests.c.id).where(
-        retests.c.project_id == row["project_id"],
-        retests.c.issue_id == row["id"],
+def adopted_retests(project_id: str, issue_id: UUID):
+    return select(retests).where(
+        retests.c.project_id == project_id,
+        retests.c.issue_id == issue_id,
         retests.c.decision["record"]["choice"].astext == "adoptable",
     )
+
+
+def issue_state(connection: Connection, row: RowMapping) -> Literal["open", "verified"]:
+    adopted = adopted_retests(row["project_id"], row["id"])
+    return "verified" if connection.scalar(select(adopted.exists())) else "open"
+
+
+def _issue_view(connection: Connection, row: RowMapping, diagnosis: Diagnosis | None):
     model = Issue if diagnosis is not None else UnlinkedIssue
     return model(
-        **dict(row),
-        state="verified" if connection.scalar(select(adopted.exists())) else "open",
+        **{key: row[key] for key in (*IssueRecord.model_fields, "diagnosis_id") if key != "state"},
+        state=issue_state(connection, row),
         diagnosis=diagnosis,
     )
 
 
-def _issue_row(
+def issue_row(
     connection: Connection, subject: str, project_id: str, issue_id: UUID, *, lock=False
 ) -> RowMapping:
     access = permitted_projects(subject).where(projects.c.id == project_id).exists()
@@ -211,7 +232,7 @@ def _issue_row(
 
 
 def _issue_diagnosis(connection, subject, project_id, issue_id, *, lock=False) -> Diagnosis:
-    row = _issue_row(connection, subject, project_id, issue_id, lock=lock)
+    row = issue_row(connection, subject, project_id, issue_id, lock=lock)
     if row["diagnosis_id"] is None:
         raise QualityActionConflict("请先关联原诊断")
     return get_diagnosis(connection, subject, project_id, row["diagnosis_id"])
@@ -267,7 +288,7 @@ def create_issue(
 def get_issue(
     connection: Connection, subject: str, project_id: str, issue_id: UUID
 ) -> Issue | UnlinkedIssue:
-    row = _issue_row(connection, subject, project_id, issue_id)
+    row = issue_row(connection, subject, project_id, issue_id)
     diagnosis = (
         get_diagnosis(connection, subject, project_id, row["diagnosis_id"])
         if row["diagnosis_id"]
@@ -276,7 +297,7 @@ def get_issue(
     return _issue_view(connection, row, diagnosis)
 
 
-def _retest_row(connection: Connection, project_id: str, retest_id: UUID, *, lock=False):
+def retest_row(connection: Connection, project_id: str, retest_id: UUID, *, lock=False):
     statement = select(retests).filter_by(project_id=project_id, id=retest_id)
     if lock:
         statement = statement.with_for_update()
@@ -389,11 +410,18 @@ def create_retest(
     connection: Connection, subject: str, project_id: str, issue_id: UUID, body: RetestRequest
 ) -> Retest:
     diagnosis = _issue_diagnosis(connection, subject, project_id, issue_id, lock=True)
-    row = _retest_row(connection, project_id, body.id)
+    row = retest_row(connection, project_id, body.id)
     if row is not None:
-        if row["issue_id"] != issue_id or any(row[k] != v for k, v in body.model_dump().items()):
+        if (
+            row["scenario_snapshot"] is not None
+            or row["issue_id"] != issue_id
+            or any(row[k] != v for k, v in body.model_dump().items())
+        ):
             raise EnrollmentConflict
-        return _retest_view(connection, subject, diagnosis, row)
+        try:
+            return _retest_view(connection, subject, diagnosis, row)
+        except EvaluationNotFound:
+            raise EnrollmentConflict from None
 
     experiment, control = _freeze_retest(connection, subject, diagnosis, body)
     statement = (
@@ -418,7 +446,7 @@ def get_retest(
     connection: Connection, subject: str, project_id: str, issue_id: UUID, retest_id: UUID
 ) -> Retest:
     diagnosis = _issue_diagnosis(connection, subject, project_id, issue_id)
-    row = _retest_row(connection, project_id, retest_id)
+    row = retest_row(connection, project_id, retest_id)
     if row is None or row["issue_id"] != issue_id:
         raise EvaluationNotFound
     return _retest_view(connection, subject, diagnosis, row)
@@ -475,7 +503,7 @@ def decide_retest(
     body: RetestDecision,
 ) -> Retest:
     diagnosis = _issue_diagnosis(connection, subject, project_id, issue_id)
-    row = _retest_row(connection, project_id, retest_id, lock=True)
+    row = retest_row(connection, project_id, retest_id, lock=True)
     if row is None or row["issue_id"] != issue_id:
         raise EvaluationNotFound
     current = _retest_view(connection, subject, diagnosis, row)
