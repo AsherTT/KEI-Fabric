@@ -1,6 +1,6 @@
 # KEI Fabric
 
-面向 AI 工程的运行、评测与诊断中台。首页展示用途和固定示例，用户进入 Portal 后选择项目和 Agent 并提交任务。
+用一套业务题检查智能体改版的效果。首页展示固定示例，工作台让用户从一题开始，核对原文、比较版本并复测问题。见[首次使用与产品边界](PRODUCT.md)和[当前开发顺序](docs/development/roadmap.md#当前开发顺序)。
 
 日常开发在 `dev` 进行。`main` 保存通过最终验收并获准发布的版本。
 
@@ -18,7 +18,7 @@
 ./scripts/backend.ps1 api
 ```
 
-打开 [首页](http://127.0.0.1:8187/) 或 [Portal](http://127.0.0.1:8187/portal)。FastAPI 同源提供网页与 `GET /api/v1/health`。前端开发可在另一个终端运行 `./scripts/frontend.ps1 dev`。S0.1 只包含展示、Portal 原型和健康接口；真实项目、Worker 任务和评测在后续阶段接入。
+打开 [首页](http://127.0.0.1:8187/) 或 [Portal](http://127.0.0.1:8187/portal)。FastAPI 同源提供网页与 `GET /api/v1/health`。前端开发可在另一个终端运行 `./scripts/frontend.ps1 dev`。可用接口以该分支实际加载的 OpenAPI 和验收记录为准。静态原型不代表已接入业务服务。
 
 ## 自检与交接
 
