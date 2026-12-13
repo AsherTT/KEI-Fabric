@@ -7,16 +7,16 @@
   <meta name="description" content="KEI Fabric helps teams test AI agents against versioned cases, trace errors to source material and compare changes." data-description="description">
   <title>KEI Fabric · Agent evaluation</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="assets/typography.css">
+  <link rel="stylesheet" href="assets/typography.css?v=23">
   <link rel="stylesheet" href="site.css?v=18">
-  <link rel="stylesheet" href="hear-motion.css?v=18">
+  <link rel="stylesheet" href="hear-motion.css?v=22">
   <link rel="stylesheet" href="fidelity.css?v=18">
   <link rel="stylesheet" href="chapters.css?v=18">
   <link rel="stylesheet" href="narrative-detail.css?v=18">
-  <link rel="stylesheet" href="reading.css?v=18">
-  <link rel="stylesheet" href="evaluation.css?v=21">
+  <link rel="stylesheet" href="reading.css?v=23">
+  <link rel="stylesheet" href="evaluation.css?v=23">
   <script src="assets/lenis-1.3.30.min.js" defer></script>
-  <script src="site.js?v=21" defer></script>
+  <script src="site.js?v=22" defer></script>
   <script src="hear-motion.js?v=18" defer></script>
   <script src="narrative-detail.js?v=18" defer></script>
 </head>
@@ -53,7 +53,8 @@
           <button type="button" lang="en" data-lang="en" aria-pressed="true" aria-label="Use English" data-label="useEnglish">EN</button>
           <button type="button" lang="zh-CN" data-lang="zh" aria-pressed="false" aria-label="Use Simplified Chinese" data-label="useChinese">中文</button>
         </div>
-        <a class="button button-primary header-demo" href="../login/index.html?lang=en"><span data-copy="login">Sign in</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+        <a class="header-sign-in" href="../login/index.html?lang=en" data-copy="login">Sign in</a>
+        <a class="button button-primary header-demo" href="../login/index.html?lang=en&amp;mode=register" data-copy="signup">Sign up</a>
         <button class="mobile-menu" type="button" aria-expanded="false" aria-controls="site-nav"><span data-copy="menu">Menu</span><span class="menu-mark" aria-hidden="true"></span></button>
       </div>
     </div>
@@ -64,8 +65,8 @@
       <div class="shell hero-grid">
         <div class="hero-copy">
           <p class="eyebrow" data-copy="heroKicker">KEI Fabric · Agent evaluation</p>
-          <h1 id="hero-title" data-copy="heroTitle">Did the new version improve your agent?</h1>
-          <p data-copy="heroIntro">Run both versions on the same cases. See which answers improved, which got worse, and what evidence the agent used.</p>
+          <h1 id="hero-title"><span data-copy="heroTitle">Did the new version</span> <span data-copy="heroQuestion">improve your agent?</span></h1>
+          <p class="hero-intro"><span data-copy="heroIntro">Run both versions on the same cases. See which answers </span><span data-copy="heroDetail">improved, which got worse, and what evidence the agent used.</span></p>
 <div class="hero-actions"><button type="button" class="button button-primary" data-open-demo data-copy="seeAction">Trace a sample answer</button></div>
         </div>
         <figure class="hero-art" data-hear-media="hero-visual">

@@ -401,7 +401,7 @@ html body .site-header,html body .site-header:focus-within,html body .site-heade
   backdrop-filter:none; box-shadow:none;
 }
 html body .site-header .header-inner {min-height:64px;gap:32px}
-html body .site-header :is(.nav-trigger,.nav-panel a,.header-actions .header-demo,.mobile-menu) {
+html body .site-header :is(.nav-trigger,.nav-panel a,.header-sign-in,.header-actions .header-demo,.mobile-menu) {
   font:500 var(--control)/1.35 var(--family)!important;letter-spacing:0;
 }
 html body .site-header .header-demo {padding:8px 16px;min-height:40px;border-radius:8px}

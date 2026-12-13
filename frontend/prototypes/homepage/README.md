@@ -1,6 +1,6 @@
 # KEI Fabric 双语首页原型
 
-在仓库根目录运行 `python -m http.server 8080 --bind 127.0.0.1 --directory frontend/prototypes`，打开[中文](http://127.0.0.1:8080/homepage/index.html?lang=zh)或[英文](http://127.0.0.1:8080/homepage/index.html?lang=en)。页面使用只读示例数据，无需后端。右侧登录入口保留语言选择，连接同级 [登录注册原型](../login/README.md)。请从两个目录的共同上级启动服务。
+在仓库根目录运行 `python -m http.server 8080 --bind 127.0.0.1 --directory frontend/prototypes`，打开[中文](http://127.0.0.1:8080/homepage/index.html?lang=zh)或[英文](http://127.0.0.1:8080/homepage/index.html?lang=en)。页面使用只读示例数据，无需后端。右侧登录与注册入口保留语言选择，连接同级 [登录注册原型](../login/README.md)。请从两个目录的共同上级启动服务。
 
 ## 评测插画
 
@@ -17,12 +17,17 @@
 
 ## 依赖与来源
 
-- [Manrope](assets/Manrope-OFL.txt) 和 [Noto Sans SC 字体子集](assets/Noto-Sans-SC-OFL.txt) 随附 OFL 文本。归档版统一用 Manrope 代替预览中的 Byrd。
+- [Manrope](assets/Manrope-OFL.txt) 和 [Noto Sans SC 字体子集](assets/Noto-Sans-SC-OFL.txt) 随附 OFL 文本。首页与登录注册页共用 HearHan，hear-han-3.woff2 由 [Google Fonts 的 Noto Sans SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC) 补齐 35 个汉字，字重范围 300–700，字体资源随原型本地加载。归档版统一用 Manrope 代替预览中的 Byrd。
 - [Lenis 1.3.30](assets/Lenis-LICENSE.txt) 用于平滑滚动，随附 MIT 许可。
 - [收尾星球](home/door-paint/field.png) 为独立生成的纸绘地貌。星点、三道轨迹和投影前后关系由 hear-motion.js 随滚动绘制。减少动态模式直接显示完整构图。
 
 ## 顶部导航
 
-沿用 [Hear](https://www.hear.ai/) 的分组和首组说明结构，参考 [Radix Navigation Menu](https://www.radix-ui.com/primitives/docs/components/navigation-menu) 的交互方式，按本页已有 HTML 与 JavaScript 独立实现。未复制外站代码或图标。桌面悬停或点击切换，指针移出后短暂延迟关闭，方向键切组或在组内移动，Esc 退回触发按钮。窄屏用菜单按钮与折叠列表。右侧的登录按钮采用本站石墨、墨靛配色和登录页箭头，财报示例仍可从运行报告和页脚打开。
+沿用 [Hear](https://www.hear.ai/) 的分组和首组说明结构，参考 [Radix Navigation Menu](https://www.radix-ui.com/primitives/docs/components/navigation-menu) 的交互方式，按本页已有 HTML 与 JavaScript 独立实现。未复制外站代码或图标。桌面悬停或点击切换，指针移出后短暂延迟关闭，方向键切组或在组内移动，Esc 退回触发按钮。窄屏用菜单按钮与折叠列表。右侧使用文本登录链接与注册主按钮，财报示例仍可从运行报告和页脚打开。
 
 首页顶栏在顶部默认使用暖石白。展开导航或下滚超过 12px 时改为石墨底，深底用浅靛波浪线指示当前分组，浮层保持纸白。回到顶部且菜单关闭时恢复浅色。减少动态时直接切换颜色。
+
+## 账号入口与示例题切换
+
+- 参考 [shadcn Button](https://ui.shadcn.com/docs/components/radix/button) 的链接与主按钮层级。登录和注册均使用可直接打开的原生链接，后者带 mode=register。窄屏保留两个入口，最窄档使用品牌图标。
+- 参考 [HeroUI Tabs](https://heroui.com/en/docs/react/components/tabs) 的选中指示器和 [HeroUI Button](https://heroui.com/en/docs/react/components/button) 的按压状态。示例题沿用原有键盘与面板逻辑，选中底色随四个选项滑动，英文窄屏为两行，减少动态时直接切换。组件仅参考交互，自行编写样式，未引入外站代码或依赖。

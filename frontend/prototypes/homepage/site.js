@@ -7,6 +7,7 @@
     "homeName": "KEI Fabric 首页",
     "mainNav": "主导航",
     "login": "登录",
+    "signup": "注册",
     "cxHint": "选取样本，明确判断标准。",
     "evidenceHint": "从回答追溯到引用的资料。",
     "sampleHint": "用一份财报看四类典型问题。",
@@ -28,8 +29,10 @@
     "useChinese": "切换为简体中文",
     "menu": "菜单",
     "heroKicker": "KEI Fabric · 智能体评测",
-    "heroTitle": "智能体改版后，表现更好了吗？",
-    "heroIntro": "让两个版本回答同一组问题。哪些题改对了，哪些题反而答错了，点开就能核对当时用到的资料。",
+    "heroTitle": "智能体改版后，",
+    "heroQuestion": "表现更好了吗？",
+    "heroIntro": "让两个版本回答同一组问题。哪些题改对了，",
+    "heroDetail": "哪些题反而答错了，点开就能核对当时用到的资料。",
     "seeAction": "看一条回答的依据",
     "heroAlt": "协作中的项目团队",
     "casesKicker": "评测设计",
@@ -176,7 +179,9 @@
     language = next;
     root.lang = language === "zh" ? "zh-CN" : "en";
     root.dataset.locale = language;
-    document.querySelector(".header-demo").href = "../login/index.html?lang=" + language;
+    const access = "../login/index.html?lang=" + language;
+    document.querySelector(".header-sign-in").href = access;
+    document.querySelector(".header-demo").href = access + "&mode=register";
     document.title = language === "zh" ? "KEI Fabric · 智能体评测" : englishTitle;
 
     for (const { element, attribute, key, english } of localizable) {
