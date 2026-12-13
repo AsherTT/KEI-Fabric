@@ -1,0 +1,286 @@
+#agents { overflow: clip; }
+
+#agents .agent-sticky {
+  display: flex;
+  width: min(calc(100% - 2 * var(--pad)), 1170px);
+  align-items: flex-start;
+  padding-block: round(nearest, clamp(32px, 7.4vh, 80px), 8px) round(nearest, clamp(32px, 6vw, 88px), 8px);
+}
+
+#agents .agent-track[data-agent-progress] {
+  min-height: calc(175svh - var(--header));
+}
+
+#agents .agent-track[data-agent-progress] .agent-sticky {
+  position: sticky;
+  top: var(--header);
+  min-height: calc(100svh - var(--header));
+}
+
+#agents .agent-reading { width: min(100%, 960px); }
+#agents .agent-reading h2 { max-width: 19ch; }
+#agents .agents-subtitle {
+  max-width: 34ch;
+  margin-top: round(nearest, clamp(16px, 2vw, 24px), 8px);
+  color: var(--chapter-text);
+  font-size: clamp(24px, 2.8vw, 43px);
+  font-weight: 610;
+  letter-spacing: -.04em;
+  line-height: 1.26;
+}
+
+#agents .agent-reading [data-agent-copy][data-hear-motion-reveal] {
+  opacity: 1;
+  translate: none;
+}
+
+#agents .agent-reading .agents-intro { --narrative-idle: #9cad9f; max-width: 42em; }
+#agents .narrative-word {
+  --word-light: 0;
+  color: color-mix(in srgb, var(--narrative-idle, #788c80), #fff7e9 calc(var(--word-light) * 100%));
+}
+
+:root[lang="zh-CN"] #agents .narrative-word { display: inline-block; }
+
+#agents .agent-reading h2, #workflow h2, #integrations h2 { font-weight: 530; }
+#workflow h2 > span, #contact h2 > span { display: block; }
+#contact .closing-grid .eyebrow { color: var(--chapter-accent); font-size: 13px; }
+
+#agents .agents-controls {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: round(nearest, clamp(16px, 4vw, 56px), 8px);
+  margin-top: round(nearest, clamp(16px, 3.8vw, 48px), 8px);
+}
+
+#workflow {
+  background-image: radial-gradient(#536b5630 .85px, transparent .85px);
+  background-size: 24px 24px;
+  background-position: center top;
+}
+
+#workflow .workflow-intro { max-width: 38em; margin-inline: auto; }
+#workflow .workflow-visual[data-hear-narrative] {
+  position: relative;
+  min-width: 0;
+  min-height: 330px;
+  aspect-ratio: 2.72;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  isolation: isolate;
+}
+
+#workflow [data-narrative-flow] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+
+#workflow .narrative-flow-source {
+  position: absolute;
+  top: 25%;
+  left: 3.5%;
+  width: min(45%, 270px);
+  color: #4c604f;
+  font-size: 13px;
+  font-weight: 660;
+  text-align: left;
+}
+
+#workflow .narrative-flow-targets {
+  position: absolute;
+  inset: 5% 0 5% 72%;
+  display: grid;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+#workflow .narrative-flow-targets li { color: #415846; font-size: clamp(14px, 1.32vw, 19px); font-weight: 670; }
+#workflow .narrative-flow-targets li[data-active="true"] { color: #963b29; }
+
+#integrations {
+  display: grid;
+  min-height: 100svh;
+  align-items: center;
+  background: radial-gradient(ellipse at 50% 100%, #29483b, #172b23 56%, #15251e);
+}
+
+#integrations .narrative-integrations {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  padding-bottom: 40px;
+}
+
+.narrative-lanes {
+  display: none;
+  gap: 16px;
+  min-width: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 37%, #0000 48%, #0000 52%, #000 63%, #000 90%, transparent);
+}
+
+.narrative-integrations[data-narrative-enhanced="true"] .narrative-lanes { display: grid; }
+
+.narrative-integrations[data-narrative-enhanced="true"] .integration-platforms {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.narrative-lane-window { min-width: 0; overflow: hidden; }
+.narrative-lane {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: platform-lane var(--route-duration) var(--route-delay) linear infinite;
+}
+.narrative-lane-window:nth-child(even) .narrative-lane { animation-direction: reverse; }
+.narrative-integrations:not([data-narrative-visible="true"]) .narrative-lane,
+.narrative-integrations[data-narrative-paused="true"] .narrative-lane { animation-play-state: paused; }
+.narrative-lane-group { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; padding-right: 8px; }
+@keyframes platform-lane { to { transform: translateX(-50%); } }
+
+.narrative-platform {
+  display: inline-flex;
+  min-height: 47px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 1px solid #5b7666;
+  border-radius: 99px;
+  background: #233c32;
+  color: #e2e9dd;
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+  filter: blur(.18px);
+}
+.narrative-platform svg { width: 19px; height: 19px; filter: saturate(.36); }
+
+.narrative-brand {
+  --brand-width: 113px;
+  --brand-block: 11px;
+  --brand-inline: 16px;
+  display: none;
+  position: absolute;
+  z-index: 1;
+  top: calc((100% - 42px) / 2);
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: var(--brand-block) var(--brand-inline);
+  border: 1px solid #648071;
+  border-radius: 18px;
+  background: #284337;
+  box-shadow: 0 0 0 6px #344c3c;
+  pointer-events: none;
+}
+.narrative-brand img { width: var(--brand-width); height: auto; filter: brightness(0) invert(.93); }
+.narrative-brand::after {
+  position: absolute;
+  inset: var(--brand-block) var(--brand-inline);
+  clip-path: inset(0 67% 0 0);
+  background: none;
+  content: "";
+}
+.narrative-integrations[data-narrative-enhanced="true"] .narrative-brand { display: block; }
+
+.narrative-toggle {
+  position: absolute;
+  display: none;
+  right: 0;
+  bottom: 0;
+  min-height: 35px;
+  padding: 8px 8px;
+  border: 1px solid #617b6b;
+  border-radius: 5px;
+  color: #e3ebdf;
+  font-size: 12px;
+}
+.narrative-toggle[aria-pressed="true"] { background: #426151; color: #fff9ef; }
+.narrative-toggle:focus-visible { outline-color: #ffb29e; }
+.narrative-integrations[data-narrative-enhanced="true"] .narrative-toggle { display: inline-block; }
+
+@media (max-width: 760px) {
+  :root[lang="zh-CN"] #agents .agent-reading h2 { max-width: none; }
+  #agents .agents-controls { grid-template-columns: 1fr; }
+  #workflow .workflow-visual[data-hear-narrative] { min-height: 275px; aspect-ratio: 1.65; }
+  #workflow .narrative-flow-source { top: 27%; width: 42%; font-size: 11px; }
+  #workflow .narrative-flow-targets li { font-size: 13px; }
+  .narrative-lanes { gap: 8px; }
+  .narrative-platform { min-height: 41px; padding-inline: 8px; }
+  .narrative-brand { --brand-width: 87px; --brand-block: 8px; --brand-inline: 10px; }
+}
+
+@media (max-height: 540px), (prefers-reduced-motion: reduce) {
+  #agents .agent-track[data-agent-progress] { min-height: auto; }
+  #agents .agent-track[data-agent-progress] .agent-sticky { position: static; min-height: 0; }
+  #agents .narrative-word { color: inherit; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .narrative-integrations[data-narrative-enhanced="true"] :is(.narrative-lanes, .narrative-brand, .narrative-toggle) { display: none; }
+  .narrative-integrations[data-narrative-enhanced="true"] .integration-platforms {
+    position: static;
+    width: 100%;
+    height: auto;
+    clip-path: none;
+    overflow: visible;
+  }
+}
+
+@media (min-width: 1024px) {
+  html:root[lang="en"] main :is(#roles, #studio) .section-intro h2,
+  html:root[lang="en"] main :is(#workflow, #integrations) h2 {
+    font-family: HearLatin, Arial, sans-serif;
+    font-size: clamp(42px, 3.57146vw, 64px);
+    font-weight: 400;
+    line-height: 1.12;
+  }
+
+  html:root[lang="en"] main #agents .agent-reading :is(h2, .agents-subtitle),
+  html:root[lang="en"] main #roles .case-panel h3,
+  html:root[lang="en"] main #studio .studio-copy h3 {
+    font-family: HearLatin, Arial, sans-serif;
+    font-weight: 400;
+  }
+
+  html:root[lang="en"] main #agents .agent-reading :is(h2, .agents-subtitle) { --narrative-idle: #6d8175; }
+  html:root[lang="en"] main #agents .agent-reading .agents-intro { --narrative-idle: #9cad9f; }
+}
+
+:root[lang="en"] :is(#roles, #agents, #workflow, #studio, #integrations, #contact) .eyebrow {
+  display: table;
+  padding: 8px 8px;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+}
+
+:root[lang="en"] :is(#roles, #workflow, #studio, #integrations, #contact) .eyebrow { margin-inline: auto; }
+
+.site-header[data-chapter-tone="dark"] .wordmark {
+  position: relative;
+  min-width: 81px;
+  min-height: 22px;
+  background: none;
+  filter: none;
+  font-size: 0;
+}
+
+.site-header[data-chapter-tone="dark"] .wordmark span { display: none; }
+
+.site-header[data-chapter-tone="dark"] .wordmark::before {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #ff927c 0 31%, var(--header-text) 31%);
+  mask: none;
+  content: "";
+}

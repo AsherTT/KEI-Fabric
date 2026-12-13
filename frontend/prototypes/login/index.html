@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>登录评测工作台 · KEI Fabric</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../homepage/assets/typography.css">
+  <link rel="stylesheet" href="access.css?v=3">
+  <script src="access.js?v=3" defer></script>
+</head>
+<body data-variant="b">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="visible" viewBox="0 0 24 24"><path d="M2 12q10-16 20 0-10 16-20 0Z"/><circle cx="12" cy="12" r="3.2"/></symbol>
+    <symbol id="hidden" viewBox="0 0 24 24"><path d="m3 3 18 18M9 5.1a10 10 0 0 1 3-.45c5 0 8 4.1 10 7.35a15 15 0 0 1-3 3.7m-3.5 2.4C9.7 20.7 4.8 16.9 2 12q1.5-2.6 3.6-4.4m3.7 3A3 3 0 0 0 13.4 15"/></symbol>
+    <symbol id="mail" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m4 6 8 7 8-7"/></symbol>
+    <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21q0-7 8-7t8 7"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/></symbol>
+  </svg>
+  <header>
+    <a class="back" href="../homepage/index.html" data-home><svg aria-hidden="true"><use href="#arrow"/></svg><span data-t="back"></span></a>
+    <a class="brand" data-home href="../homepage/index.html"><i></i><span><b>KEI</b> Fabric</span></a>
+    <div class="locales" role="group" aria-label="语言 / Language"><button lang="en" data-lang="en">EN</button><button lang="zh-CN" data-lang="zh">中文</button></div>
+  </header>
+  <main>
+    <picture aria-hidden="true"><img alt="" fetchpriority="high" id="art" src="office.png"></picture>
+    <section aria-labelledby="heading">
+      <div class="box"><div class="veil" aria-hidden="true"></div>
+        <div class="top">
+          <h1 id="heading" tabindex="-1"></h1>
+
+        </div>
+        <form autocomplete="off" novalidate>
+          <div class="field" hidden>
+            <label for="name" data-t="name"></label>
+            <div class="input"><svg aria-hidden="true"><use href="#person"/></svg><input id="name" autocomplete="off" required maxlength="80" aria-describedby="name-error"></div>
+            <div id="name-error" class="error" aria-live="polite"></div>
+          </div>
+          <div class="field">
+            <label for="account"></label>
+            <div class="input"><svg aria-hidden="true"><use id="identity" href="#person"/></svg><input id="account" autocomplete="off" autocapitalize="none" spellcheck="false" required aria-describedby="account-error"></div>
+            <div id="account-error" class="error" aria-live="polite"></div>
+          </div>
+          <div class="field">
+            <label for="password"></label>
+            <div class="input"><svg aria-hidden="true"><use href="#lock"/></svg><input id="password" type="password" autocomplete="off" required aria-describedby="password-error guide">
+              <button type="button" id="eye" aria-pressed="false"><svg aria-hidden="true"><use href="#visible"/></svg></button>
+            </div>
+            <div id="password-error" class="error" aria-live="polite"></div>
+            <div id="guide" hidden><div class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="rules"><span data-t="length"></span><span data-t="upper"></span><span data-t="digit"></span><span data-t="symbol"></span></div><div id="hint" role="status"></div></div>
+          </div>
+          <div role="alert" id="notice" hidden></div>
+          <button type="submit" id="submit"><span></span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        </form>
+        <div id="done" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><p role="status"></p></div><p class="alternate"><span></span><button type="button"></button></p>
+        <a class="sample" href="../homepage/index.html#use-cases"><svg aria-hidden="true"><use href="#book"/></svg><span data-t="example"></span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F6F4F1">
+  <meta name="description" content="KEI Fabric helps teams test AI agents against versioned cases, trace errors to source material and compare changes." data-description="description">
+  <title>KEI Fabric · Agent evaluation</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/typography.css">
+  <link rel="stylesheet" href="site.css?v=18">
+  <link rel="stylesheet" href="hear-motion.css?v=18">
+  <link rel="stylesheet" href="fidelity.css?v=18">
+  <link rel="stylesheet" href="chapters.css?v=18">
+  <link rel="stylesheet" href="narrative-detail.css?v=18">
+  <link rel="stylesheet" href="reading.css?v=18">
+  <link rel="stylesheet" href="evaluation.css?v=21">
+  <script src="assets/lenis-1.3.30.min.js" defer></script>
+  <script src="site.js?v=21" defer></script>
+  <script src="hear-motion.js?v=18" defer></script>
+  <script src="narrative-detail.js?v=18" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-copy="skip">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="fabric-logo" href="#hero" aria-label="KEI Fabric home" data-label="homeName"><i aria-hidden="true"></i><strong>KEI</strong> Fabric</a>
+      <nav class="site-nav" aria-label="Main navigation" data-label="mainNav" id="site-nav">
+<div class="nav-group"><button type="button" class="nav-trigger" aria-expanded="false" aria-controls="nav-byRole"><span data-copy="byRole">Evaluation</span><span class="chevron" aria-hidden="true"></span></button>
+          <ul class="nav-panel" id="nav-byRole" hidden>
+            <li><a href="#roles">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 7 9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4"/></svg>
+              <span><span data-copy="cx">Build a test set</span><small data-copy="cxHint">Choose cases and define a passing answer.</small></span>
+            </a></li>
+            <li><a href="#agents">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 21H5V3h10l4 4v3M9 8h5M9 12h2M18 18l4 4"/><circle cx="15" cy="15" r="4"/></svg>
+              <span><span data-copy="compliance">Review evidence</span><small data-copy="evidenceHint">Trace each answer back to its sources.</small></span>
+            </a></li>
+            <li><a href="#use-cases">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 10h16M10 10v10M4 15h16"/></svg>
+              <span><span data-copy="operations">Sample cases</span><small data-copy="sampleHint">Explore four questions about one report.</small></span>
+            </a></li>
+          </ul>
+        </div>
+<div class="nav-group"><button type="button" class="nav-trigger" aria-expanded="false" aria-controls="nav-resources"><span data-copy="resources">Run reports</span><span class="chevron" aria-hidden="true"></span></button>
+<ul class="nav-panel" id="nav-resources" hidden><li><a href="#studio"><span data-copy="labs">Run breakdown</span></a></li><li><a href="#workflow"><span data-copy="blog">Diagnose a failure</span></a></li><li><a href="#security"><span data-copy="changelog">Retest a fix</span></a></li></ul></div>
+<div class="nav-group"><button type="button" class="nav-trigger" aria-expanded="false" aria-controls="nav-company"><span data-copy="company">How it works</span><span class="chevron" aria-hidden="true"></span></button>
+<ul class="nav-panel" id="nav-company" hidden><li><a href="#agents"><span data-copy="partners">Evidence trail</span></a></li><li><a href="#integrations"><span data-copy="integrations">Run context</span></a></li><li><a href="#studio"><span data-copy="sales">Compare versions</span></a></li></ul></div>
+<div class="mobile-actions"><a class="button button-primary" href="#studio" data-copy="bookDemo">View sample report</a></div>
+      </nav>
+      <div class="header-actions">
+        <div class="language-picker" role="group" aria-label="Language" data-label="languageChoice">
+          <button type="button" lang="en" data-lang="en" aria-pressed="true" aria-label="Use English" data-label="useEnglish">EN</button>
+          <button type="button" lang="zh-CN" data-lang="zh" aria-pressed="false" aria-label="Use Simplified Chinese" data-label="useChinese">中文</button>
+        </div>
+        <a class="button button-primary header-demo" href="../login/index.html?lang=en"><span data-copy="login">Sign in</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+        <button class="mobile-menu" type="button" aria-expanded="false" aria-controls="site-nav"><span data-copy="menu">Menu</span><span class="menu-mark" aria-hidden="true"></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <div class="shell hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow" data-copy="heroKicker">KEI Fabric · Agent evaluation</p>
+          <h1 id="hero-title" data-copy="heroTitle">Did the new version improve your agent?</h1>
+          <p data-copy="heroIntro">Run both versions on the same cases. See which answers improved, which got worse, and what evidence the agent used.</p>
+<div class="hero-actions"><button type="button" class="button button-primary" data-open-demo data-copy="seeAction">Trace a sample answer</button></div>
+        </div>
+        <figure class="hero-art" data-hear-media="hero-visual">
+          <picture>
+            <img src="home/evaluation/compare.png" alt="Comparing two agent versions" data-alt="heroAlt" fetchpriority="high" decoding="async">
+          </picture>
+        </figure>
+        <div class="scene-controls" role="group" aria-label="Evaluation scenes" hidden>
+          <button type="button" data-slide="0" aria-pressed="true" aria-label="Compare agent versions"></button>
+          <button type="button" data-slide="1" aria-pressed="false" aria-label="Check evidence"></button>
+          <button type="button" data-slide="2" aria-pressed="false" aria-label="Retest"></button>
+          <button type="button" data-playback aria-label="Pause slideshow"></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-section use-cases" id="roles" aria-labelledby="cases-title">
+      <div class="shell">
+        <div class="section-intro">
+          <p class="eyebrow" data-copy="casesKicker">Test design</p>
+          <h2 id="cases-title" data-copy="casesTitle">What counts as a good answer?</h2>
+          <p data-copy="casesIntro">Start with a real question. Write down the expected result, the source that supports it and when a reviewer should step in.</p>
+        </div>
+        <div class="switcher cases-switcher" data-tabset="use-cases">
+          <div class="tabs" role="tablist" aria-label="Evaluation stages" data-label="casesTabs">
+            <button type="button" id="tab-cases-0" role="tab" aria-controls="panel-cases-0" aria-selected="true" data-index="0" data-copy="caseCompliance">Choose the cases</button>
+            <button type="button" id="tab-cases-1" role="tab" aria-controls="panel-cases-1" aria-selected="false" tabindex="-1" data-index="1" data-copy="caseEffort">Set the criteria</button>
+            <button type="button" id="tab-cases-2" role="tab" aria-controls="panel-cases-2" aria-selected="false" tabindex="-1" data-index="2" data-copy="caseDrivers">Record the run</button>
+            <button type="button" id="tab-cases-3" role="tab" aria-controls="panel-cases-3" aria-selected="false" tabindex="-1" data-index="3" data-copy="caseRevenue">Run the comparison</button>
+          </div>
+          <article class="case-panel" id="panel-cases-0" role="tabpanel" aria-labelledby="tab-cases-0" tabindex="0" data-panel="0">
+            <div class="case-copy">
+              <h3 data-copy="caseCompliance">Choose the cases</h3>
+              <p data-copy="caseComplianceBody">Include everyday requests and the exceptions that caused trouble last time. Keep a separate set for the final check.</p>
+              <a class="text-link" href="#use-cases" data-copy="seeImpact">See an example</a>
+            </div>
+            <div class="media-surface" data-hear-media="case-compliance">
+              <video muted playsinline loop preload="none" poster="home/evaluation/select.png" data-preview aria-hidden="true"><source src="home/evaluation/select.mp4" type="video/mp4"></video>
+            </div>
+          </article>
+          <article class="case-panel" id="panel-cases-1" role="tabpanel" aria-labelledby="tab-cases-1" tabindex="0" data-panel="1" hidden>
+            <div class="case-copy">
+              <h3 data-copy="caseEffort">Set the criteria</h3>
+              <p data-copy="caseEffortBody">For a finance question, check the amount, reporting period and cited page separately. A correct number can still have the wrong source.</p>
+              <a class="text-link" href="#use-cases" data-copy="seeImpact">See an example</a>
+            </div>
+            <div class="media-surface" data-hear-media="case-cx">
+              <video muted playsinline loop preload="none" poster="home/evaluation/criteria.png" data-preview aria-hidden="true"><source src="home/evaluation/criteria.mp4" type="video/mp4"></video>
+            </div>
+          </article>
+          <article class="case-panel" id="panel-cases-2" role="tabpanel" aria-labelledby="tab-cases-2" tabindex="0" data-panel="2" hidden>
+            <div class="case-copy">
+              <h3 data-copy="caseDrivers">Record the run</h3>
+              <p data-copy="caseDriversBody">Follow the question through retrieval and reranking. Check which passages actually reached the model.</p>
+              <a class="text-link" href="#use-cases" data-copy="seeImpact">See an example</a>
+            </div>
+            <div class="media-surface" data-hear-media="case-operations">
+              <video muted playsinline loop preload="none" poster="home/evaluation/trace.png" data-preview aria-hidden="true"><source src="home/evaluation/trace.mp4" type="video/mp4"></video>
+            </div>
+          </article>
+          <article class="case-panel" id="panel-cases-3" role="tabpanel" aria-labelledby="tab-cases-3" tabindex="0" data-panel="3" hidden>
+            <div class="case-copy">
+              <h3 data-copy="caseRevenue">Run the comparison</h3>
+              <p data-copy="caseRevenueBody">Keep the cases and rules fixed. Record which inputs changed before comparing the results.</p>
+              <a class="text-link" href="#use-cases" data-copy="seeImpact">See an example</a>
+            </div>
+            <div class="media-surface" data-hear-media="case-revenue">
+              <video muted playsinline loop preload="none" poster="home/evaluation/versions.png" data-preview aria-hidden="true"><source src="home/evaluation/versions.mp4" type="video/mp4"></video>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-section agents" id="agents" aria-labelledby="agents-title">
+      <div class="media-surface agent-visual" data-hear-media="agents" aria-hidden="true"></div>
+      <div class="agent-track" data-agent-track>
+        <div class="shell agent-sticky">
+          <div class="agent-reading">
+            <p class="eyebrow" data-copy="agentsKicker">Evidence review</p>
+            <h2 id="agents-title" data-copy="agentsTitle" data-agent-copy>The number is right. Is the source?</h2>
+            <p class="agents-subtitle" data-copy="agentsSubtitle" data-agent-copy>Two runs reported the same revenue. Only one passed the source to the model.</p>
+            <p class="agents-intro" data-copy="agentsIntro" data-agent-copy>The retrieval step found page 2 in both runs. In the second run, reranking returned no passages. The answer alone hides that difference.</p>
+          </div>
+      <ol class="editorial-list agents-controls">
+        <li><span class="ordinal" aria-hidden="true"><b>01</b> / 03</span><h3 data-copy="agentOne">Check the figure</h3><p data-copy="agentOneBody">Compare the answer with the revenue line on page 2. Check the period and currency as well.</p></li>
+        <li><span class="ordinal" aria-hidden="true"><b>02</b> / 03</span><h3 data-copy="agentTwo">Follow the passage</h3><p data-copy="agentTwoBody">Look for the same passage in the retrieved results, the reranked list and the model input.</p></li>
+        <li><span class="ordinal" aria-hidden="true"><b>03</b> / 03</span><h3 data-copy="agentThree">Flag the gap</h3><p data-copy="agentThreeBody">If the recorded input is empty, send the source check for review. Keep the amount check separate.</p></li>
+      </ol>
+        </div>
+      </div>
+
+    </section>
+
+    <section class="page-section customer-story" id="use-cases" aria-labelledby="story-title">
+      <div class="shell">
+        <div class="section-intro">
+          <p class="eyebrow" data-copy="storyKicker">Sample cases</p>
+          <h2 id="story-title" data-copy="storyHeading">One report, four ways to get it wrong</h2>
+        </div>
+        <article class="story-panel" id="customer-story">
+          <div class="media-surface" data-hear-media="crocus">
+            <video muted playsinline loop preload="none" poster="home/evaluation/citation.png" data-preview aria-hidden="true"><source src="home/evaluation/citation.mp4" type="video/mp4"></video>
+          </div>
+          <div class="story-copy">
+
+            <p class="eyebrow" data-copy="storyBrand">FIN-01 · Revenue</p>
+            <h3 data-copy="storyTitle">A correct figure with no citation</h3>
+            <p data-copy="storyBody">The answer says ¥1.2 million. The reviewer still needs the passage that supports it.</p>
+            <button class="text-link" type="button" data-open-demo data-copy="readStory">Inspect the run</button>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <section class="page-section workflow" id="workflow" aria-labelledby="workflow-title">
+      <div class="shell feature-grid">
+        <div>
+          <p class="eyebrow" data-copy="workflowKicker">Diagnosis</p>
+          <h2 id="workflow-title"><span data-copy="workflowHeading">Where did the</span> <span data-copy="workflowHeadingEnd">answer go wrong?</span></h2>
+          <p class="workflow-intro" data-copy="workflowIntro">Follow the evidence from the source document to the final answer. Each gap calls for a different fix.</p>
+          <div class="workflow-visual" data-hear-narrative="workflow" role="group" aria-labelledby="flow-source">
+            <p class="narrative-flow-source" id="flow-source" data-copy="flowSource">Recorded run steps</p>
+            <canvas data-narrative-flow aria-hidden="true"></canvas>
+            <ol class="narrative-flow-targets">
+              <li data-flow-target="0" data-copy="flowTheme">Retrieval miss</li>
+              <li data-flow-target="1" data-copy="flowCoach">Rerank gap</li>
+              <li data-flow-target="2" data-copy="flowCompliance">No evidence</li>
+            </ol>
+          </div>
+        </div>
+        <ol class="editorial-list">
+          <li><h3 data-copy="learn">Retrieval</h3><p data-copy="learnBody">If the right page never appears, check the indexed version and the search query.</p></li>
+          <li><h3 data-copy="coach">Reranking</h3><p data-copy="coachBody">If the passage was found but dropped, compare its rank before and after filtering.</p></li>
+          <li><h3 data-copy="qaReview">Generation</h3><p data-copy="qaReviewBody">If the passage reached the model, compare the final answer with the source line by line.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="page-section studio" id="studio" aria-labelledby="studio-title">
+      <div class="shell">
+        <div class="section-intro">
+          <p class="eyebrow" data-copy="reportKicker">Sample report</p>
+          <h2 id="studio-title" data-copy="studioHeading">Read the results behind the score</h2>
+          <p data-copy="studioIntro">Explore a sample run of 120 cases, from the first summary to the items awaiting review.</p>
+        </div>
+        <div class="switcher studio-switcher" data-tabset="studio">
+          <div class="tabs" role="tablist" aria-label="Sample report views" data-label="studioTabs">
+            <button type="button" id="tab-studio-0" role="tab" aria-controls="panel-studio-0" aria-selected="true" data-index="0" data-copy="collections">Overview</button>
+            <button type="button" id="tab-studio-1" role="tab" aria-controls="panel-studio-1" aria-selected="false" tabindex="-1" data-index="1" data-copy="medicare">Scenarios</button>
+            <button type="button" id="tab-studio-2" role="tab" aria-controls="panel-studio-2" aria-selected="false" tabindex="-1" data-index="2" data-copy="bpo">Versions</button>
+            <button type="button" id="tab-studio-3" role="tab" aria-controls="panel-studio-3" aria-selected="false" tabindex="-1" data-index="3" data-copy="qa">Review</button>
+          </div>
+          <article class="studio-panel" id="panel-studio-0" role="tabpanel" aria-labelledby="tab-studio-0" tabindex="0" data-panel="0">
+            <div class="studio-copy">
+              <h3 data-copy="collections">Overview</h3>
+              <p data-copy="collectionsBody">104 cases passed. Ten failed a check and six need a reviewer before the team can decide.</p>
+              <p class="prompt"><span class="eyebrow" data-copy="exampleRequest">Question</span><span data-copy="collectionsPrompt">Which cases still need attention?</span></p>
+            </div>
+            <div class="studio-preview" data-hear-media="studio-collections">
+              <div class="example-data">
+                <p class="eyebrow" data-copy="exampleData">Sample data</p>
+                <dl>
+                  <div><dt data-copy="checked">Cases</dt><dd>120</dd></div>
+                  <div><dt data-copy="flagged">Not passed</dt><dd>10</dd></div>
+                  <div><dt data-copy="highest">Pending review</dt><dd>6</dd></div>
+                </dl>
+              </div>
+            </div>
+          </article>
+          <article class="studio-panel" id="panel-studio-1" role="tabpanel" aria-labelledby="tab-studio-1" tabindex="0" data-panel="1" hidden>
+            <div class="studio-copy">
+              <h3 data-copy="medicare">Scenarios</h3>
+              <p data-copy="medicareBody">Each scenario has 24 cases. Source attribution has the fewest passes, so start there.</p>
+              <p class="prompt"><span class="eyebrow" data-copy="exampleRequest">Question</span><span data-copy="medicarePrompt">Where are the most misses?</span></p>
+            </div>
+            <div class="studio-preview" data-hear-media="studio-medicare">
+              <div class="example-data">
+                <p class="eyebrow" data-copy="exampleData">Sample data</p>
+                <dl>
+                  <div><dt data-copy="checked">Cases</dt><dd>120</dd></div>
+                  <div><dt data-copy="disclosures">Scenarios</dt><dd>5</dd></div>
+                  <div><dt data-copy="below">Passed</dt><dd>104</dd></div>
+                </dl>
+              </div>
+            </div>
+          </article>
+          <article class="studio-panel" id="panel-studio-2" role="tabpanel" aria-labelledby="tab-studio-2" tabindex="0" data-panel="2" hidden>
+            <div class="studio-copy">
+              <h3 data-copy="bpo">Versions</h3>
+              <p data-copy="bpoBody">Compare the baseline with two revisions. Keep cases that lost a pass visible alongside the gains.</p>
+              <p class="prompt"><span class="eyebrow" data-copy="exampleRequest">Question</span><span data-copy="bpoPrompt">Did either revision regress?</span></p>
+            </div>
+            <div class="studio-preview" data-hear-media="studio-bpo">
+              <div class="example-data">
+                <p class="eyebrow" data-copy="exampleData">Sample data</p>
+                <dl>
+                  <div><dt data-copy="programs">Versions</dt><dd>3</dd></div>
+                  <div><dt data-copy="scored">Cases per version</dt><dd>120</dd></div>
+                  <div><dt data-copy="atRisk">Regressions in B</dt><dd>2</dd></div>
+                </dl>
+              </div>
+            </div>
+          </article>
+          <article class="studio-panel" id="panel-studio-3" role="tabpanel" aria-labelledby="tab-studio-3" tabindex="0" data-panel="3" hidden>
+            <div class="studio-copy">
+              <h3 data-copy="qa">Review</h3>
+              <p data-copy="qaBody">Six cases lack enough evidence for a decision. Start with the missing source on FIN-01.</p>
+              <p class="prompt"><span class="eyebrow" data-copy="exampleRequest">Question</span><span data-copy="qaPrompt">What should I check first?</span></p>
+            </div>
+            <div class="studio-preview" data-hear-media="studio-qa">
+              <div class="example-data">
+                <p class="eyebrow" data-copy="exampleData">Sample data</p>
+                <dl>
+                  <div><dt data-copy="agentsScored">Pending</dt><dd>6</dd></div>
+                  <div><dt data-copy="coaching">Missing sources</dt><dd>4</dd></div>
+                  <div><dt data-copy="sessions">Other gaps</dt><dd>2</dd></div>
+                </dl>
+              </div>
+            </div>
+          </article>
+        </div>
+        <button type="button" data-open-demo class="button button-primary studio-cta" data-copy="studioDemo">Review the evidence</button>
+      </div>
+    </section>
+
+    <section class="page-section integrations" id="integrations" aria-labelledby="integrations-title">
+      <div class="shell integrations-grid">
+        <div>
+          <p class="eyebrow" data-copy="integrations">Run context</p>
+          <h2 id="integrations-title" data-copy="integrationsHeading">What changed between runs?</h2>
+          <p data-copy="integrationsIntro">A different model, a new prompt or a revised document can change the outcome. Check the run settings before attributing a gain to one change.</p>
+
+        </div>
+        <div class="narrative-integrations" data-hear-narrative="integrations">
+<ul class="integration-platforms"></ul>
+          <div class="narrative-lanes" aria-hidden="true"></div>
+          <div class="narrative-brand" aria-hidden="true"><span class="fabric-logo"><i></i><strong>KEI</strong> Fabric</span></div>
+          <button class="narrative-toggle" type="button" aria-pressed="false" data-copy="pauseIntegrationMotion">Pause</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-section security" id="security" aria-labelledby="security-title">
+      <div class="shell">
+        <div class="feature-grid security-grid">
+          <div>
+            <p class="eyebrow" data-copy="securityKicker">Retesting</p>
+            <h2 id="security-title" data-copy="securityHeading">Keep the cases that caught a bug</h2>
+            <p data-copy="securityIntro">After a fix, rerun the original case and check the evidence again. A reviewer can decide whether it belongs in the next test set.</p>
+
+          </div>
+          <div class="media-surface" data-hear-media="security">
+            <video muted playsinline loop preload="none" poster="home/evaluation/regression.png" data-preview aria-hidden="true"><source src="home/evaluation/regression.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+        <ul class="security-topics">
+          <li><h3 data-copy="dataProtection">Save the original run</h3><p data-copy="dataProtectionBody">Keep the answer, criteria and source excerpts together.</p></li>
+          <li><h3 data-copy="accessControl">Review the change</h3><p data-copy="accessControlBody">Check both the fixed cases and the new failures.</p></li>
+          <li><h3 data-copy="resilience">Update the test set</h3><p data-copy="resilienceBody">Review candidate cases before adding them to a new version.</p></li>
+        </ul>
+
+      </div>
+    </section>
+
+    <section class="closing" id="contact" data-section-door aria-labelledby="closing-title">
+      <div class="shell closing-grid">
+        <div class="closing-art" data-hear-media="door" aria-hidden="true"></div>
+        <div>
+          <p class="eyebrow" data-copy="closingKicker">KEI Fabric</p>
+          <h2 id="closing-title"><span data-copy="closingTitle">Same cases.</span> <span data-copy="closingTitleEnd">A clearer comparison.</span></h2>
+          <p data-copy="closingIntro">Follow one answer from the reported figure back to the original passage.</p>
+          <button type="button" class="button button-primary" data-copy="requestClosingDemo" data-open-demo>Inspect FIN-01</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="footer"><div class="shell">
+<div class="footer-lead"><div><a class="fabric-logo" href="#hero" aria-label="KEI Fabric home" data-label="homeName"><i aria-hidden="true"></i><strong>KEI</strong> Fabric</a><p data-copy="footerIntro">Agent evaluation and regression testing</p></div><a class="button button-primary" href="#studio" data-copy="bookDemo">View sample report</a></div>
+<div class="footer-grid">
+<nav><h2 data-copy="byRole">Evaluation</h2><ul><li><a href="#roles" data-copy="cx">Build a test set</a></li><li><a href="#agents" data-copy="compliance">Review evidence</a></li><li><a href="#use-cases" data-copy="operations">Sample cases</a></li></ul></nav>
+<nav><h2 data-copy="resources">Run reports</h2><ul><li><a href="#studio" data-copy="labs">Run breakdown</a></li><li><a href="#workflow" data-copy="blog">Diagnose a failure</a></li><li><a href="#security" data-copy="changelog">Retest a fix</a></li></ul></nav>
+<nav><h2 data-copy="company">How it works</h2><ul><li><a href="#agents" data-copy="partners">Evidence trail</a></li><li><a href="#integrations" data-copy="integrations">Run context</a></li><li><a href="#studio" data-copy="sales">Compare versions</a></li></ul></nav>
+</div><div class="footer-end"><span data-copy="sampleNote">Illustrative evaluation data</span><a class="footer-return" href="#hero" data-copy="backTop">Back to top</a></div></div></footer>
+<dialog class="demo-dialog" id="demo-dialog" aria-labelledby="demo-title"><div class="demo-heading"><h2 id="demo-title" data-copy="playDemo">Run evidence · FIN-01</h2><button type="button" class="dialog-close" data-close-demo aria-label="Close evidence" data-label="closeDemo">×</button></div>
+<div class="case-evidence"><h3 data-copy="demoHeading">How much revenue was reported?</h3><p data-copy="demoLead">Both runs returned ¥1.2 million. Compare what the model saw.</p><div class="runs"><article><strong data-copy="demoA">Run A · Source present</strong><code>p2-income → #1 → ¥1,200,000</code><p data-copy="demoAInfo">The revenue passage on page 2 ranked first and reached the model.</p></article><article><strong data-copy="demoB">Run B · Review needed</strong><code>p2-income → ∅ → ¥1,200,000</code><p data-copy="demoBInfo">Retrieval found the same passage. Reranking returned an empty list and the recorded model input is empty.</p></article></div><small data-copy="demoAudio">Sample records · No live run</small></div></dialog>
+</body>
+</html>
