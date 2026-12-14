@@ -1,0 +1,53 @@
+{
+  "backend_head": "bf8c6d4bd6eff891263542cb4eb2e500cd2541f2",
+  "workspace_origin": "3ca1e668526840933ca974e13963589e8e2ca799",
+  "frontend_sha256": {
+    "frontend/openapi.json": "ddf50ef290711ebc82a9e7528737d3717f65f87f7087d1183f765fa4d9ee9cf2",
+    "frontend/src/api/generated.ts": "5eb884a311073b85e3be646cbf8bf248ed4224a74386857d21c74272593b52a6",
+    "frontend/prototypes/workspace/src/main.jsx": "3c6065b2c6bb06d82daae3931cf7470f7ef93f7b26744cc1db021111b6877855"
+  },
+  "changed_operations": [
+    [
+      "GET",
+      "/api/v1/projects/{project_id}/issues/{issue_id}",
+      "getEvaluationIssue"
+    ],
+    [
+      "GET",
+      "/api/v1/projects/{project_id}/issues/{issue_id}/retests/{retest_id}",
+      "getIssueRetest"
+    ],
+    [
+      "POST",
+      "/api/v1/projects/{project_id}/issues",
+      "openEvaluationIssue"
+    ],
+    [
+      "POST",
+      "/api/v1/projects/{project_id}/issues/{issue_id}/retests",
+      "openIssueRetest"
+    ],
+    [
+      "PUT",
+      "/api/v1/projects/{project_id}/issues/{issue_id}/retests/{retest_id}/decision",
+      "recordRetestDecision"
+    ]
+  ],
+  "files": {
+    "accepted.json": "d6b459a37573431d0dde098bdbd5a55ff77886a9cf7ad292daf1b3564856c25d",
+    "dispatch.txt": "8bc2f6ee8f9108e1967518adbc0f29b90a06e5e13ff7104a674a8f1425aee26d",
+    "freeze.json": "8bb8e13a94d48841fb212326aea8920549ab74d9f2f0f58f5a7a72fb60b130ea",
+    "independent-readback.json": "7ccc7cb82095ad62bf41ca660e1e001b991079e1f5715b3858ce57dd7538c286",
+    "independent-receipt.json": "0ddeb75b35082f6c1b63ef8dceb41f9707d059de5501de82b443f34ff0e0f3fd",
+    "independent-report.md": "d75da5b263c9add0fbd449255c52c7ad6b742a98bd7b17ac367d79cf702126ee",
+    "manifest.json": "10a00797c179daadb81df3acc00673e956c10e7f752a7260bd190c4ad0128328",
+    "native-identity.json": "d7ddaef0f3a174c24f48fc9237fba640fbc4c304b769ab29361de6266a326dee",
+    "r311.json": "e190f9e783067a2433ebc7c5d6e60b86e8be495fdc7ebc09ca761b8357afbc7b",
+    "r311.md": "38aaa92b9a50aa90dcf368fcb5bb28b7faf93db923322a51a0646e21baa6a253",
+    "r98.json": "45af3368ff6261ffdc1554e896dfdf0d4e3b0a9ae12ed95ae6b62a1869703584",
+    "repair-handoff.md": "bc19f8e5cd8691b0feca0bd47c254ea83ab3e52192b574ffcfaa73d19764c538",
+    "stage-spec.md": "815fc7d4fca4eac9acd25d2d60ff42615bfa1ab6954756cb614aaccf8ae9eb8f",
+    "technical-report.md": "0ccb472b90d579f4404754c08b2f0bb1c4a6952196d375d3fc0c196b520ccf93",
+    "technical-review.json": "dcca20993441b2e40591dad964455144dff5614f1c43ef36217d3a0bcaeba5da"
+  }
+}

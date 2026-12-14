@@ -5,11 +5,13 @@ from __future__ import annotations
 import copy
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import runtime as app
@@ -168,7 +170,7 @@ class Behaviour(unittest.TestCase):
     def validate(self, raw):
         app.validate(self.root, app.State.model_validate(raw))
 
-    def command(self, *args, stdin=None):
+    def command(self, *args, stdin=None, root=None):
         return subprocess.run(
             [
                 sys.executable,
@@ -177,7 +179,7 @@ class Behaviour(unittest.TestCase):
                 "-B",
                 str(Path(app.__file__).resolve()),
                 "--root",
-                str(self.root),
+                str(root or self.root),
                 *args,
             ],
             check=False,
@@ -195,6 +197,159 @@ class Behaviour(unittest.TestCase):
         self.assertIn("glm:not run", result.stdout)
         self.assertLess(len(result.stdout), 4500)
         self.assertEqual(self.command("check").returncode, 0)
+
+    def test_rebaseline_requires_the_reviewed_authorization_digest(self):
+        self.write("authorization.json", {"scope": "isolated-copy"})
+        before = (self.root / app.STATE).read_bytes()
+        refused = self.command(
+            "rebaseline", "--authorization", "authorization.json",
+            "--authorization-sha256", "0" * 64,
+        )
+        self.assertEqual(refused.returncode, 1)
+        self.assertIn("衔接摘要不符", refused.stderr)
+        self.assertEqual((self.root / app.STATE).read_bytes(), before)
+        self.assertFalse((self.root / app.HISTORY).exists())
+
+    def test_rebaseline_reference_cannot_be_changed_by_update(self):
+        active = app.State.model_validate(self.raw)
+        active.rebaseline = app.Ref(path="record.json", sha256="a" * 64)
+        (self.root / app.STATE).write_bytes(app.state_bytes(active))
+        proposal = active.model_copy(update={"state_revision": 2, "rebaseline": None})
+        with self.assertRaisesRegex(app.GateError, "不能改写 Git 基线或历史验收决定"):
+            app.update(self.root, proposal, 1)
+        self.assertEqual((self.root / app.STATE).read_bytes(), app.state_bytes(active))
+
+    def archived_bridge(self, *, complete=True):
+        self.git("branch", "-m", "dev-new")
+        self.raw["branch"] = "dev-new"
+        self.save(self.raw)
+        before_state = (self.root / app.STATE).read_bytes()
+        before_page = (self.root / app.PAGE).read_bytes()
+        source = app.State.model_validate(self.raw)
+        source.tasks[0].stage = "S4.5"
+        sources = {name: b"synthetic behaviour fixture" for name in app.BRIDGE_FILES}
+        sources["r98.json"], sources["r311.json"] = before_state, app.state_bytes(source)
+        sources["r311.md"] = app.render(source).encode()
+        source_index = app.json_bytes({
+            "backend_head": source.head, "workspace_origin": source.head,
+            "frontend_sha256": {}, "changed_operations": [],
+            "files": {name: app.sha256(data) for name, data in sources.items()},
+        })
+        staged = self.root / "bridge-authorization.json"
+        handoff = self.ref("handoff.md")
+        approval = {
+            "scope": "isolated-copy", "purpose": "validation", "checkout": str(self.root),
+            "git_dir": str(self.root / ".git"), "common_dir": str(self.root / ".git"),
+            "coordinator": "fixture", "task": "fixture", "dispatch": "fixture", "operator": "fixture",
+            "branch": "dev-new", "head": source.head, "revision": 1, "candidate": "fixture-bridge",
+            "state_sha256": app.sha256(before_state), "page_sha256": app.sha256(before_page),
+            "evidence": {"path": "unused-source-index.json", "sha256": app.sha256(source_index)},
+            "handoff": handoff,
+        }
+        authorization = app.json_bytes(approval)
+        staged.write_bytes(authorization)
+        execution = app.sha256(authorization)
+        prefix = f"{app.HISTORY}/rebaseline-{execution}"
+        (self.root / prefix).mkdir(parents=True)
+        sources.update({
+            "authorization.json": authorization, "evidence.json": source_index, "before-page.md": before_page,
+            "new-handoff.md": (self.root / handoff["path"]).read_bytes(),
+        })
+        for name, data in sources.items():
+            (self.root / prefix / name).write_bytes(data)
+        record = f"{prefix}/record.json"
+        self.write(record, {
+            "scope": approval["scope"], "purpose": approval["purpose"],
+            "execution_id": execution, "initial_revision": 2, "candidate": approval["candidate"],
+            "target": {"branch": "dev-new", "head": self.raw["head"], "revision": 1},
+            "source": {"branch": source.branch, "head": source.head, "revision": 1, "origin": "uncommitted"},
+            "files": {name: app.digest(self.root / prefix / name) for name in app.ARCHIVE_FILES},
+        })
+        binding = app.Ref.model_validate(self.ref(record))
+        proposal = app.continued_state(SimpleNamespace(**{**approval, "handoff": app.Ref(**handoff)}), source, binding)
+        updated = app.state_bytes(proposal)
+        page = app.render(proposal).encode()
+        receipt = {
+            "execution_id": execution, "phase": "applied", "record": binding.model_dump(),
+            "before": {"state": app.sha256(before_state), "page": app.sha256(before_page)},
+            "after": {"state": app.sha256(updated), "page": app.sha256(page)},
+        }
+        (self.root / app.STATE).write_bytes(updated)
+        if complete:
+            (self.root / app.PAGE).write_bytes(page)
+            (self.root / prefix / "applied.json").write_bytes(app.json_bytes(receipt))
+        return self.root / prefix, receipt
+
+    def bridge_snapshot(self, root, archive):
+        paths = [root / app.STATE, root / app.PAGE, *sorted(archive.iterdir())]
+        return {path.name: path.read_bytes() for path in paths}
+
+    def bridge_commands(self, root):
+        proposal = app.State.model_validate(app.json_read(root / app.STATE))
+        prior = proposal.state_revision
+        proposal.state_revision += 1
+        filename = root / "proposal.json"
+        filename.write_bytes(app.state_bytes(proposal))
+        args = ("--proposal", str(filename), "--expected-revision", str(prior))
+        return (
+            (("context",), None), (("check",), None),
+            (("hook",), '{"hook_event_name":"SessionStart"}'),
+            (("render",), None), (("render", "--write"), None),
+            (("update", *args), None), (("advance", *args), None),
+        )
+
+    def test_rebaseline_checks_archive_bytes(self):
+        archive, _ = self.archived_bridge()
+        self.assertEqual(self.command("check").returncode, 0)
+        (archive / "r311.md").write_bytes(b"modified")
+        result = self.command("check")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("衔接摘要不符：r311.md", result.stderr)
+
+    def test_rebaseline_copied_activity_cannot_be_opened_in_another_checkout(self):
+        archive, _ = self.archived_bridge()
+        with tempfile.TemporaryDirectory(prefix="clone ", dir=self.root.parent) as folder:
+            other = Path(folder)
+            subprocess.run(["git", "clone", "--no-local", str(self.root), str(other)], check=True,
+                           capture_output=True)
+            for name in ("docs", "spec.md", "handoff.md", "source.py", "manifest.json"):
+                path = self.root / name
+                if path.is_dir():
+                    shutil.copytree(path, other / name)
+                else:
+                    shutil.copyfile(path, other / name)
+            copy = other / archive.relative_to(self.root)
+            before = self.bridge_snapshot(other, copy)
+            for args, event in self.bridge_commands(other):
+                with self.subTest(entry=args[0]):
+                    result = self.command(*args, stdin=event, root=other)
+                    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                    self.assertEqual(result.stdout, "")
+                    self.assertEqual(self.bridge_snapshot(other, copy), before)
+
+    def test_rebaseline_incomplete_application_blocks_activity_and_update(self):
+        archive, _ = self.archived_bridge(complete=False)
+        before = self.bridge_snapshot(self.root, archive)
+        for args, event in self.bridge_commands(self.root):
+            with self.subTest(entry=args[0], write="--write" in args):
+                result = self.command(*args, stdin=event)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertEqual(result.stdout, "")
+                self.assertEqual(self.bridge_snapshot(self.root, archive), before)
+
+    def test_rebaseline_incomplete_rollback_blocks_activity(self):
+        archive, applied = self.archived_bridge()
+        (archive / "rollback-start.json").write_bytes(app.json_bytes({
+            "execution_id": applied["execution_id"],
+            "applied_sha256": app.digest(archive / "applied.json"),
+        }))
+        before = self.bridge_snapshot(self.root, archive)
+        for args, event in self.bridge_commands(self.root):
+            with self.subTest(entry=args[0], write="--write" in args):
+                result = self.command(*args, stdin=event)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertEqual(result.stdout, "")
+                self.assertEqual(self.bridge_snapshot(self.root, archive), before)
 
     def test_unknown_schema_rejected(self):
         self.raw["schema_version"] = 2

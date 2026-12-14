@@ -1,0 +1,81 @@
+{
+  "work_package": "16",
+  "title": "项目切换与兼容演练",
+  "stage": "S4.5",
+  "accepted_candidate": "s4-5-candidate-22",
+  "superseded_candidate": "s4-5-candidate-21",
+  "decision": "accepted",
+  "backend_exit_milestone": "S4.5_backend_01_and_03_to_16_complete",
+  "accepted_at": "2026-12-09T06:15:00+08:00",
+  "baseline": {
+    "branch": "dev",
+    "head": "74e36499efe26992eeb34789231b740d0a2218c2",
+    "manifest_path": "E:/Codex存储/KEI-Fabric-audits/scenario-library/backend-wave-13/frozen-candidate-22/manifest.json",
+    "manifest_sha256": "10a00797c179daadb81df3acc00673e956c10e7f752a7260bd190c4ad0128328",
+    "files": 258,
+    "four_way_mismatches": 0
+  },
+  "coordinator": {
+    "orca_session_id": "97b93482-d3c7-4bb7-bfb6-e82a2278d78b",
+    "model": "gemini-4-neon",
+    "effort": "high",
+    "run_id": "run_1b66df764517",
+    "consumer_generation": 4
+  },
+  "developer": {
+    "actor": "codex-sol-s4-5-backend-16",
+    "native_session": "01a2566b-05b3-7502-bfe0-0e9129918424",
+    "c21_dispatch_id": "ctx_7e387bad4be1",
+    "c21_message_id": "msg_c7c4f77d8a62",
+    "c22_dispatch_id": "ctx_fac3d0a05823",
+    "c22_message_id": "msg_eaaf68bd1b74"
+  },
+  "independent_tester": {
+    "family": "deepseek",
+    "native_session": "bc3cbb2f-17df-4d71-addb-0304bd4a7391",
+    "host_provider": "workbuddy",
+    "model": "deepseek-v4.1-flash",
+    "effort": "max",
+    "c21_dispatch_id": "ctx_c6ebe8541719",
+    "c21_message_id": "msg_cf8f0a51fb90",
+    "c22_dispatch_id": "ctx_da56adc81b6c",
+    "c22_message_id": "msg_822241e2784e",
+    "readback_record": "E:/Codex存储/KEI-Fabric-audits/scenario-library/backend-wave-13/16-candidate-22-independent-readback.json"
+  },
+  "technical_reviewer": {
+    "family": "codex",
+    "native_session": "01a25658-ad10-7460-96b8-295c1b38cf38",
+    "native_turn_id": "01a257ae-12a8-7c62-bf29-5e7f108ab69b",
+    "native_turn_number": 3,
+    "model": "gpt-6.2-sol",
+    "effort": "max",
+    "dispatch_id": "ctx_920d1cbf52a1",
+    "task_id": "task_a67023b0274f",
+    "message_id": "msg_1ccf98543b6c",
+    "report_path": "E:/Codex存储/KEI-Fabric-audits/scenario-library/backend-wave-13/technical-review-16-candidate-22/report.md",
+    "report_sha256": "0ccb472b90d579f4404754c08b2f0bb1c4a6952196d375d3fc0c196b520ccf93",
+    "receipt_path": "E:/Codex存储/KEI-Fabric-audits/scenario-library/backend-wave-13/technical-review-16-candidate-22/technical-review-receipt.json",
+    "artifacts_verified": 7947,
+    "artifacts_mismatches": 0
+  },
+  "prior_need_fix_preserved": "E:/Codex存储/KEI-Fabric-audits/scenario-library/backend-wave-13/16-candidate-21-need-fix.json",
+  "closed_findings": {
+    "P1-1": "closed (blind-vote write bound to project cutover single-writer guard in REPEATABLE READ with consistent lock ordering, 409 CUTOVER_WRITER_LOCKED under legacy lock, 2x real 40001 retries and 0 deadlocks in review + 6x in DSH retest)",
+    "P1-2": "closed (closeout_project delegates visible scenario issue open/verified status to caller-visible retest logic; 5-role pre/post-freeze matrix verified; protected in-flight blocking count preserved without exposing hidden details)"
+  },
+  "remaining_non_blocking_notes": [
+    "P2-DOC-1: Independent report grouped 6 runs under candidate 22 summary text; authoritative indexes cleanly separate 5 candidate-22 runs and 1 candidate-21 contrast run.",
+    "Deferred to subsequent stages: WP 02 interactive prototype & frontend selection/component optimization human review, WP 03-16 frontend integration, WP 17 S4 full-stage acceptance + dual-axis code-review + pre-commit human review, WP 18 S5 real Docker & Kubernetes delivery matrix, real production cutover/provider billing/human experts."
+  ],
+  "contract_summary": {
+    "migration_head": "0027_project_cutover",
+    "openapi_paths": 86,
+    "openapi_schemas": 334,
+    "openapi_operations": 105,
+    "backend_full_junit": "94/94 zero-skip",
+    "accepted_backend_packages": [
+      "01", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16"
+    ]
+  },
+  "next_gate": "WP 02 human review pause (frontend selection, component optimization, and interactive first-use prototypes before wiring product business APIs)"
+}

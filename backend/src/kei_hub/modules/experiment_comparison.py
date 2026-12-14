@@ -161,6 +161,22 @@ def _refusal(value: str) -> str:
     return " ".join(unicodedata.normalize("NFKC", value).casefold().split())
 
 
+def answer_matches(
+    method: str,
+    text: str,
+    citation: SourceLocation | None,
+    *,
+    expected: str | None,
+    source: SourceLocation | None,
+) -> bool | None:
+    if method == "amount":
+        yuan = _yuan(expected) if expected is not None else None
+        return None if yuan is None else _yuan(text) == yuan
+    if method == "citation_page":
+        return None if source is None else citation == source
+    return None if expected is None else _refusal(text) == _refusal(expected)
+
+
 def judge_case(case: EvaluationCase, method: str | None, attempt: OutputAttempt | None) -> CaseJudgment:
     if attempt is None:
         return CaseJudgment(attempt=None, status="unjudged", reason="not_run")
@@ -169,17 +185,11 @@ def judge_case(case: EvaluationCase, method: str | None, attempt: OutputAttempt 
         return CaseJudgment(attempt=attempt, status="unjudged", reason=output.reason)
     if method is None:
         return CaseJudgment(attempt=attempt, status="unjudged", reason="no_rule")
-    if method == "amount":
-        expected = _yuan(case.expected)
-        if expected is None:
-            return CaseJudgment(attempt=attempt, status="unjudged", reason="evaluation_failed")
-        passed = _yuan(output.text) == expected
-    elif method == "citation_page":
-        if case.source is None:
-            return CaseJudgment(attempt=attempt, status="unjudged", reason="evaluation_failed")
-        passed = output.citation == case.source
-    else:
-        passed = _refusal(output.text) == _refusal(case.expected)
+    passed = answer_matches(
+        method, output.text, output.citation, expected=case.expected, source=case.source
+    )
+    if passed is None:
+        return CaseJudgment(attempt=attempt, status="unjudged", reason="evaluation_failed")
     return CaseJudgment(attempt=attempt, status="passed" if passed else "failed")
 
 

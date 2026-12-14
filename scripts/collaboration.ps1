@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('context','check','render','schema','update','advance')][string]$Action='context',
+    [ValidateSet('context','check','render','schema','update','advance','rebaseline')][string]$Action='context',
     [Parameter(ValueFromRemainingArguments=$true)][string[]]$Remaining
 )
 $ErrorActionPreference='Stop'

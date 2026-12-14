@@ -1,0 +1,564 @@
+{
+  "work_package": "16",
+  "candidate": "s4-5-candidate-22",
+  "role": "independent_acceptance",
+  "task_kind": "directed_retest",
+  "verdict": "passed",
+  "accepted": true,
+  "closes_findings": [
+    "P1-1",
+    "P1-2"
+  ],
+  "base": {
+    "branch": "dev",
+    "head": "74e36499efe26992eeb34789231b740d0a2218c2"
+  },
+  "coordinator": {
+    "orca_session_id": "97b93482-d3c7-4bb7-bfb6-e82a2278d78b",
+    "model": "gemini-4-neon",
+    "effort": "high",
+    "run_id": "run_1b66df764517",
+    "consumer_generation": 4
+  },
+  "auditor": {
+    "native_session": "bc3cbb2f-17df-4d71-addb-0304bd4a7391",
+    "native_turn": 2,
+    "native_selection": "workbuddy / deepseek-v4.1-flash / max",
+    "profile": "dsh-tui",
+    "terminal": "term_9c66b497-959c-4f2d-b952-f77a391bbc3d",
+    "dispatch_id": "ctx_da56adc81b6c",
+    "task_id": "task_ffa3000a7499",
+    "note": "Continued in the same retained native DeepSeek session as candidate 21; all runs, reads and screenshots performed by this session, no sub-agents."
+  },
+  "manifest": {
+    "files": 258,
+    "sha256": "10a00797c179daadb81df3acc00673e956c10e7f752a7260bd190c4ad0128328",
+    "sha256_matches_claim": true,
+    "members_match_claim": true,
+    "all_three_copies_match": true,
+    "delta_vs_c21": [
+      "backend/src/kei_hub/api/calibration.py",
+      "backend/src/kei_hub/modules/calibration.py",
+      "backend/src/kei_hub/modules/project_cutover.py",
+      "backend/tests/test_project_cutover.py"
+    ],
+    "delta_matches_claim": true,
+    "pinned_unchanged_vs_c21": {
+      "backend/migrations/versions/0027_project_cutover.py": "b81f6fad3cb0e4ce7cdd5e5700606c9d062148c27c1eb49aae067cbfa7477a45",
+      "frontend/openapi.json": "0e839fddf29668f7707ff227356caa666bc018dd68ab26f8bf72cbd823b4e18b",
+      "frontend/src/api/generated.ts": "a223c31f67fb935a1bf9fa011c255bd8360cb5cd8118613b4e154835eb7deeb4"
+    },
+    "pinned_all_byte_identical": true,
+    "verification": {
+      "start": "E:/Codex存储/KEI-Fabric-audits/scenario-library/backend-wave-13/independent-16-candidate-22/start-manifest-verification.json",
+      "end": "E:/Codex存储/KEI-Fabric-audits/scenario-library/backend-wave-13/independent-16-candidate-22/end-manifest-verification.json"
+    },
+    "served_source_sha256": "79b7f1ce7071f21485c51af124bcf273f9b0149010cc1e492f0eec6bea2ec952"
+  },
+  "runs": [
+    {
+      "role": "backend_focused",
+      "dir": "E:/Codex存储/KEI-Fabric-audits/scenario-library/backend-wave-13/independent-16-candidate-22/run-backend-focused-19fea7fc",
+      "status": "passed",
+      "junit": {
+        "tests": 34,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "sha256": "e1c824e3f3bed6404d4a7269dad90feac74fe9570ea35e8433ef87e05d30fe44"
+      },
+      "replay_sha256": "faeef0f4a30fa3a73246d7afe99313b18d0f4fc29f3b919ef3baed45c733f55a"
+    },
+    {
+      "role": "backend_full",
+      "dir": "E:/Codex存储/KEI-Fabric-audits/scenario-library/backend-wave-13/independent-16-candidate-22/run-backend-full-ccb7440b",
+      "status": "passed",
+      "junit": {
+        "tests": 94,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "sha256": "a403ceeb09e0c8edbf6b6324d39aed4202da57bf9b8f6369a912d76edab9bc2f"
+      },
+      "replay_sha256": "dfee70b70a970925095b6ca6d39e96bd7606a2de6bb694eeb18b28c141822d00"
+    },
+    {
+      "role": "p1_retest_http",
+      "dir": "E:/Codex存储/KEI-Fabric-audits/scenario-library/backend-wave-13/independent-16-candidate-22/run-retest-ba86c930",
+      "status": "passed",
+      "http_records": 128,
+      "replay_sha256": "be6d774cd41252ddce5a63d0fd7f16bc1eb023eba10b61c56774d527f74a1c4d"
+    },
+    {
+      "role": "candidate_21_contrast",
+      "dir": "E:/Codex存储/KEI-Fabric-audits/scenario-library/backend-wave-13/independent-16-candidate-22/run-baseline-6a42b50f",
+      "status": "passed",
+      "http_records": 37,
+      "replay_sha256": "4512e37d8c1f7b52c52784f5268661376b4b0d962bbeb5b8032cf45cbb93e519"
+    },
+    {
+      "role": "openapi_and_frontend",
+      "dir": "E:/Codex存储/KEI-Fabric-audits/scenario-library/backend-wave-13/independent-16-candidate-22/run-frontend-694c2569",
+      "status": "passed",
+      "replay_sha256": "00c7a3026c30cdd3d08753c6b9fe6a88ba1cfda4358c39f84d0c2ec4db3cc805",
+      "openapi": {
+        "paths": 86,
+        "schemas": 334,
+        "operations": 105,
+        "baseline_operations_unchanged": true,
+        "added_operations": 0,
+        "openapi_sha256": "0e839fddf29668f7707ff227356caa666bc018dd68ab26f8bf72cbd823b4e18b",
+        "generated_sha256": "a223c31f67fb935a1bf9fa011c255bd8360cb5cd8118613b4e154835eb7deeb4"
+      },
+      "commands_all_zero": [
+        "openapi-export",
+        "generate-api",
+        "typescript",
+        "lint",
+        "test",
+        "build"
+      ]
+    },
+    {
+      "role": "portal_browser",
+      "dir": "E:/Codex存储/KEI-Fabric-audits/scenario-library/backend-wave-13/independent-16-candidate-22/run-browser-e423f712",
+      "status": "passed",
+      "replay_sha256": "508fff566d3dca37d994544e92d8dd6d71e343aea1a54c98c18ff5a1f648633f"
+    }
+  ],
+  "findings": {
+    "P1-1": {
+      "status": "closed",
+      "guard": "409 CUTOVER_WRITER_LOCKED with mode=dual_read / authoritative_writer=legacy",
+      "votes_written_while_blocked": 0,
+      "allowed_path": {
+        "status": 200,
+        "replay_equal": true,
+        "changed_vote": "IDEMPOTENCY_CONFLICT"
+      },
+      "unassigned": "404 for members, 401 without session, 404 for missing sample",
+      "concurrent_replay_rounds": 2,
+      "vote_vs_switch_race_rounds": 6,
+      "postgres_40001": 6,
+      "postgres_deadlock": 0,
+      "baseline_21_defect_reproduced": true,
+      "baseline_21_status": 200
+    },
+    "P1-2": {
+      "status": "closed",
+      "before_freeze": {
+        "owner": {
+          "state": "open",
+          "open_issues_governance": [
+            "4ccf5294-223e-4b90-9ce5-e533c5d909c3"
+          ],
+          "issues_index": [
+            "4ccf5294-223e-4b90-9ce5-e533c5d909c3"
+          ],
+          "counts": {
+            "legacy_runs": 0,
+            "legacy_trial_batches": 1,
+            "scenario_batches": 0,
+            "configuration_trials": 0,
+            "open_issues": 1,
+            "pending_case_candidates": 0
+          },
+          "protected_blocking_count": 1,
+          "in_flight_ids": []
+        },
+        "member": {
+          "state": "open",
+          "open_issues_governance": [
+            "4ccf5294-223e-4b90-9ce5-e533c5d909c3"
+          ],
+          "issues_index": [
+            "4ccf5294-223e-4b90-9ce5-e533c5d909c3"
+          ],
+          "counts": {
+            "legacy_runs": 0,
+            "legacy_trial_batches": 1,
+            "scenario_batches": 0,
+            "configuration_trials": 0,
+            "open_issues": 1,
+            "pending_case_candidates": 0
+          },
+          "protected_blocking_count": 1,
+          "in_flight_ids": []
+        },
+        "readonly": {
+          "state": "open",
+          "open_issues_governance": [
+            "4ccf5294-223e-4b90-9ce5-e533c5d909c3"
+          ],
+          "issues_index": [
+            "4ccf5294-223e-4b90-9ce5-e533c5d909c3"
+          ],
+          "counts": {
+            "legacy_runs": 0,
+            "legacy_trial_batches": 1,
+            "scenario_batches": 0,
+            "configuration_trials": 0,
+            "open_issues": 1,
+            "pending_case_candidates": 0
+          },
+          "protected_blocking_count": 1,
+          "in_flight_ids": []
+        },
+        "curator": {
+          "state": "verified",
+          "open_issues_governance": [],
+          "issues_index": [],
+          "counts": {
+            "legacy_runs": 0,
+            "legacy_trial_batches": 1,
+            "scenario_batches": 0,
+            "configuration_trials": 0,
+            "open_issues": 0,
+            "pending_case_candidates": 0
+          },
+          "protected_blocking_count": 0,
+          "in_flight_ids": [
+            "41454e3a-1104-4ff1-81cf-95158f242a40"
+          ]
+        },
+        "outsider": 404
+      },
+      "after_freeze": {
+        "owner": {
+          "state": "verified",
+          "open_issues_governance": [],
+          "issues_index": [],
+          "counts": {
+            "legacy_runs": 0,
+            "legacy_trial_batches": 1,
+            "scenario_batches": 0,
+            "configuration_trials": 0,
+            "open_issues": 0,
+            "pending_case_candidates": 0
+          },
+          "protected_blocking_count": 0,
+          "in_flight_ids": [
+            "41454e3a-1104-4ff1-81cf-95158f242a40"
+          ]
+        },
+        "member": {
+          "state": "open",
+          "open_issues_governance": [
+            "4ccf5294-223e-4b90-9ce5-e533c5d909c3"
+          ],
+          "issues_index": [
+            "4ccf5294-223e-4b90-9ce5-e533c5d909c3"
+          ],
+          "counts": {
+            "legacy_runs": 0,
+            "legacy_trial_batches": 1,
+            "scenario_batches": 0,
+            "configuration_trials": 0,
+            "open_issues": 1,
+            "pending_case_candidates": 0
+          },
+          "protected_blocking_count": 1,
+          "in_flight_ids": []
+        },
+        "readonly": {
+          "state": "open",
+          "open_issues_governance": [
+            "4ccf5294-223e-4b90-9ce5-e533c5d909c3"
+          ],
+          "issues_index": [
+            "4ccf5294-223e-4b90-9ce5-e533c5d909c3"
+          ],
+          "counts": {
+            "legacy_runs": 0,
+            "legacy_trial_batches": 1,
+            "scenario_batches": 0,
+            "configuration_trials": 0,
+            "open_issues": 1,
+            "pending_case_candidates": 0
+          },
+          "protected_blocking_count": 1,
+          "in_flight_ids": []
+        },
+        "curator": {
+          "state": "verified",
+          "open_issues_governance": [],
+          "issues_index": [],
+          "counts": {
+            "legacy_runs": 0,
+            "legacy_trial_batches": 1,
+            "scenario_batches": 0,
+            "configuration_trials": 0,
+            "open_issues": 0,
+            "pending_case_candidates": 0
+          },
+          "protected_blocking_count": 0,
+          "in_flight_ids": [
+            "41454e3a-1104-4ff1-81cf-95158f242a40"
+          ]
+        }
+      },
+      "restricted_view": {
+        "blocking_count": 1,
+        "protected_blocking_count": 1,
+        "in_flight_ids": [],
+        "counts": {
+          "legacy_runs": 0,
+          "legacy_trial_batches": 1,
+          "scenario_batches": 0,
+          "configuration_trials": 0,
+          "open_issues": 1,
+          "pending_case_candidates": 0
+        }
+      },
+      "holder_sha256": "1df2fd2e55aadddc522b92953c9396107b88381f510371e327fa0e812fe7aa7d",
+      "baseline_21_defect_reproduced": true,
+      "baseline_21_views": {
+        "owner": {
+          "issue_state": "open",
+          "open_issues_governance": [],
+          "counts_open_issues": 0
+        },
+        "member": {
+          "issue_state": "open",
+          "open_issues_governance": [],
+          "counts_open_issues": 0
+        },
+        "readonly": {
+          "issue_state": "open",
+          "open_issues_governance": [],
+          "counts_open_issues": 0
+        },
+        "curator": {
+          "issue_state": "verified",
+          "open_issues_governance": [],
+          "counts_open_issues": 0
+        }
+      }
+    }
+  },
+  "signed_backup_readback": [
+    {
+      "label": "own_independent",
+      "path": "E:\\通用Agent工作区\\projects\\evidence\\KEI-Fabric-audits\\scenario-library\\backend-wave-13\\independent-16-candidate-21\\run-cutover-7dc704f1\\quiesced-cutover-0027.dump",
+      "sha256": "908c1c2fa2b07520db650ecd85efd6e59ebdddb751a74703af3cb2426691c4be",
+      "revision": "0027_project_cutover",
+      "project": "rep21-alpha",
+      "counts": {
+        "transitions": 9,
+        "comparisons": 5,
+        "preferences": 2,
+        "settlements": 1
+      },
+      "global_cutover_rows": {
+        "projects": [
+          [
+            "rep21-alpha",
+            "dual_read",
+            "scenario",
+            true,
+            9
+          ]
+        ],
+        "transitions": [
+          [
+            "rep21-alpha",
+            9
+          ]
+        ],
+        "comparisons": [
+          [
+            "rep21-alpha",
+            5
+          ]
+        ],
+        "preferences": [
+          [
+            "rep21-alpha",
+            2
+          ]
+        ],
+        "settlements": [
+          [
+            "rep21-alpha",
+            1
+          ]
+        ]
+      },
+      "http_readback": {
+        "cutover": {
+          "mode": "dual_read",
+          "authoritative_writer": "scenario",
+          "enforce_single_writer": true,
+          "project_id": "rep21-alpha",
+          "version": 9
+        },
+        "transitions": 9,
+        "view": {
+          "preferred_view": null,
+          "effective_view": "legacy"
+        },
+        "comparisons": 5
+      }
+    },
+    {
+      "label": "developer",
+      "path": "E:\\通用Agent工作区\\projects\\evidence\\KEI-Fabric-audits\\scenario-library\\backend-wave-13\\16\\run-cutover-http-8eda3c91\\quiesced-cutover-0027.dump",
+      "sha256": "7209d1211d65a8df3487cb2863e91b31db097af6787d3b10431e7a54524ea7a3",
+      "revision": "0027_project_cutover",
+      "project": "cutover-audit",
+      "counts": {
+        "transitions": 4,
+        "comparisons": 5,
+        "preferences": 1,
+        "settlements": 1
+      },
+      "global_cutover_rows": {
+        "projects": [
+          [
+            "cutover-audit",
+            "dual_read",
+            "legacy",
+            true,
+            4
+          ],
+          [
+            "cutover-peer",
+            "legacy_only",
+            "legacy",
+            false,
+            0
+          ],
+          [
+            "s2-comparison",
+            "legacy_only",
+            "legacy",
+            false,
+            0
+          ]
+        ],
+        "transitions": [
+          [
+            "cutover-audit",
+            4
+          ]
+        ],
+        "comparisons": [
+          [
+            "cutover-audit",
+            5
+          ]
+        ],
+        "preferences": [
+          [
+            "cutover-audit",
+            1
+          ]
+        ],
+        "settlements": [
+          [
+            "cutover-audit",
+            1
+          ]
+        ]
+      },
+      "http_readback": {
+        "cutover": {
+          "mode": "dual_read",
+          "authoritative_writer": "legacy",
+          "enforce_single_writer": true,
+          "project_id": "cutover-audit",
+          "version": 4
+        },
+        "transitions": 4,
+        "view": {
+          "preferred_view": null,
+          "effective_view": "legacy"
+        },
+        "comparisons": 5
+      }
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "01-workspace-1264.png",
+      "bytes": 273175,
+      "sha256": "b12d26343bce3c0926f7a2cb5677ff05205003c7c575cfd7030f1e174382fdb7"
+    },
+    {
+      "file": "02-results-1264.png",
+      "bytes": 114402,
+      "sha256": "2b08338366b1d213a05c396eb9db376598759c35a290ab4bf1d43de80fdd2826"
+    },
+    {
+      "file": "03-experiment-quality-1264.png",
+      "bytes": 134322,
+      "sha256": "dc508e8947d67b87c15f1fe514165efa505426234f094ab70de2a54275d71806"
+    },
+    {
+      "file": "04-legacy-quality-1264.png",
+      "bytes": 157706,
+      "sha256": "3a320a9b16b71a76983f652edd5884696c48fa89190ba41319b9685b7d2d7765"
+    },
+    {
+      "file": "05-workspace-narrow.png",
+      "bytes": 144102,
+      "sha256": "f74d7ce5578ee8c705a6ed140441ed249ca59f899d25cd8119825c7c79842837"
+    },
+    {
+      "file": "06-results-narrow.png",
+      "bytes": 88154,
+      "sha256": "6b35f24eae4ab2db6c9a6a0810bca2c56dc4ab629610626d81545ec2caeddea3"
+    },
+    {
+      "file": "07-experiment-narrow.png",
+      "bytes": 87895,
+      "sha256": "f7c7ac2d4d984908ff912ecabefe2b5c2b435a61e877deb8ed6a375a64fbf16e"
+    }
+  ],
+  "screenshots_reviewed_with_read_image": true,
+  "screenshot_sha256_matches_attachment": true,
+  "cleanup": {
+    "postmaster_pid_files": 0,
+    "audit_listeners_stopped": true,
+    "preview_8187": {
+      "pid": 6956,
+      "health": 200
+    },
+    "worktree_head_unchanged": "74e36499efe26992eeb34789231b740d0a2218c2",
+    "manifest_recheck_clean": true
+  },
+  "artifacts": {
+    "report": {
+      "path": "E:/Codex存储/KEI-Fabric-audits/scenario-library/backend-wave-13/independent-16-candidate-22/report.md",
+      "sha256": "d75da5b263c9add0fbd449255c52c7ad6b742a98bd7b17ac367d79cf702126ee"
+    },
+    "scripts": [
+      "manifest_check.py",
+      "ind22_runtime.py",
+      "ind22_flow.py",
+      "ind22_retest.py",
+      "ind22_baseline.py",
+      "ind22_contract.py",
+      "ind22_browser.py",
+      "ind22_suite.py",
+      "seed_browser_runs.py"
+    ]
+  },
+  "not_covered": [
+    "真实生产项目切流与外部供应商流量/账单",
+    "工作包 16 切换/关账/双读/旧链接的 Portal 前端页面（产品尚未接入，仅 API 验证）",
+    "Docker / Kubernetes 发布矩阵",
+    "真人专家留出标注与真实留出集表现"
+  ],
+  "boundaries": [
+    "并发覆盖为本机隔离库 + loopback HTTP（投票×切换 6 轮、重复投票 2 轮），非分布式压力",
+    "P1-2 受保护复测为合成留出登记，非真人标注",
+    "备份恢复为整库恢复 + HTTP 回读 + 表级指纹；0026↔0027 二次往返由候选 21 验收覆盖",
+    "迁移/备份逐字节比较不含 auth_sessions.last_seen_at"
+  ],
+  "produced_at": "2026-12-09T05:55:00+08:00",
+  "dispatch": {
+    "dispatch_id": "ctx_da56adc81b6c",
+    "task_id": "task_ffa3000a7499"
+  }
+}

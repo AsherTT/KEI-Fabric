@@ -156,6 +156,21 @@ test('真实退化题可登记和复测，失败重试、刷新与追加保留�
     await step.getByLabel('引用的资料和页码').selectOption({ label: '隔离财务摘要 · 第 2 页' })
     await step.getByRole('button', { name: '保存结果' }).press('Enter')
     await expect(step.getByRole('status')).toContainText('可采纳')
+    await page.setViewportSize({ width: 360, height: 780 })
+    await page.evaluate(() => window.scrollTo(0, 0))
+    const logout = page.getByRole('button', { name: '退出登录' })
+    await expect(logout).toBeVisible()
+    const narrowLayout = await logout.evaluate(button => {
+      const root = document.documentElement
+      const { left, right } = button.getBoundingClientRect()
+      return { width: innerWidth, clientWidth: root.clientWidth, scrollWidth: root.scrollWidth, left, right }
+    })
+    expect(narrowLayout.scrollWidth, JSON.stringify(narrowLayout)).toBeLessThanOrEqual(narrowLayout.clientWidth)
+    expect(narrowLayout.left).toBeGreaterThanOrEqual(0)
+    expect(narrowLayout.right).toBeLessThanOrEqual(narrowLayout.clientWidth)
+    await logout.click({ trial: true })
+    await page.setViewportSize({ width: 390, height: 844 })
+
     await step.getByLabel('发布判断').selectOption('adoptable')
     await step.getByLabel('判断依据').fill('冻结金额和来源页码均已核对')
     await step.getByRole('button', { name: '记录判断' }).press('Enter')

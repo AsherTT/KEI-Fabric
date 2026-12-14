@@ -1,0 +1,25 @@
+{
+  "scope": "linked-worktree",
+  "purpose": "project",
+  "checkout": "E:\\Codex存储\\KEI-Fabric-dev-new",
+  "git_dir": "E:\\通用Agent工作区\\projects\\评测集中台\\.git\\worktrees\\KEI-Fabric-dev-new",
+  "common_dir": "E:\\通用Agent工作区\\projects\\评测集中台\\.git",
+  "coordinator": "orca_session_id:6ed57ff8-f3fc-4c82-a29e-b6a1325d0cf8",
+  "operator": "01a2700b-5064-7c33-a654-44cbbcdcc657",
+  "task": "task_b9d2c69c9faf",
+  "dispatch": "ctx_15a8dc8bf437",
+  "branch": "dev-new",
+  "head": "8d57c774e1be6559feb45c1264f6ea4872312d99",
+  "revision": 98,
+  "state_sha256": "45af3368ff6261ffdc1554e896dfdf0d4e3b0a9ae12ed95ae6b62a1869703584",
+  "page_sha256": "3c589a07707c2c91d0ccf2aa7db94b80d315d252438d557ab24c571b9de1ee17",
+  "candidate": "s4-5-a03-dev-new-01",
+  "evidence": {
+    "path": ".tmp/a03-project-01/index.json",
+    "sha256": "477e7ce44ca76d36c6b01e0046546fccfd0f9e1a7fe2c37175456aa6a6cfec5c"
+  },
+  "handoff": {
+    "path": "docs/development/stages/s4-5/handoff-a03-dev-new.md",
+    "sha256": "16dd62afa02c820c9ff5be7378837863d935526f1cbba9bd55955790b44f9f42"
+  }
+}

@@ -17,6 +17,7 @@ from kei_hub.api.projects import (
     project_transaction,
     write_responses,
 )
+from kei_hub.modules.experiments import ManifestIntegrityError
 from kei_hub.modules.projects import Key
 from kei_hub.modules.run_queue import (
     RUN_HISTORY_LIMIT,
@@ -39,10 +40,13 @@ router = APIRouter(prefix="/api/v1/projects/{project_id}/runs")
 
 
 @contextmanager
-def _transaction(operator: Registry, response: Response, write_project=None, *, snapshot=False):
+def _transaction(
+    operator: Registry, response: Response, write_project=None, *, snapshot=False, starts_work=False,
+):
     try:
         with project_transaction(
-            operator, response, write_project, snapshot=snapshot
+            operator, response, write_project, snapshot=snapshot, writer="legacy",
+            starts_work=starts_work,
         ) as connection:
             yield connection
     except RunNotFound:
@@ -51,7 +55,7 @@ def _transaction(operator: Registry, response: Response, write_project=None, *, 
         raise CodedError(409, "RUN_UNAVAILABLE", "此版本未登记本地测试入口") from None
     except SubmissionConflict:
         raise CodedError(409, "IDEMPOTENCY_CONFLICT", "同一提交键已用于不同输入或版本") from None
-    except SQLAlchemyError:
+    except (SQLAlchemyError, ManifestIntegrityError):
         raise HTTPException(503, "运行服务暂不可用", headers=no_store) from None
 
 
@@ -61,7 +65,7 @@ def _transaction(operator: Registry, response: Response, write_project=None, *, 
 def submit_run(
     project_id: Key, body: Submission, operator: Operator, response: Response
 ) -> RunView:
-    with _transaction(operator, response, project_id) as connection:
+    with _transaction(operator, response, project_id, starts_work=True) as connection:
         return submit(connection, operator.subject, project_id, body)
 
 

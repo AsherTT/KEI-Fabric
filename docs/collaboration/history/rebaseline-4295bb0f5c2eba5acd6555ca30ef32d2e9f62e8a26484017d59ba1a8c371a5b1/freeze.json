@@ -1,0 +1,32 @@
+{
+  "work_package": "16",
+  "title": "项目切换与兼容演练（定向返修 P1-1 / P1-2）",
+  "candidate_id": "s4-5-candidate-22",
+  "base_candidate_id": "s4-5-candidate-21",
+  "frozen_at": "2026-12-09T03:58:30+08:00",
+  "branch": "dev",
+  "head": "74e36499efe26992eeb34789231b740d0a2218c2",
+  "manifest_path": "E:\\Codex存储\\KEI-Fabric-audits\\scenario-library\\backend-wave-13\\frozen-candidate-22\\manifest.json",
+  "manifest_sha256": "10a00797c179daadb81df3acc00673e956c10e7f752a7260bd190c4ad0128328",
+  "source_dir": "E:\\Codex存储\\KEI-Fabric-audits\\scenario-library\\backend-wave-13\\frozen-candidate-22\\source",
+  "files_count": 258,
+  "double_sided_mismatches": 0,
+  "delta_vs_c21": [
+    "backend/src/kei_hub/api/calibration.py",
+    "backend/src/kei_hub/modules/calibration.py",
+    "backend/src/kei_hub/modules/project_cutover.py",
+    "backend/tests/test_project_cutover.py"
+  ],
+  "pinned_unchanged_vs_c21": {
+    "backend/migrations/versions/0027_project_cutover.py": true,
+    "frontend/openapi.json": true,
+    "frontend/src/api/generated.ts": true
+  },
+  "migration_head": "0027_project_cutover",
+  "openapi_paths": 86,
+  "openapi_schemas": 334,
+  "openapi_operations": 105,
+  "developer_readback": "E:\\Codex存储\\KEI-Fabric-audits\\scenario-library\\backend-wave-13\\16-candidate-22-developer-readback.json",
+  "tester_family": "deepseek",
+  "status": "awaiting_glm"
+}

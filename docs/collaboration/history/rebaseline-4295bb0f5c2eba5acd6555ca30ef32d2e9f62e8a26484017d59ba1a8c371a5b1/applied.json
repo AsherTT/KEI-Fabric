@@ -1,0 +1,16 @@
+{
+  "execution_id": "4295bb0f5c2eba5acd6555ca30ef32d2e9f62e8a26484017d59ba1a8c371a5b1",
+  "phase": "applied",
+  "record": {
+    "path": "docs/collaboration/history/rebaseline-4295bb0f5c2eba5acd6555ca30ef32d2e9f62e8a26484017d59ba1a8c371a5b1/record.json",
+    "sha256": "f87f7abfdef7e14dc736413f3e86837220572cb4770807d711a9c8597acfab0e"
+  },
+  "before": {
+    "state": "45af3368ff6261ffdc1554e896dfdf0d4e3b0a9ae12ed95ae6b62a1869703584",
+    "page": "3c589a07707c2c91d0ccf2aa7db94b80d315d252438d557ab24c571b9de1ee17"
+  },
+  "after": {
+    "state": "2dc1d651a0cc6c712950319cc3c43211b8a2b007fa2cfae0297e9dd016b6a433",
+    "page": "db2f8dbb8a284da3b9b74e0f5dc8d8d3fbdcc7e4f73359b327fb6ed35bd7fd50"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "thread_id": "01a2700b-5064-7c33-a654-44cbbcdcc657",
+  "turn_id": "01a27054-c240-74d2-8aaf-4ed9ab514853",
+  "model": "gpt-6.2-sol",
+  "effort": "max",
+  "event_sha256": "51ad61bf1e30ab402b7cb605b916d16242f6f3c2344d63bf7fff7313846ae7c9",
+  "cwd": "E:\\Codex存储\\KEI-Fabric-dev-new",
+  "dispatch": "ctx_15a8dc8bf437",
+  "task": "task_b9d2c69c9faf",
+  "coordinator": "orca_session_id:6ed57ff8-f3fc-4c82-a29e-b6a1325d0cf8",
+  "coordinator_thread": "01a26ff2-43e5-7280-8881-a042ae9fc991"
+}

@@ -160,7 +160,7 @@
   .account-menu span { max-width: 14ch; text-overflow: ellipsis; overflow: hidden; }
   .account-menu button, .account-login { color: var(--lime); }
   @media (max-width: 700px) {
-    .top-end { min-width: 0; }
+    .top-end, .account-menu { min-width: 0; }
     .account-menu, .account-login { font-size: 12px; gap: 5px; }
     .account-menu span { max-width: clamp(3ch, 12vw, 8ch); }
     .top-end .global-search { min-width: 28px; padding: 4px; justify-content: center; }

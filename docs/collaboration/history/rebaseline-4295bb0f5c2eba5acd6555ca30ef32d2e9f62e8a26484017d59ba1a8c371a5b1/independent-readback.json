@@ -1,0 +1,82 @@
+{
+  "work_package": "16",
+  "candidate_id": "s4-5-candidate-22",
+  "base_candidate_id": "s4-5-candidate-21",
+  "stage": "S4.5",
+  "audited_at": "2026-12-09T06:02:00+08:00",
+  "auditor": {
+    "orca_session_id": "97b93482-d3c7-4bb7-bfb6-e82a2278d78b",
+    "model": "gemini-4-neon",
+    "effort": "high",
+    "run_id": "run_1b66df764517",
+    "consumer_generation": 4
+  },
+  "independent_tester": {
+    "family": "deepseek",
+    "dispatch_id": "ctx_da56adc81b6c",
+    "task_id": "task_ffa3000a7499",
+    "message_id": "msg_822241e2784e",
+    "terminal": "term_9c66b497-959c-4f2d-b952-f77a391bbc3d",
+    "native_session": "bc3cbb2f-17df-4d71-addb-0304bd4a7391",
+    "host_provider": "workbuddy",
+    "model": "deepseek-v4.1-flash",
+    "effort": "max",
+    "turn": 2,
+    "turn_start_seq": 2837,
+    "native_log_path": "E:/deepseek-Harness/dsh-home/sessions/--E-~901A~7528Agent~5DE5~4F5C~533A-projects-~8BC4~6D4B~96C6~4E2D~53F0--/bc3cbb2f-17df-4d71-addb-0304bd4a7391/session.v4.jsonl.zstd",
+    "native_log_bytes": 2937283,
+    "native_log_sha256": "828a72c8490ad78423b26d06d6fd2b8c3965b730fdcd43fb7b8a5d235aa679ab",
+    "post_turn_usage": {
+      "total_tokens": 555549,
+      "cache_read_tokens": 554368,
+      "approx_context_pct": 55.6
+    },
+    "receipt_identity_matches_native": true
+  },
+  "verification": {
+    "manifest_sha256": "10a00797c179daadb81df3acc00673e956c10e7f752a7260bd190c4ad0128328",
+    "manifest_sha_match": true,
+    "three_way_files": 258,
+    "three_way_mismatches": 0,
+    "delta_vs_c21": [
+      "backend/src/kei_hub/api/calibration.py",
+      "backend/src/kei_hub/modules/calibration.py",
+      "backend/src/kei_hub/modules/project_cutover.py",
+      "backend/tests/test_project_cutover.py"
+    ],
+    "delta_exact_4": true,
+    "pinned_unchanged_vs_c21": {
+      "backend/migrations/versions/0027_project_cutover.py": true,
+      "frontend/openapi.json": true,
+      "frontend/src/api/generated.ts": true
+    },
+    "signed_refs_checked": 18,
+    "signed_refs_mismatches": 0,
+    "report_path": "E:/Codex存储/KEI-Fabric-audits/scenario-library/backend-wave-13/independent-16-candidate-22/report.md",
+    "report_sha256": "d75da5b263c9add0fbd449255c52c7ad6b742a98bd7b17ac367d79cf702126ee",
+    "junit": {
+      "backend_focused": { "tests": 34, "failures": 0, "errors": 0, "skipped": 0 },
+      "backend_full": { "tests": 94, "failures": 0, "errors": 0, "skipped": 0 }
+    },
+    "authoritative_runs_count": 6,
+    "label_note": "All 5 candidate-22 runs labeled s4-5-candidate-22/16; run-baseline-6a42b50f accurately labeled s4-5-candidate-21/16 as the baseline contrast run reproducing P1-1 and P1-2.",
+    "http_responses_verified": 187,
+    "http_requests_verified": 187,
+    "commands_verified": 78,
+    "artifact_mismatches": 0,
+    "pg_40001_count": 6,
+    "pg_deadlock_count": 0,
+    "screenshots_disk_count": 7,
+    "screenshots_native_turn2_matched": 7,
+    "all_screenshots_matched": true,
+    "postmaster_pids": [],
+    "preview_8187_pid": 6956,
+    "collaboration_check_revision": 300
+  },
+  "closure_claims_verified": {
+    "p1_1_blind_vote_writer_guard": "verified_closed_with_c21_baseline_repro_and_6x_40001",
+    "p1_2_closeout_visible_governance_issues": "verified_closed_with_c21_baseline_repro_pre_and_post_freeze",
+    "c21_dual_signed_backup_restore": "verified_passed"
+  },
+  "verdict": "verified_ready_for_independent_technical_review"
+}

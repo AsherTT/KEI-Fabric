@@ -2,7 +2,7 @@
 
 用一套业务题检查智能体改版的效果。首页展示固定示例，工作台让用户从一题开始，核对原文、比较版本并复测问题。见[首次使用与产品边界](PRODUCT.md)和[当前开发顺序](docs/development/roadmap.md#当前开发顺序)。
 
-日常开发在 `dev` 进行。`main` 保存通过最终验收并获准发布的版本。
+当前开发工作区为 `dev-new`，接手时按[协作入口](AGENTS.md)核对实际分支与候选。`main` 保存通过最终验收并获准发布的版本。
 
 - [产品与架构](./AI工程中台-整合实施方案.md) · [开发路线](docs/development/roadmap.md) · [Docker 与 Kubernetes 打包验收](docs/development/release.md)
 - [跨 Agent 接手](AGENTS.md) · [实际阶段与候选](docs/collaboration/current-state.md) · [角色与门禁](docs/collaboration/roles-and-workflow.md) · [本地技能](docs/collaboration/skills.md)

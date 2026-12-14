@@ -296,19 +296,20 @@ class Claim:
     input_text: str
 
 
+def lock_next_job(connection: Connection, table: Table, ready):
+    return connection.execute(
+        select(table).where(ready).order_by(table.c.created_at, table.c.id).limit(1)
+        .with_for_update(of=table, skip_locked=True, key_share=True)
+    ).mappings().one_or_none()
+
+
 def claim_run(engine: Engine) -> Claim | None:
     with engine.begin() as connection:
         while True:
-            row = connection.execute(
-                select(runs)
-                .where(or_(
-                    runs.c.status == "queued",
-                    and_(runs.c.status == "running", runs.c.lease_until <= func.now()),
-                ))
-                .order_by(runs.c.created_at, runs.c.id)
-                .limit(1)
-                .with_for_update(of=runs, skip_locked=True)
-            ).mappings().one_or_none()
+            row = lock_next_job(connection, runs, or_(
+                runs.c.status == "queued",
+                and_(runs.c.status == "running", runs.c.lease_until <= func.now()),
+            ))
             if row is None:
                 return None
             run_id, number = row["id"], row["attempt_count"]

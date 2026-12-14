@@ -383,6 +383,17 @@
       },
       "title": "Milestones",
       "type": "array"
+    },
+    "rebaseline": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Ref"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     }
   },
   "required": [
