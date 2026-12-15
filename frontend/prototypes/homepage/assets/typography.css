@@ -34,3 +34,94 @@
   src: url(hear-han-3.woff2) format('woff2');
   unicode-range: U+4ec5, U+514d, U+5178, U+518c, U+521b, U+53d6, U+53f0, U+53f7, U+540d, U+5730, U+586b, U+5927, U+59d3, U+5bc6, U+5e94, U+5efa, U+606f, U+64ad, U+65b9, U+663e, U+6eaf, U+6f14, U+767b, U+7bb1, U+7f6e, U+81f3, U+85cf, U+8865, U+8bf7, U+8d26, U+8f6e, U+8fd4, U+8fde, U+90ae, U+9690;
 }
+
+@font-face {
+  font-family: 'HearHan';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url(../../workspace/workspace-han.woff2) format('woff2');
+  unicode-range:
+    U+4e09, U+4e22, U+4e49, U+4ea7, U+4f18, U+4f30, U+4f59, U+4f9b, U+4fa7, U+516d, U+51c0, U+5217, U+5229,
+    U+5237, U+529b, U+52a0, U+52a9, U+52bf, U+5339-533a, U+5347, U+53bb, U+53d1, U+5458, U+5747, U+5757,
+    U+5916, U+5982, U+5b58, U+5b83, U+5ba2, U+5c0f, U+5c55, U+5c5e, U+5de1, U+5e01, U+5f0f, U+6001, U+610f,
+    U+622a, U+6237, U+624b, U+6253, U+6279, U+62ab, U+62b5, U+62df, U+62e9, U+6307, U+63cf, U+641c, U+64cd,
+    U+653f, U+65e0, U+66fe, U+6708, U+675f, U+6790, U+680f, U+6b62, U+6bdb, U+6c11, U+6d3b, U+6d88, U+6dfb,
+    U+7279, U+72b6, U+7387, U+7531, U+767e, U+7814, U+79bb, U+79f0, U+7a3f, U+7b56, U+7b7e, U+7ba1, U+7ea7,
+    U+7f16, U+7f29, U+8054, U+8282, U+8349, U+8425, U+8bf4, U+8c61, U+8d1f, U+8d27, U+8d8b, U+8f7d, U+8f91,
+    U+8ff0, U+94a5, U+9500, U+952e, U+9644, U+9694, U+969c, U+9732, U+987b;
+}
+@font-face {
+  font-family: 'HearHan';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url(hear-han-4.woff2) format('woff2');
+  unicode-range: U+a5, U+b7, U+d7, U+2013-2014, U+201c-201d, U+2026, U+2192, U+2197, U+2205, U+25cf, U+2727, U+3000, U+4e32, U+4e8b, U+4e8e, U+4e94, U+4eab, U+4ebf, U+4eca, U+4ecd, U+4ef7, U+4f01, U+4f55, U+4f60, U+4fbf, U+5145, U+5171, U+51ed, U+51fb, U+521d, U+5220, U+5236, U+529f, U+52fe-52ff, U+5360-5361, U+5386, U+53c9, U+53e5, U+53f2, U+5411, U+543b, U+5929, U+5c06, U+5df1, U+5e93, U+5f84, U+5fc3, U+5fd7, U+60f3, U+6211, U+6240, U+6295, U+6388, U+63a8, U+654f, U+65bd, U+65e9, U+6620, U+6628, U+670d, U+6750, U+6839, U+6b64, U+6d4f, U+7136, U+7533, U+7565, U+77e5, U+77ed, U+7840, U+79d2, U+7a97, U+7aef, U+7b79, U+7c98, U+7cbe, U+7cfb, U+7ee9, U+7f51, U+7f72, U+8005, U+804a, U+8131, U+83b7, U+843d, U+867d, U+8854, U+89d2, U+8bc6, U+8bc9, U+8bdd, U+8be5-8be6, U+8bef, U+8d28, U+8d34, U+8db3, U+9001-9002, U+901f, U+91ca, U+9645, U+96f6, U+975e, U+9762, U+987a, U+9f50, U+ff08-ff09, U+ff1a;
+}
+
+
+@font-face {
+  font-family: Manrope;
+  src: url(Manrope-Variable.ttf) format('truetype');
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+/* One eight-step scale. Keep titles responsive without adding per-component sizes. */
+:root {
+  --kei-font: Manrope, HearHan, "Microsoft YaHei", sans-serif;
+  --caption-size: 13px;
+  --label-size: 14px;
+  --body-size: 16px;
+  --lead-size: 18px;
+  --heading-size: 24px;
+  --page-size: 32px;
+  --section-size: clamp(36px, 3.1vw, 52px);
+  --display-size: clamp(48px, 4.1vw, 72px);
+}
+@media (min-width: 1551px) and (min-height: 921px) {
+  :root { --caption-size: 14px; --label-size: 15px; --page-size: 40px; }
+}
+@media (max-width: 1000px) {
+  :root { --caption-size: 12px; --label-size: 14px; --heading-size: 22px; --page-size: 28px; --section-size: 32px; --display-size: 44px; }
+}
+@media (max-width: 600px) {
+  :root { --caption-size: 12px; --label-size: 13px; --body-size: 14px; --lead-size: 16px; --heading-size: 18px; --page-size: 20px; --section-size: 26px; --display-size: 32px; }
+}
+
+@font-face {
+  font-family: 'HearHan';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url(hear-han-5.woff2) format('woff2');
+  unicode-range: U+5269, U+5c04, U+5c1d, U+5e26, U+5e73, U+611f, U+677f, U+89c2, U+8bae, U+8d85, U+907f, U+9759;
+}
+
+@font-face {
+  font-family: 'HearHan';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url(hear-han-6.woff2) format('woff2');
+  unicode-range: U+503a, U+6c47, U+6da6, U+7ffb;
+}
+
+@font-face{font-family:HearHan;font-weight:300 700;font-display:swap;src:url(hear-han-7.woff2) format('woff2');unicode-range:U+4ED8,U+501F,U+552E,U+5F62,U+6B3E,U+76CA,U+79EF,U+7A81,U+80A1}
+
+@font-face{font-family:HearHan;font-weight:300 700;font-display:swap;src:url(hear-han-8.woff2) format('woff2');unicode-range:U+67F1,U+997C}
+
+@font-face{font-family:HearHan;font-weight:300 700;font-display:swap;src:url(hear-han-9.woff2) format('woff2');unicode-range:U+504F,U+53E0,U+5E72,U+6233,U+6270,U+6846,U+865A,U+8D56,U+8F6C,U+8F85}
+
+@font-face{font-family:HearHan;font-weight:300 700;font-display:swap;src:url(hear-han-10.woff2) format('woff2');unicode-range:U+5584,U+5BBD,U+5FEB,U+7A33}
+
+@font-face{font-family:HearHan;font-weight:300 700;font-display:swap;src:url(hear-han-11.woff2) format('woff2');unicode-range:U+5668,U+88C1}
+
+@font-face{font-family:HearHan;font-weight:300 700;font-display:swap;src:url(hear-han-12.woff2) format('woff2');unicode-range:U+6784,U+7F13}
+
+@font-face{font-family:HearHan;font-weight:300 700;font-display:swap;src:url(hear-han-13.woff2) format('woff2');unicode-range:U+4E13,U+4E59,U+4EF2,U+51BB,U+53CC,U+5907,U+5BB6,U+673A,U+6821,U+6B67,U+72EC,U+7532,U+76F2,U+7ACB,U+7EA0,U+9014,U+9669,U+98CE,U+9AD8}
+
+@font-face{font-family:HearHan;font-weight:300 700;font-display:swap;src:url(hear-han-14.woff2) format('woff2');unicode-range:U+62EC}
+
+@font-face{font-family:HearHan;font-weight:300 700;font-display:swap;src:url(hear-han-15.woff2) format('woff2');unicode-range:U+4E91,U+51CF,U+542F,U+5468,U+5B81,U+5B89,U+5F03,U+6062,U+64A4,U+6797,U+6C5F,U+6C99,U+6CB3,U+7981,U+7EEA,U+9646,U+9648,U+9752}

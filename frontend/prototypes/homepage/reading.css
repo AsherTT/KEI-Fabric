@@ -1,21 +1,22 @@
+@import url('assets/liquid-switch.css');
 /* One scale per language and breakpoint. All inline children inherit their role. */
 :root {
-  --small: 13px;
-  --control: 14px;
-  --body: 17px;
-  --metric: 28px;
-  --text: 20px;
-  --heading: clamp(40px,3.58vw,60px);
-  --display: clamp(56px,4.6vw,80px);
+  --small: var(--caption-size);
+  --control: var(--label-size);
+  --body: var(--body-size);
+  --metric: var(--heading-size);
+  --text: var(--lead-size);
+  --heading: var(--section-size);
+  --display: var(--display-size);
   --pad: clamp(24px,round(nearest,5.3vw,8px),80px);
   --section-space: clamp(64px,round(nearest,8vw,8px),128px);
 }
-:root:lang(zh) { --small: 14px; --text: 18px; --heading: clamp(36px,3.1vw,52px); --display: clamp(48px,4.1vw,72px); }
+:root:lang(zh) { --small: var(--label-size); }
 @media (max-width: 1000px) {
-  :root, :root:lang(zh) { --control: 14px; --metric: 22px; --body:16px; --small: 12px; --text: 16px; --heading: 32px; --display: 44px; }
+  :root, :root:lang(zh) { --small: var(--caption-size); --text: var(--lead-size); }
 }
 @media (max-width: 600px) {
-  :root, :root:lang(zh) { --heading: 24px; --display: 32px; --pad: 24px; }
+  :root, :root:lang(zh) { --body: var(--lead-size); --control: var(--body-size); --pad: 24px; }
 }
 body { font-size: var(--text); }
 body * { font-size: inherit !important; }
@@ -26,7 +27,7 @@ body :is(.editorial-list h3,.security-topics h3,.site-footer h3,.demo-dialog h2,
 body .wordmark,body .hear-chapter-pin .cases-switcher [role=tab] { font-size: 0 !important; }
 .site-header .header-actions :is(.button,.nav-trigger), .site-header .nav-trigger, .site-header .header-sign-in { font-size: var(--small) !important; }
 body:lang(zh), body:lang(zh) :is(button,a,p,h1,h2,h3,h4,dd,dt,li,span,.eyebrow,small,div) {
-  font-family: HearHan, "PingFang SC", "Microsoft YaHei UI", sans-serif;
+  font-family: var(--kei-font);
   line-break: strict; word-break: normal;
 }
 html:lang(zh) body :is(h1,h2,h3,#studio .studio-copy h3,#contact h2,#agents h2) {
@@ -71,14 +72,20 @@ body #studio { background: #f2efe7; padding: 0; overflow: clip; }
   padding: 0 round(nearest, max(9vw,calc((100vw - 1280px)/2)), 8px); align-items: center; align-content: center; overflow: visible;
 }
 #studio .studio-copy { padding: 0 32px 0 0; }
-#studio .industry { margin: 0 0 16px; font-family: ui-monospace, Consolas, monospace; text-transform: uppercase; letter-spacing: .12em; color: #726f69; }
+#studio .industry { margin: 0 0 16px; font-family: var(--kei-font); text-transform: uppercase; letter-spacing: .12em; color: #726f69; }
 #studio [data-hear-chapter] .studio-copy h3 {
   font-weight: 400; margin: 0 0 24px; line-height: 1.04;
   background-image: linear-gradient(100deg,#1b1b1b calc(var(--sweep) - 35%),#ff745a var(--sweep),#1b1b1b calc(var(--sweep) + 45%));
 }
 #studio .studio-copy > p:not(.prompt,.industry) { max-width: 25em; margin: 0; color: #55534f; line-height: 1.42; }
 #studio [data-hear-chapter] .prompt { margin: 24px 0 0; border-radius: 999px; padding: 16px 24px; gap: 8px; line-height: 1.24; align-items: center; overflow: hidden; }
-#studio .prompt::before { content: '✧'; color: #ff8269; }
+#studio .prompt::before {
+  content: '';
+  flex: none;
+  width: 1em;
+  height: 1em;
+  background: center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1Q9 7 15 8Q9 9 8 15Q7 9 1 8Q7 7 8 1Z' fill='none' stroke='%23ff8269'/%3E%3C/svg%3E");
+}
 #studio .hear-studio-typing { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--small) !important; }
 #studio .studio-controls { display: flex; justify-content: space-between; align-items: center; padding-bottom: 32px; }
 #studio .studio-controls .tabs { position: static; display: flex; gap: 8px; width: auto; border: 0; background: none; }
@@ -208,7 +215,7 @@ body #studio { background: #f2efe7; padding: 0; overflow: clip; }
 #studio .studio-switcher, #studio .studio-copy, #studio .studio-preview { min-width: 0; }
 #studio .studio-preview { align-self:center; }
 #studio .studio-preview .example-data > .eyebrow, #studio [data-hear-chapter] .prompt .eyebrow { display:none; }
-html:root[lang=en] main #studio :is(.section-intro h2,.studio-copy h3) { font-family:HearLatin,Arial,sans-serif; }
+html:root[lang=en] main #studio :is(.section-intro h2,.studio-copy h3) { font-family:var(--kei-font); }
 html:root main #studio .section-intro .eyebrow,html:root main #contact .closing-grid .eyebrow { border:0; border-radius:8px; padding: 0 8px; line-height:2; }
 html:root main #contact .closing-grid .eyebrow { color:#e4e1da; background:#ffffff17; }
 html:root main #studio .section-intro .eyebrow { color:#635f59; background:#1b1b1b10; }
@@ -300,7 +307,7 @@ html:root body #agents .agents-intro {max-width:43em;color:#b1b5b0;margin-top:16
 #agents .agents-controls li:first-child {padding-left:0}
 #agents .agents-controls li:last-child {padding-right:0}
 #agents .agents-controls li:hover {background:#ffffff06}
-#agents .ordinal {display:block;font:400 var(--small)/1.5 ui-monospace,Consolas,monospace!important;letter-spacing:.06em;color:#939992;margin-bottom:16px}
+#agents .ordinal {display:block;font:400 var(--small)/1.5 var(--kei-font)!important;letter-spacing:.06em;color:#939992;margin-bottom:16px}
 .ordinal b {color:#ff8066}
 li:nth-child(2) .ordinal b {color:#95bbb2}
 li:nth-child(3) .ordinal b {color:#96b3d0}
@@ -341,7 +348,7 @@ html:root body #agents .agents-controls li p {font-size:var(--small)!important;c
 }
 
 /* KEI Fabric */
-.fabric-logo { display:inline-flex; align-items:center; gap:8px; white-space:nowrap; font-family:HearLatin,Arial,sans-serif; font-size:var(--text)!important; line-height:1; letter-spacing:-.035em; }
+.fabric-logo { display:inline-flex; align-items:center; gap:8px; white-space:nowrap; font-family:var(--kei-font); font-size:var(--text)!important; line-height:1; letter-spacing:-.035em; }
 .fabric-logo i { position:relative; width:16px; height:20px; transform:skewY(-25deg); background:linear-gradient(to right,#f45c44 0 32%,#ff7860 32% 65%,#ff9986 65%); }
 .fabric-logo strong { font-weight:700; }
 .site-header[data-chapter-tone="dark"] .fabric-logo, .narrative-brand .fabric-logo { color:#f2efe7; }
@@ -406,7 +413,7 @@ html body .site-header :is(.nav-trigger,.nav-panel a,.header-sign-in,.header-act
 }
 html body .site-header .header-demo {padding:8px 16px;min-height:40px;border-radius:8px}
 html body .site-header .fabric-logo {
-  font-family:HearLatin,Arial,sans-serif; font-size:var(--body)!important;
+  font-family:var(--kei-font); font-size:var(--body)!important;
   width:112px; flex:none; letter-spacing:-.025em;
 }
 html body .site-header .fabric-logo strong {font-family:inherit}
@@ -433,12 +440,12 @@ html body .site-header .language-picker {
   background:#eae5dc;box-shadow:inset 0 0 0 1px #33241114;border-radius:999px;
 }
 .language-picker::before {
-  content:'';pointer-events:none;position:absolute;inset:4px auto 4px 4px;width:calc(50% - 4px);
+  content:'';pointer-events:none;position:absolute;inset:4px 50% 4px 4px;
   border-radius:inherit;background:#fffefa;box-shadow:0 1px 3px #41301f29,0 0 0 1px #412d1110;
-  z-index:-1;transition:transform .22s cubic-bezier(.22,.84,.22,1);
+  z-index:-1;
 }
-html:lang(zh) .language-picker::before {transform:translateX(100%)}
-html body .language-picker button {display:grid;place-items:center;min-width:0;padding:0;line-height:1.2;border-radius:999px;font:500 13px/1.2 HearLatin,HearHan,"Microsoft YaHei",sans-serif!important;transition:color .16s;font-weight:500;letter-spacing:.01em;background:transparent;color:#726c63}
+html:lang(zh) .language-picker::before {left:50%;right:4px}
+html body .language-picker button {display:grid;place-items:center;min-width:0;padding:0;line-height:1.2;border-radius:999px;font:500 var(--caption-size)/1.2 var(--kei-font)!important;transition:color .16s;font-weight:500;letter-spacing:.01em;background:transparent;color:#726c63}
 html body .language-picker button[aria-pressed=true] {background:transparent;color:#201f1d}
 html body .language-picker button:hover {color:#892f1c}
 html body .language-picker button:active {color:#cc4b33}
@@ -521,3 +528,7 @@ html body .hero .hero-copy > p:not(.eyebrow) {font-size:var(--body)!important;li
   #studio .studio-preview .report-body {gap:0}
   #contact .closing-grid h2 {margin-block:16px}
 }
+
+/* The last font cascade also covers generated words, controls and dialog text. */
+html:root, html:root[lang] { --family: var(--kei-font); }
+html:root body, html:root body * { font-family: var(--kei-font) !important; }

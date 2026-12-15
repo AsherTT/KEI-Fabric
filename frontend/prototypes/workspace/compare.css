@@ -1,0 +1,543 @@
+.v11{--pad:24px;--line:1px solid #30323a19;font-variant-numeric:tabular-nums;padding:8px 0 88px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.v11 :is(.vRow,.vActions,.vLink,.vPicker,.vPicker>button,.vVersions,.vCheck,.vWarn,h2,h3,.vChip,.vHeadline,.vLevels button,.vIssue,.vBand,.vLegend,.vLegend button,.vBottom,.vPager,.vPager button,.vStatus,.vSearch,.vCase,.vCase>span,.vStates,.vFinding b){display:flex;align-items:center;gap:8px}
+.v11 .vRow,.v11 .vHeadline{justify-content:space-between;flex-wrap:wrap}
+.v11 .vLink{color:var(--indigo);font-size:var(--label-size);font-weight:600;min-height:32px}
+.v11 .vLink:hover{text-decoration:underline;text-underline-offset:4px}
+.v11 :is(small,.vPanel>p,.vFacts>p){font-size:var(--label-size);color:var(--sub)}
+.v11 h2{font-size:var(--lead-size);line-height:1.4}
+.v11 h3{font-size:var(--body-size)}
+.v11 b,.v11 strong{font-weight:650}
+.v11 :is(.vLink,.vLegend,.vCheck,.vChip,.vFinding,.vStatus,.vCase) svg.lucide{height:16px;width:16px}
+.v11 .button,.v11 .pick{min-height:40px;padding:8px 16px;font-size:var(--label-size)}
+.v11 .button-outline,.v11 .pick{border:1px solid #30323a19;background:#fcfbfacf}
+.v11 .vActions .pick{background:transparent;box-shadow:none;border:0}
+.v11 .button-outline:hover,.v11 .pick:hover{background:white}
+.v11 .vContext{justify-content:flex-start;gap:16px;border-bottom:var(--line);padding-bottom:16px}
+.vVersions{font-size:var(--label-size)}
+.vVersions>b{font-weight:600;color:var(--sub)}
+.vVersions>svg{color:var(--indigo)}
+.vVersions .pick{font-weight:650}
+.v11 .usage11{margin-left:auto}
+.v11 .vCheck,.v11 .vChip{font-size:var(--sm);min-height:32px;font-weight:600;padding:0 8px;border-radius:24px;background:var(--tint);color:var(--fg)}
+.v11 .vCheck:hover{box-shadow:inset 0 0 0 1px var(--mark)}
+.v11 .reg,.v11 .fail{--tint:#fae7e6;--fg:var(--red);--mark:#bd5865}
+.v11 .gain,.v11 .pass{--tint:#e0efe8;--fg:var(--green);--mark:#368a71}
+.v11 .hold,.v11 .wait{--tint:#fbefd9;--fg:var(--amber);--mark:#daa245}
+.v11 .same{--tint:#eeeceb;--fg:#635659;--mark:#ab8989}
+.v11 .steady{--tint:#e7edf7;--fg:var(--indigo);--mark:#8d9fc8}
+.v11 .vWarn{background:#fff6e6;color:var(--amber);padding:8px 16px;border-radius:16px;font-size:var(--label-size)}
+.v11 .vWarn svg:last-child{margin-left:auto}
+.v11 .vSeg{display:inline-flex;position:relative;align-items:center;padding:4px;border-radius:24px;background:#30323a0c}
+.v11 .vSeg button{padding:0 16px;min-height:32px;white-space:nowrap;color:var(--sub);border-radius:24px;font-size:var(--label-size);font-weight:600}
+.v11 .vSeg button:is([aria-pressed=true],:hover){color:var(--indigo)}
+.v11 .vSeg button:focus-visible{outline-offset:0}
+.v11 .vPicker{position:fixed;bottom:16px;left:50%;translate:-50% 0;z-index:6;border-radius:48px;padding:8px;background:#30323af7;color:white;box-shadow:0 8px 32px #30323a2b;font-size:var(--label-size);white-space:nowrap}
+.v11 .vPicker .vSeg{background:#ffffff19}
+.v11 .vPicker .vSeg button{padding:0 8px;color:white;min-width:40px}
+.v11 .vPicker .vSeg button[aria-pressed=true]{color:var(--indigo)}
+.v11 .vPicker>button{width:32px;height:32px;justify-content:center;border-radius:50%}
+.v11 .vPicker>button:hover{background:#ffffff20}
+.v11 .vPicker button:focus-visible{outline-color:var(--fog)}
+.v11 .vPicker span{padding-left:8px}
+.v11 :is(.vOverview,.vPanel,.vEmpty,.vEvidence,.vFocus>.vFade,.vFacts,.vCasePage,.vFlowPage){display:flex;flex-direction:column;gap:16px;min-width:0}
+.v11 .vPanel{padding:var(--pad)}
+.v11 .vFade{animation:rise11 .26s ease-out}
+.v11 .vHeadline h2{font-size:var(--heading-size)}
+.v11 .vMetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.v11 .vMetric{gap:8px;text-align:left;background:linear-gradient(125deg,#fffefce8,#fcfbfaa6)}
+.v11 .vMetric:hover,.v11 .vIssue:hover{transform:translateY(-2px);background:#fffdfa;box-shadow:0 8px 24px #30323a0d}
+.v11 .vMetric h3 svg,.v11 .vPanel h2 svg{color:var(--indigo)}
+.vMetric .vRow>svg{color:var(--sub)}
+.vMetricBody{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.vMetricBody>div:first-child{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.v11 .vValue strong{font-size:var(--page-size);font-weight:700;letter-spacing:-.04em;line-height:1.25}
+.v11 .vMetric small{font-size:var(--sm)}
+.vMinis{display:flex;gap:8px;align-items:flex-end;height:88px;width:88px;justify-content:center;border-bottom:1px solid #30323a30}
+.vMinis>div{display:flex;align-items:flex-end;height:100%}
+.vMinis i{display:block;width:24px;position:relative;background:linear-gradient(110deg,#d3d8e3,#acb6cd);border-radius:2px 0 1px 1px;transform-origin:bottom;animation:up11 .6s cubic-bezier(.2,.8,.2,1) both}
+.vMinis i:before,.vMinis i:after{content:'';position:absolute;left:100%;height:100%;width:6px;background:#8f9bb8;transform-origin:left bottom;transform:skewY(-32deg)}
+.vMinis i:after{left:0;bottom:100%;width:100%;height:4px;transform:skewX(-57deg);background:#e0e5f1}
+.vMinis>div+div i{background:linear-gradient(110deg,#77c8b6,#318b79)}
+.vMinis>div+div i:before{background:#236958}
+.vMinis>div+div i:after{background:#a4e1d5}
+.vMetric:last-child .vMinis>div+div i{background:linear-gradient(110deg,#f1cb8a,#c99140)}
+.vMetric:last-child .vMinis>div+div i:after{background:#f9dfae}
+.vMetric:last-child .vMinis>div+div i:before{background:#986629}
+.v11 .vPair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.v11 .vRibbon{display:flex;gap:3px;overflow:hidden;border-radius:8px;transform-origin:left;animation:grow11 .6s ease-out}
+.vRibbon i{height:12px;background:var(--mark)}
+.v11 .vLevels{display:flex;flex-direction:column;flex:1}
+.v11 .vLevels button{padding:0 8px;flex:1;border-radius:12px;min-height:40px;font-size:var(--label-size)}
+.v11 .vLevels button:is(:hover,:focus-visible){background:var(--tint)}
+.v11 :is(.vLevels,.vLegend) i{width:10px;height:10px;border-radius:3px;background:var(--mark)}
+.v11 .vLevels b{margin-left:auto;font-size:var(--body-size);color:var(--fg)}
+.v11 .vLevels svg{width:16px;color:var(--sub)}
+.v11 .vRisk h2 svg{color:var(--red)}
+.v11 .vRisk>p{margin-top:-8px}
+.v11 .vIssue{flex:1;text-align:left;gap:16px;padding:8px 16px;background:#fcfbfacf;border:1px solid #30323a0d;border-radius:16px;min-height:64px}
+.v11 .vIssue i{background:#fae7e5;width:40px;height:40px;display:grid;place-items:center;border-radius:16px;color:var(--red);flex-shrink:0}
+.vIssue>span{display:flex;flex-direction:column;gap:4px}
+.v11 .vIssue small{margin-left:8px;font-size:var(--sm);font-weight:500}
+.v11 .vIssue span span{color:var(--sub);font-size:var(--label-size)}
+.vIssue>svg{margin-left:auto}
+.v11 .vCostLink{align-self:flex-start}
+.v11 .vFlowPage .vPair{grid-template-columns:minmax(0,1.55fr) minmax(340px,1fr)}
+.v11 .vFlow{gap:16px;background:linear-gradient(140deg,#fffefdee,#fcfbfabd)}
+.vFlowKeys{display:flex;justify-content:space-between;align-items:center;font-size:var(--label-size)}
+.v11 .vFlowKeys small{font-size:var(--sm)}
+.v11 .vDiagram{position:relative;min-height:336px;margin-bottom:8px;flex:1}
+.vDiagram svg{position:absolute;left:72px;width:calc(100% - 144px);height:100%;overflow:visible;animation:flow11 .8s ease-out}
+.vStream{cursor:pointer;opacity:.65;transition:opacity .22s}
+.vStream.st3{opacity:.35}
+.vStream.st1{opacity:.8}
+.vStream.selected,.vStream:hover{opacity:1}
+.vDiagram:has(.vStream:hover) .vStream:not(:hover){opacity:.24}
+.vEndpoint{position:absolute;display:flex;align-items:center;gap:4px;font-size:var(--sm);translate:0 -50%;width:72px;justify-content:space-between}
+.vEndpoint.start{left:0}.vEndpoint.vEnd{right:0;flex-direction:row-reverse}
+.v11 .vEndpoint b{font-size:var(--body-size)}
+.v11 .vLegend{justify-content:center;flex-wrap:wrap;gap:8px}
+.v11 .vLegend button{background:#ffffff84;min-height:32px;padding:0 8px;border-radius:12px;font-size:var(--sm);color:var(--fg);gap:4px}
+.v11 .vLegend button:is(:hover,[aria-pressed=true]){background:var(--tint);box-shadow:inset 0 0 0 1px var(--mark)}
+.v11 .vLegend button:focus-visible{outline-color:var(--fg)}
+.v11 .vBand{justify-content:space-between;border-radius:20px;padding:16px 24px;color:var(--sub);font-size:var(--label-size);flex-wrap:wrap}
+.v11 .vBand b{color:var(--ink);margin-left:8px}
+.v11 .vFocus .vRow h2,.v11 .vFocus .vRow h2 svg{color:var(--fg)}
+.v11 .vFocus>.vFade{flex:1;justify-content:space-between}
+.v11 .vFocus .vFade>h2,.v11 .vEvidence h2{font-size:var(--heading-size);line-height:1.45}
+.v11 .vStates{justify-content:space-between;background:#fcfbfacf;border-radius:16px;padding:16px}
+.vStates>div{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1}
+.vStates>svg{color:var(--sub)}
+.v11 .vStatus{color:var(--fg);font-size:var(--label-size);font-weight:600;white-space:nowrap}
+.v11 .vFinding{background:#fffaf1;border:1px solid #ece3d6;border-radius:16px;padding:16px}
+.v11 .vFinding b{font-size:var(--label-size);color:#815522}
+.v11 .vFinding p,.v11 .vEvidence p{line-height:1.65;margin-top:8px}
+.v11 .vNote{color:var(--sub);font-size:var(--label-size);line-height:1.6}
+.v11 .vBottom{padding-top:16px;border-top:var(--line);margin-top:auto}
+.v11 .vPager button{border:var(--line);border-radius:50%;width:36px;height:36px;justify-content:center;background:#fcfbfacf}
+.v11 .vPager button:hover:not(:disabled){background:var(--fog)}
+.v11 .vPager small{min-width:48px;text-align:center;font-size:var(--sm)}
+.v11 .vSearch{border-radius:16px;background:#fcfbfacf;min-height:40px;padding:0 16px;border:var(--line);color:var(--sub)}
+.v11 .vSearch input{background:transparent;font-size:var(--label-size);height:32px;min-width:0;width:100%;padding:0;border:none;box-shadow:none;outline:none}
+.v11 .vSearch input::placeholder{color:var(--sub)}
+.v11 .vSearch:focus-within{outline:2px solid var(--indigo);outline-offset:2px}
+.v11 .vCases{gap:8px}
+.v11 .vCase{padding:8px 16px;min-height:64px;gap:8px;border:1px solid transparent;text-align:left;border-radius:16px}
+.v11 .vCase:is(:hover,[aria-pressed=true]){background:var(--tint)}
+.v11 .vCase[aria-pressed=true]{border-color:var(--mark)}
+.v11 .vCase:focus-visible{outline-color:var(--fg)}
+.v11 .vCase>div{display:flex;flex-direction:column;flex:1}
+.v11 .vCase>div small{font-size:var(--sm)}
+.v11 .vCase>span{gap:16px}
+.v11 .vCase>span>svg{color:var(--sub)}
+.v11 .vEvidence{scroll-margin-top:80px;flex:1}
+.v11 .vEvidence .vBottom{margin-top:auto}
+.v11 .vSideBySide{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.v11 .vSideBySide>div{background:#fcfbface;border:var(--line);padding:16px;border-radius:16px;min-width:0}
+.v11 .vSideBySide p{font-size:var(--label-size)}
+.v11 .vSideBySide>div:first-child p{color:var(--sub)}
+.v11 .vEvidence mark{background:#fae6b3;color:var(--ink)}
+.v11 .vEmpty{align-items:center;justify-content:center;padding:48px 16px;min-height:360px;text-align:center}
+.v11 .vEmpty>svg{width:40px;height:40px;color:var(--indigo)}
+.v11.vModal{padding:0}
+.vFacts .vData{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;align-items:center;font-size:var(--label-size);border-bottom:var(--line);padding-bottom:8px}
+.vFacts .vData>:not(:first-child){text-align:right}
+.v11 .vFacts>small{font-size:var(--sm)}
+.popup:has(.v11)>.row{position:sticky;top:-24px;margin:-24px -24px 0;padding:16px 24px;background:var(--paper);z-index:1;border-bottom:1px solid var(--hair)}
+@keyframes flow11{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes rise11{from{opacity:0;transform:translateY(5px)}}
+@keyframes up11{from{transform:scaleY(.08)}}
+@keyframes grow11{from{transform:scaleX(.1)}}
+
+@media(min-width:1650px){
+ .v11{--pad:32px}.v11 .vMetrics,.v11 .vPair,.v11 .vOverview{gap:24px}
+ .v11 .vDiagram{min-height:400px}.v11 .vLevels button{min-height:56px}.v11 .vCase{min-height:80px}.v11 .vIssue{padding:16px}
+ .v11 .vMinis{height:104px}
+}
+@media(max-height:930px),(max-width:1420px){
+ .v11{--pad:16px}.v11 .vMetricBody .vChip{min-height:24px}
+ .v11 .vMinis{height:72px}
+ .v11 .vLegend button{padding:0 8px}
+}
+@media(max-height:840px) and (min-width:901px){
+ .v11,.v11 .vOverview,.v11 .vFlowPage,.v11 .vPanel,.v11 .vEvidence,.v11 .vCasePage,.v11 .vFocus>.vFade{gap:8px}
+ .v11 .vRisk>p{margin:0}
+ .v11 .vContext{padding-bottom:8px;gap:16px}
+ .v11 .vValue strong{font-size:var(--heading-size)}
+ .v11 .vDiagram{min-height:280px}
+ .v11 .vSideBySide>div,.v11 .vFinding,.v11 .vBand,.v11 .vStates{padding:8px 16px}
+ .v11 .vBottom{padding-top:8px}
+ .v11 .vCase{min-height:48px;padding:4px 8px}
+ .v11 .vMinis{height:64px}
+ .v11 .vEvidence p{margin-top:4px}
+ .v11 .vLevels button{min-height:36px}
+}
+@media(max-width:1230px){
+ .v11 .vSeg button{padding:0 8px}
+ .v11 .vCase{padding:8px;gap:8px}
+ .v11 .vCase>span{gap:8px}
+ .v11 .vLegend{gap:4px}
+ .v11 .vLegend button{padding:0 4px}
+ .v11 .vMinis{width:64px}
+ .v11 .vIssue{gap:8px;padding:8px}
+}
+@media(max-height:865px),(max-width:1100px){
+ .v11{padding-bottom:8px}
+ .v11 .vPicker{position:static;translate:none;padding:4px;gap:0;box-shadow:0 2px 8px #30323a1c}
+ .v11 .vHead{justify-content:flex-start;gap:16px}
+ .v11 .vHead .vActions{margin-left:auto}
+ .v11 .vPicker .vSeg button{min-width:32px;min-height:24px}
+ .v11 .vPicker span{display:none}
+}
+@media(max-width:1000px){
+ .v11 .vSeg button{padding:0 8px}
+ .v11 .vFlowPage .vPair{grid-template-columns:1fr 1fr}
+ .v11 .vDiagram svg{left:56px;width:calc(100% - 112px)}
+ .v11 .vEndpoint{width:52px;flex-direction:column;gap:0}
+ .v11 .vMinis{width:48px}.v11 .vMinis i{width:16px}
+ .v11 .vFocus .vBottom,.v11 .vEvidence .vBottom{gap:8px}
+}
+@media(max-width:820px){
+ .v11 .vPair,.v11 .vFlowPage .vPair{grid-template-columns:minmax(0,1fr)}
+ .v11 .vFilters{gap:8px}
+ .v11 .vSeg{max-width:100%}
+ .v11 .vSearch{width:100%}
+ .v11 .vDiagram{min-height:286px}
+ .v11 .vCase{padding:8px 16px}
+ .v11 .vFilters>.vSeg{width:100%;justify-content:space-between}
+ .v11 .vLegend{gap:8px}
+}
+@media(max-width:680px){
+ .v11{padding:0 0 16px;gap:8px}
+ .v11 .vHead.vRow{justify-content:space-between;gap:8px}
+ .v11 .vHead .vActions{width:100%;justify-content:space-between}
+ .v11 .vActions .pick{padding:0 8px}
+ .v11 .button,.v11 .pick{padding:8px;font-size:var(--sm)}
+ .v11 .vPicker .vSeg button{min-width:24px;padding:0 8px}
+ .v11 .vPicker>button{width:24px;height:32px}
+ .v11 .vPicker svg{width:16px}
+ .v11 .vVersions{width:100%;justify-content:space-between;font-size:var(--sm)}
+ .v11 .vContext{gap:8px;padding-bottom:8px}
+ .v11 .vHeadline h2,.v11 .vFocus .vFade>h2,.v11 .vEvidence h2{font-size:var(--lead-size)}
+ .v11 .vMetrics{grid-template-columns:1fr;gap:8px}
+ .v11 .vMetric{position:relative;padding:8px 16px;gap:4px}
+ .v11 .vMetricBody>div:first-child{flex-direction:row;align-items:center}
+ .v11 .vMetricBody .vValue{min-width:88px}
+ .v11 .vMinis{position:absolute;right:40px;bottom:16px;height:56px}
+ .v11 .vMetric small{font-size:var(--sm)}
+ .v11 .vMetric h3{font-size:var(--label-size)}
+ .v11 .vPanel,.v11 .vPair,.v11 .vOverview,.v11 .vCasePage,.v11 .vFlowPage,.v11 .vEvidence,.v11 .vFocus>.vFade{gap:8px}
+ .v11 .vPanel h2{font-size:var(--body-size)}
+ .v11 .vPanel>p{margin-top:0}
+ .v11 .vIssue i{display:none}
+ .v11 .vCase{padding:8px}.v11 .vCase b{font-size:var(--label-size)}
+ .v11 .vCase .vStatus svg{display:none}
+ .v11 .vCase>span,.v11 .vStatus{gap:4px;font-size:var(--sm)}
+ .v11 .vFilters>.vSeg{overflow-x:auto;scrollbar-width:thin}
+ .v11 .vFilters>.vSeg button{font-size:var(--sm);padding:0 8px}
+ .v11 .vLegend button{font-size:var(--sm)}
+ .v11 .vLegend{justify-content:flex-start}
+ .v11 .vDiagram{min-height:260px}
+ .v11 .vDiagram svg{left:50px;width:calc(100% - 100px)}
+ .v11 .vEndpoint{width:46px;line-height:1.2}
+ .v11 .vFlowKeys small{font-size:var(--sm)}
+ .v11 .vBottom{padding-top:8px}
+ .v11 .vBand{padding:8px 16px}
+ .v11 .vFinding,.v11 .vSideBySide>div{padding:8px}
+ .v11 .vLink{font-size:var(--sm)}
+ .v11 .vPager button{width:32px;height:32px}
+ .v11 .vPager small{min-width:40px}
+ .v11 .vFacts{gap:8px}
+ .v11 .vFacts .vData,.v11 .vFacts small{font-size:var(--sm)}
+ .popup:has(.v11){padding:16px;gap:16px;width:calc(100% - 24px)}
+ .popup:has(.v11)>.row{top:-16px;margin:-16px -16px 0;padding:8px 16px}
+}
+@media(prefers-reduced-motion:reduce){.v11 *{animation:none!important;transition:none!important}}
+
+.v11 .vDiagram .onStream{position:absolute;top:33%;left:50%;translate:-50% -50%;background:#fcfbfad9;color:var(--green);border:1px solid #fff;border-radius:16px;min-height:32px;padding:0 16px;white-space:nowrap;font-size:var(--label-size)}
+.v11 .vEndpoint b{min-width:24px;text-align:center}
+.v11 .vStream.st3{opacity:.32}
+.v11 .vStream.st2{opacity:.58}
+.v11 .vStream.selected{opacity:.9}
+.v11 .vStream.st3.selected{opacity:.64}
+.v11 .vStream:hover{opacity:.9}
+.v11 .vMiniList button{border-bottom:var(--line);padding:16px;width:100%;text-align:left}
+.v11 .vMiniList button:hover{background:var(--fog);border-radius:16px}
+.v11 .vMiniList b{flex:1}
+.v11 .vNarrow{display:none}
+.v11 .vCases.vPanel{gap:8px}
+.v11 .vCases .vBottom{margin-top:auto}
+.v11 .vCasePage .vEvidence{gap:12px}
+.v11 .vPicker{position:static;translate:none;padding:4px;gap:0;box-shadow:0 2px 8px #30323a1a}
+.v11 .vHead{justify-content:flex-start;gap:16px}
+.v11 .vPicker .vSeg button{min-height:24px;min-width:32px}
+.v11 .vPicker span{padding:0 8px;font-size:var(--sm)}
+.v11 .vHead .vActions{margin-left:auto}
+.v11{padding-bottom:16px}
+.v11 .vCase>div small{white-space:nowrap}
+.v11 .vCase>div b{overflow-wrap:anywhere}
+.v11 .vMiniList small{min-width:72px}
+.v11 .vFilters .vSeg{max-width:100%}
+.v11 .vMetric .vChip{font-size:var(--sm)}
+@media(max-height:830px) and (min-width:901px){
+ .v11 .vCasePage .vCase{padding:0 8px;min-height:48px}
+ .v11 .vCasePage .vEvidence{gap:8px}
+ .v11 .vMetric{padding:8px 16px}
+ .v11 .vCasePage .vPanel{padding:8px 16px}
+ .v11 .vCases .vBottom{padding-top:8px}
+}
+@media(max-width:1230px){
+ .v11 .vPicker span{display:none}
+ .v11 .vCasePage .vSearch{width:200px}
+ .v11 .vCasePage .vCase>span{font-size:var(--sm)}
+}
+@media(max-width:820px){
+ .v11 .vFilters>.vSeg{display:none}
+ .v11 .vFilters .vNarrow{display:flex}
+ .v11 .vNarrow .pick{width:auto}
+ .v11 .vCasePage .vSearch{flex:1;width:auto;min-width:0}
+ .v11 .vEndpoint{flex-direction:column}
+ .v11 .vCases .vBottom{margin-top:8px}
+ .v11 .vCasePage .vEvidence{gap:8px}
+ .v11 .vMetric .vChip{min-height:24px}
+}
+@media(max-width:680px){
+ .v11 .vHead{gap:8px;justify-content:space-between}
+ .v11 .vHead h1{font-size:var(--page-size)}
+ .v11 .vPicker .vSeg button{min-width:26px}
+ .v11 .vFlowPage .vDiagram{min-height:296px}
+ .v11 .vMetric{gap:4px}
+ .v11 .vDiagram .onStream{padding:0 8px}
+ .v11 .vMetrics .vMetric h3,.v11 .vMetrics .vMetric small{max-width:calc(100% - 68px)}
+ .v11 .vMetric .vMetricBody{margin-right:56px}
+ .v11 .vMetric .vMinis{right:24px;height:52px}
+ .v11 .vCasePage .vFilters .vSearch{padding-inline:8px}
+ .v11 .vCasePage .vSearch input{font-size:var(--sm)}
+ .v11 .vCasePage .vCase>div{min-width:96px}
+ .v11 .vMetric .vChip{gap:4px}
+}
+
+.v11 .vLegend .steady{--mark:#83ac9e;--fg:#356354;--tint:#e1efe8}
+.v11 .vFlow .vLink{white-space:nowrap}
+.v11 .vDiagram .onStream:hover{background:#fff;box-shadow:0 2px 6px #30323a12}
+.v11 .vLegend .reg:focus-visible{outline-color:var(--red)}
+.v11 .vCases .vCase.reg>svg{color:var(--red)}
+.v11 .vCase .vStatus{white-space:nowrap}
+.v11 .vMetric .vChip{white-space:nowrap}
+@media(max-width:680px){
+.v11 .vMetric h3{font-size:var(--label-size)}
+.v11 .vHeadline h2{font-size:var(--body-size)}
+.v11 .vHeadline{gap:4px}
+.v11 .vMetric .vChip{padding:0 4px}
+.v11 .vMetric .vMinis{right:20px}
+.v11 .vCasePage .vCase>div{overflow-wrap:anywhere}
+.v11 .vMetric:last-child h3{max-width:100%}
+}
+/* Shared results navigation in this isolated study */
+.entryActions11{display:flex;align-items:center;flex-wrap:wrap;gap:16px;margin-left:auto}
+.latestRun .entryActions11 .link{margin:0;font-size:var(--label-size)}
+.entryActions11 svg{width:16px!important;height:16px!important}
+.entryActions11 .compareHome{border-left:1px solid #30323a24;border-radius:0;padding-left:16px}
+.mix9 .nHead .nActions .goCompare11{font-size:var(--label-size);min-height:40px;padding:8px 16px}
+.mix9 .nHead .nActions .button-outline{order:-1}
+.mix9 .nHead .nActions .pick{order:-2}
+.mix9 .nActions{flex-wrap:wrap}
+.v11.vCombined{padding-bottom:16px}
+.vCombined .vHead.vRow{gap:16px}
+.nav11 .vSeg button{min-height:36px}
+.vCombined .vOverview .vPair{grid-template-columns:minmax(0,1.38fr) minmax(360px,1fr)}
+.vCombined .vMetric{position:relative;gap:8px;padding:16px 24px}
+.vCombined .vMetric .vMetricBody>div:first-child{flex-direction:row;align-items:center;gap:16px;flex-wrap:wrap}
+.vCombined .vMetric .vMetricBody{margin-right:72px}
+.vCombined .vMinis{position:absolute;right:24px;bottom:16px;width:72px;height:64px}
+.vCombined .vMetric small{font-size:var(--sm)}
+.vCombined .vMetric .vValue strong{font-size:var(--heading-size);letter-spacing:-.01em}
+.vCombined .vMetric .vChip{min-height:24px}
+.vCombined .vMetric h3{font-size:var(--label-size)}
+.vCombined .vOverview .vFlow,.vCombined .vOverview .vRisk{gap:12px}
+.vCombined .vFlow .vDiagram{min-height:212px;flex:1;margin-bottom:8px}
+.vCombined .vFocus .vRow h2 svg,.vCombined .vRisk .vRow h2,.vCombined .vRisk .vRow h2 svg{color:var(--fg)}
+.vCombined .changeCases11{display:flex;flex-direction:column;gap:12px;flex:1}
+.vCombined .changeCases11 .vIssue{width:100%;padding:16px}
+.vCombined .changeCases11 .vIssue i{background:var(--tint);color:var(--fg)}
+.vCombined .changeCases11 .vIssue:focus-visible{outline-color:var(--fg)}
+.vCombined .changeCases11 .vIssue b{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.vCombined .changeCases11 .vIssue small{margin:0}
+.vCombined .foot11{border-top:var(--line);padding-top:8px}
+.vCombined .vEnd.vEndpoint{flex-direction:row-reverse}
+.vCombined .vLegend{gap:4px}
+.vCombined .vLegend button{padding:0 4px}
+.vCombined .vFlowKeys small{font-size:var(--sm)}
+.vCombined .vOverview .vRisk p{margin-top:0}
+.vCombined .vHead .vActions button{white-space:nowrap}
+.vCombined .vContext{column-gap:16px}
+.vCombined .vHeadline h2{font-size:var(--lead-size)}
+.vCombined .vHeadline small{font-size:var(--sm)}
+.vCombined .vBand{padding:16px}
+@media(min-width:1650px){
+ .vCombined .vFlow .vDiagram{min-height:280px}
+ .vCombined .vOverview .vMetric{padding:24px}
+ .vCombined .vOverview .vMetric .vValue strong{font-size:var(--page-size)}
+ .vCombined .vMinis{height:88px;right:32px;bottom:24px}
+ .vCombined .vLegend{gap:8px}.vCombined .vLegend button{padding-inline:8px}
+ .vCombined .vOverview .vFlow,.vCombined .vOverview .vRisk{gap:16px}
+}
+@media(min-width:921px) and (max-height:1000px){
+ .sidebar .workspaceNav,.sidebar .navGroup{gap:0}
+ .sidebar .navCaption{margin-top:8px}
+ .sidebar nav button,.sidebar .account{height:40px}
+ .sidebar nav{margin-top:16px}
+ .sidebar .brand{margin-block:8px 24px}
+}
+@media(min-width:921px) and (max-height:780px){
+ .sidebar{padding-block:16px}
+ .sidebar nav{margin-top:8px}
+ .sidebar .brand{margin:0 0 16px}
+ .sidebar .navCaption{margin-top:8px}
+ .sidebar nav button,.sidebar .account{height:38px}
+}
+@media(min-width:901px) and (max-height:840px){
+ .vCombined .vOverview .vFlow,.vCombined .vOverview .vRisk{gap:8px}
+ .vCombined .vOverview .vFlow .vDiagram{min-height:192px}
+ .vCombined .vOverview .vMetric{padding:8px 16px;gap:4px}
+ .vCombined .vMetric .vMetricBody>div:first-child{gap:8px}
+ .vCombined .vMinis{height:48px;right:16px;bottom:8px}
+ .vCombined .changeCases11 .vIssue{padding:8px}
+ .vCombined .vContext,.vCombined .vHead{gap:8px 16px}
+ .vCombined .vOverview .vHeadline{min-height:32px}
+}
+@media(max-width:1350px){
+ .vCombined .vMetric{padding:16px}
+ .vCombined .vMetric .vMetricBody>div:first-child{gap:8px}
+ .vCombined .vMetric .vMetricBody{margin-right:56px}
+ .vCombined .vMinis{width:56px;right:16px}
+ .vCombined .vMetric .vMinis i{width:16px}
+ .vCombined .vChip svg{display:none}
+ .vCombined .vLegend button{padding:0 4px}
+ .vCombined .vFlow .vDiagram svg{left:64px;width:calc(100% - 128px)}
+ .vCombined .vFlow .vEndpoint{width:62px;font-size:var(--sm);gap:0}
+ .vCombined .vEndpoint b{font-size:var(--label-size)}
+}
+@media(max-width:1150px){
+ .vCombined .vOverview .vPair{grid-template-columns:minmax(0,1.22fr) minmax(320px,1fr)}
+ .vCombined .changeCases11 .vIssue{gap:8px;padding:8px}
+ .vCombined .vOverview .vMetric{padding:8px 16px}
+ .vCombined .vMinis{width:48px;bottom:12px}
+ .vCombined .vOverview .vFlow .vEndpoint{flex-direction:column;width:48px;line-height:1.1}
+ .vCombined .vFlow .vDiagram svg{left:52px;width:calc(100% - 104px)}
+ .vCombined .vFlow .vDiagram{min-height:260px}
+ .vCombined .vFlow .vLegend{gap:4px}
+ .vCombined .vVersions .pick,.vCombined .vActions .button{font-size:var(--sm)}
+}
+@media(max-width:920px){
+ .vCombined .vOverview .vPair{grid-template-columns:minmax(0,1fr)}
+ .vCombined .changeCases11{display:grid;grid-template-columns:1fr 1fr}
+ .menuNav nav button{height:40px}
+ .menuNav .workspaceNav{margin-top:8px}
+ .vCombined .vFlow .vDiagram{min-height:260px}
+ .vCombined .vHead .vSeg button{padding:0 8px}
+ .vCombined .vHead .vActions{gap:4px}
+ .vCombined .vMetric .vMetricBody{margin-right:0}
+ .vCombined .vMetric .vMinis{display:none}
+ .vCombined .vMetric small{max-width:100%}
+}
+@media(max-width:680px){
+ .vCombined .vHead.vRow{gap:8px}
+ .vCombined .vOverview .vMetric .vMinis{display:flex}
+ .vCombined .vMetric .vMetricBody{margin-right:56px}
+ .vCombined .vMetric small{max-width:calc(100% - 56px)}
+ .vCombined .vHead .vSeg button{font-size:var(--sm)}
+ .vCombined .vOverview .vMetric{gap:4px}
+ .vCombined .changeCases11{display:flex}
+ .vCombined .vFlow .vDiagram{min-height:278px}
+ .vCombined .vFlow .vLegend{justify-content:center;gap:4px 8px}
+ .vCombined .vHead .vActions{width:100%}
+ .vCombined .vOverview .vHeadline h2{font-size:var(--body-size)}
+ .vCombined .vOverview .vFlow,.vCombined .vOverview .vRisk{gap:8px}
+ .entryActions11{margin:0;width:100%;justify-content:space-between;gap:8px}
+ .latestRun .entryActions11 .link{font-size:var(--sm)}
+ .mix9 .nHead .nActions .goCompare11{padding:0 8px;min-height:32px;font-size:var(--sm)}
+ .mix9 .nHead .nActions .button-outline svg{display:none}
+ .mix9 .nHead .nActions .button-outline,.mix9 .nHead .nActions .pick{font-size:var(--sm);padding-inline:8px}
+ .mix9 .nHead .nActions{justify-content:space-between;gap:4px}
+ .mix9 .nHead .nActions .pick{padding-left:0}
+ html:lang(en) .vCombined .vHead h1{font-size:var(--lead-size)}
+ html:lang(en) .mix9 .nHead .nActions .goCompare11 svg{display:none}
+}
+@media(max-width:390px){
+ .vCombined .vOverview .vHeadline h2{font-size:var(--label-size)}
+ .vCombined .vFlow .vFlowKeys small{font-size:var(--sm)}
+ .vCombined .vFlow .vDiagram svg{left:48px;width:calc(100% - 96px)}
+}
+
+.n9.mix9 .nHead .nActions .button.goCompare11{background:var(--ink);color:var(--paper);border:1px solid transparent;box-shadow:0 3px 8px #30323a16}
+.n9.mix9 .nHead .nActions .button.goCompare11:hover{background:var(--indigo);color:var(--paper)}
+.n9.mix9 .nHead .nActions .button.goCompare11 svg{color:inherit}
+.vCombined .vFlow .vEndpoint span{white-space:nowrap}
+.vCombined .vFlow .vEndpoint b{min-width:0}
+.vCombined .vOverview .vFlow .vEndpoint{width:72px;flex-direction:row}
+.vCombined .vOverview .vFlow .vEndpoint.vEnd{flex-direction:row-reverse}
+.vCombined .vOverview .vFlow .vDiagram svg{left:74px;width:calc(100% - 148px)}
+.vCombined .vOverview .vFlow .vDiagram .vEndpoint{line-height:1.2}
+.vCombined .vCasePage .vCases{align-self:start}
+.vCombined .vCasePage .vEvidence{gap:16px}
+.vCombined .vCasePage .vReader{align-self:start}
+.vCombined .vOverview .vHeadline h2{letter-spacing:0}
+.vCombined .vMetric .vMetricBody{gap:8px}
+.vCombined .vMetric .vChip{white-space:nowrap}
+.vCombined .vCases .vBottom{margin-top:8px}
+.vCombined .vIssue span span{overflow-wrap:anywhere}
+.vCombined .vLegend button{cursor:pointer}
+.vCombined .nav11 .vSeg{background:#30323a10}
+@media(min-width:921px) and (max-height:760px){
+ .vCombined .vOverview .vFlow .vDiagram{min-height:180px}
+ .vCombined .vOverview .vFlow,.vCombined .vOverview .vRisk{padding:12px 16px}
+ .vCombined .vCasePage .vEvidence{gap:8px}
+}
+@media(max-width:680px){
+ .vCombined .vOverview .vFlow .vEndpoint,.vCombined .vOverview .vFlow .vEndpoint.vEnd{flex-direction:column;width:48px}
+ .vCombined .vOverview .vFlow .vDiagram svg{left:48px;width:calc(100% - 96px)}
+ .vCombined .vOverview .vFlow .vDiagram{min-height:280px}
+ .vCombined .vMetric .vMinis{height:44px;bottom:8px}
+ .vCombined .vOverview .vMetric{padding:8px 16px}
+ .vCombined .vMetric .vMetricBody>div:first-child{gap:8px}
+ .vCombined .vCasePage .vEvidence{gap:8px}
+ .vCombined .vCase .vStatus{font-size:var(--sm)}
+ .latestRun .entryActions11{order:4}
+ .n9.mix9 .nHead .nActions .button.goCompare11{min-height:36px;padding-inline:8px}
+}
+@media(max-width:400px){
+ html:lang(en) .vCombined .vHead .nav11{order:3;width:100%}
+ html:lang(en) .vCombined .nav11 .vSeg{width:100%}
+ html:lang(en) .vCombined .nav11 .vSeg button{flex:1}
+ .vCombined .vMetric .vMinis{width:40px;right:16px}
+ .vCombined .vMetric .vMetricBody{margin-right:40px}
+}
+
+.vCombined .vFlow .slim11{min-height:244px;margin:0}
+.vCombined .slim11 .onStream,.vCombined .bandTag{position:absolute;border-radius:20px;translate:-50% -50%;z-index:1;white-space:nowrap;padding:4px 12px;line-height:20px;min-height:28px;font-size:var(--sm);box-shadow:0 1px 4px #30323a10;transition:background .18s}
+.vCombined .slim11 .onStream{top:14.5%;color:var(--indigo);background:#f3f5fc;border:1px solid #d2daed}
+.slim11 .hitBand{cursor:pointer}
+.vCombined .slim11 .st3{opacity:.18}
+.vCombined .slim11 .st3.selected{opacity:.34}
+.vCombined .slim11 .vStream{pointer-events:none}
+.slim11 .runningBand{stroke-dasharray:6 5;animation:dash11 3s linear infinite;vector-effect:non-scaling-stroke}
+@keyframes dash11{to{stroke-dashoffset:-44}}
+.vCombined .bandTag{background:var(--paper);border:1px solid var(--mark);color:var(--fg)}
+.vCombined .bandTag:is(:hover,[aria-pressed=true]){background:var(--tint);box-shadow:0 0 0 3px var(--tint)}
+.vCombined .bandTag:focus-visible{outline-color:var(--fg)}
+.tag0{left:31%;top:38%}.tag1{left:69%;top:38%}.tag2{left:50%;top:66%}.tag4{left:50%;top:91%}
+.vCombined .few11{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+.vCombined .few11 .vReader{align-self:stretch}
+.vCombined .few11 .vEvidence{gap:16px}
+.vCombined .few11 .vBottom{margin-top:auto}
+.vCombined .few1,.vCombined .few3{grid-template-columns:1fr}
+.vCombined .few1 .vEvidence,.vCombined .few3 .vEvidence{display:grid;grid-template-columns:1fr 1fr}
+.vCombined :is(.few1,.few3) .vEvidence>:is(.vRow,h2){grid-column:1/-1}
+.vCombined .vCases .vCase{flex:1;max-height:88px}
+@media(max-width:820px){
+ .vCombined .few11{grid-template-columns:1fr}
+ .vCombined .few11 .vEvidence{display:flex;gap:8px}
+ .vCombined .vFlow .slim11 .bandTag{padding:4px 8px}
+ .vCombined .slim11 .tag0{left:33%}.vCombined .slim11 .tag1{left:67%}
+}
+@media(max-height:800px) and (min-width:921px){.vCombined .vFlow .slim11{min-height:206px}.vCombined .few11 .vEvidence{gap:8px}}

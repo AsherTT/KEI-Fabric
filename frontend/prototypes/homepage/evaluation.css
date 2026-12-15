@@ -169,7 +169,7 @@ html:lang(en) #hero-title > span {padding-inline-end:.06em}
   html:lang(zh) .hero-intro > span {display:block;padding-inline-start:.5em}
 }
 @media(max-width:420px) {
-  html:lang(en) body #hero-title {font-size:clamp(28px,8vw,34px)!important}
+  html:lang(en) body #hero-title {font-size:var(--display-size)!important}
 }
 
 /* Text sign-in and primary registration action. */

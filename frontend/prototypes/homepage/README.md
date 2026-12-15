@@ -17,7 +17,7 @@
 
 ## 依赖与来源
 
-- [Manrope](assets/Manrope-OFL.txt) 和 [Noto Sans SC 字体子集](assets/Noto-Sans-SC-OFL.txt) 随附 OFL 文本。首页与登录注册页共用 HearHan，hear-han-3.woff2 由 [Google Fonts 的 Noto Sans SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC) 补齐 35 个汉字，字重范围 300–700，字体资源随原型本地加载。归档版统一用 Manrope 代替预览中的 Byrd。
+- [Manrope](assets/Manrope-OFL.txt) 和 [Noto Sans SC 字体子集](assets/Noto-Sans-SC-OFL.txt) 随附 OFL 文本。首页、登录注册及工作区共用 [Manrope 与 HearHan](assets/typography.css)，见[界面规范](../../../docs/design/README.md)。`hear-han-4.woff2` 为同源 Noto Sans SC 可变字重补字，按页面文案从 [Google Fonts](https://fonts.google.com/noto/specimen/Noto+Sans+SC) 取得。工作区子集仍保存在同级 workspace 目录，分发三页时保留原有相对目录。hear-han-3.woff2 由 [Google Fonts 的 Noto Sans SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC) 补齐 35 个汉字，字重范围 300–700，字体资源随原型本地加载。归档版统一用 Manrope 代替预览中的 Byrd。
 - [Lenis 1.3.30](assets/Lenis-LICENSE.txt) 用于平滑滚动，随附 MIT 许可。
 - [收尾星球](home/door-paint/field.png) 为独立生成的纸绘地貌。星点、三道轨迹和投影前后关系由 hear-motion.js 随滚动绘制。减少动态模式直接显示完整构图。
 

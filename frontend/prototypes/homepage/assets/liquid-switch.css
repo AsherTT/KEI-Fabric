@@ -1,0 +1,29 @@
+/* KEI segmented controls. The leading edge moves before the trailing edge. */
+:root {
+  --liquid-lead: .42s cubic-bezier(.2,.82,.25,1.05);
+  --liquid-follow: .46s cubic-bezier(.38,.36,.23,1.09);
+}
+:is(.method, .liquidSwitch, .locales, .language-picker)::before {
+  transition: left var(--liquid-lead), right var(--liquid-follow);
+}
+:is(.method, .liquidSwitch)[data-forward=true]::before,
+html:lang(zh) :is(.locales, .language-picker)::before {
+  transition: left var(--liquid-follow), right var(--liquid-lead);
+}
+.liquidSwitch {
+  position: relative;
+  isolation: isolate;
+}
+.liquidSwitch::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: var(--inset-y,4px) var(--end,50%) var(--inset-y,4px) var(--start,50%);
+  border-radius: inherit;
+  background: var(--paper,#fcfbfa);
+  box-shadow: 0 2px 5px #30323a12;
+}
+@media(prefers-reduced-motion:reduce) {
+  :is(.method, .liquidSwitch, .locales, .language-picker)::before {transition:none!important}
+}

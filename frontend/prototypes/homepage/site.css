@@ -1,11 +1,3 @@
-@font-face {
-  font-family: HearLatin;
-  src: url("assets/Manrope-Variable.ttf") format("truetype");
-  font-weight: 200 800;
-  font-style: normal;
-  font-display: swap;
-}
-
 :root {
   color-scheme: light;
   --surface: #f6f2e9;
@@ -21,7 +13,7 @@
   --pad: clamp(19px, 5.35vw, 79px);
   --header: 73px;
   --section-space: clamp(65px, 8.2vw, 124px);
-  --family: HearLatin, Arial, sans-serif;
+  --family: var(--kei-font);
   font-family: var(--family);
   color: var(--ink);
   background: var(--surface);
@@ -58,7 +50,7 @@ section[id], article[id], main, footer[id] { scroll-margin-top: calc(var(--heade
   backdrop-filter: blur(14px);
 }
 .header-inner { position: relative; display: flex; min-height: var(--header); align-items: center; gap: round(nearest, clamp(16px, 3vw, 40px), 8px); }
-.wordmark { display: inline-flex; align-items: center; width: max-content; font: 770 33px/.98 HearLatin, Arial, sans-serif; letter-spacing: -.09em; }
+.wordmark { display: inline-flex; align-items: center; width: max-content; font: 770 33px/.98 var(--kei-font); letter-spacing: -.09em; }
 .wordmark span { margin-left: 8px; color: #b84e39; }
 .site-nav, .header-actions { display: flex; align-items: center; gap: round(nearest, clamp(8px, 1.5vw, 24px), 8px); }
 .site-nav { flex: 1; }

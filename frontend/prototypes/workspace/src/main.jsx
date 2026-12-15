@@ -1,3 +1,8 @@
+import { ProjectSettings, useDemoSettings } from './settings'
+import { Calibration, useCalibrationSession } from './calibration'
+import { Retest } from './retest'
+import { Review } from './review'
+import { useLiquidSwitch } from './liquid-switch'
 import React, { useState as state, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Dialog, DropdownMenu as Menu } from 'radix-ui'
@@ -6,13 +11,20 @@ import { Table, TableBody, TableCell, TableRow, TableHead, TableHeader } from '.
 import { Input } from './input'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from './tabs'
 import { Progress } from './progress'
+import { ScenarioLibrary } from './scenarios'
+import { SetDetail } from './set-detail'
+import { SetLibrary } from './set-library'
+import { NewEvaluation } from './new-evaluation'
+import { CheckResult, checkAnswer, checkLabel } from './answer-check'
 import {
   House,
   Layers,
   BookOpenCheck,
   Play,
   ChartNoAxesColumn,
+  GitCompareArrows,
   ClipboardCheck,
+  ListChecks,
   Settings2,
   ChevronDown,
   ChevronRight,
@@ -50,23 +62,50 @@ import {
   ArrowUp,
   CloudOff,
   FolderPlus,
+  Bot,
 } from 'lucide-react'
-const nav = [
-  ['overview', '项目总览', 'Overview', House],
+import { Compare } from './compare'
+import { Report } from './report'
+import { Trial } from './trial'
+import { RunBoard } from './run-board'
+import { Assistants } from './assistant-preview'
+
+const overviewNav = ['overview', '项目总览', 'Overview', House]
+const workNav = [
+  ['runs', '评测运行', 'Runs', Play],
+  ['analysis', '评测报告', 'Report', ChartNoAxesColumn],
+  ['comparison', '版本比较', 'Compare versions', GitCompareArrows],
+]
+const qualityNav = [
+  ['review', '人工复核', 'Human review', ClipboardCheck],
+  ['retest', '问题复测', 'Retest', RotateCcw],
+]
+const resourceNav = [
+  ['assistants', '助手管理', 'Agents', Bot],
   ['sets', '评测集', 'Test sets', Layers],
   ['criteria', '场景与标准', 'Scenarios & rules', BookOpenCheck],
-  ['runs', '评测运行', 'Runs', Play],
-  ['analysis', '结果分析', 'Analytics', ChartNoAxesColumn],
-  ['review', '复核与复测', 'Review & retest', ClipboardCheck],
-  ['settings', '项目设置', 'Project settings', Settings2],
+  ['calibration', '评分器校准', 'Calibration', ListChecks],
 ]
+const settingsNav = ['settings', '项目设置', 'Project settings', Settings2]
+const groups = [
+  ['评测工作', 'Evaluations', workNav],
+  ['质量改进', 'Quality improvement', qualityNav],
+  ['评测资源', 'Resources', resourceNav],
+]
+const nav = [overviewNav, ...groups.flatMap(([, , items]) => items), settingsNav]
 const params = new URLSearchParams(location.search)
 let en = params.get('lang') === 'en'
 const t = (zh, english) => (en ? english : zh)
 const routes = () => {
   const [page, detail] = location.hash.slice(1).split('/')
-  const allowed = { review: ['issues', 'closed'], analysis: ['failures', 'cost', 'compare'] }
-  return [nav.some((n) => n[0] === page) ? page : 'overview', allowed[page]?.includes(detail) ? detail : '']
+  const allowed = { sets: ['annual'], assistants: ['detail', 'connect', 'trace', 'result'], runs: ['new', 'trial'], review: ['issues', 'closed'], analysis: ['diagnosis', 'report', 'failures', 'cost', 'compare'] }
+  const isScenario = page === 'criteria' && /^(detail|sample|edit)-(FIN|SC)-[0-9]+$/.test(detail)
+  const isCheck = page === 'runs' && /^local-\d+$/.test(detail)
+  if (page === 'analysis' && !detail) return ['analysis', 'report']
+  if(page==='retest')return ['review','issues']
+  if(page==='comparison')return ['analysis','compare']
+  if(page==='analysis'&&!allowed.analysis.includes(detail))return ['analysis','report']
+  return [nav.some((n) => n[0] === page) ? page : 'overview', isCheck || isScenario || allowed[page]?.includes(detail) ? detail : '']
 }
 const go = (page, detail = '') => {
   location.hash = page + (detail ? '/' + detail : '')
@@ -197,11 +236,18 @@ const catalog = () =>
 const version = (i) => [t('版本 B', 'Version B'), t('版本 A', 'Version A'), t('基线版本', 'Baseline')][i]
 const dataset = () => t('年度财报问答', 'Annual report Q&A')
 function Popup({ title, close, children, wide = false }) {
+  const [opener] = state(() => document.activeElement)
   return (
     <Dialog.Root open onOpenChange={(v) => !v && close()}>
       <Dialog.Portal>
         <Dialog.Overlay className="overlay" />
-        <Dialog.Content aria-describedby={undefined} className={'popup ' + (wide ? 'wide' : '')}>
+        <Dialog.Content aria-describedby={undefined} className={'popup ' + (wide ? 'wide' : '')}
+          onCloseAutoFocus={(event) => {
+            if (opener?.isConnected && opener !== document.body) {
+              event.preventDefault()
+              opener.focus({ preventScroll: true })
+            }
+          }}>
           <div className="row">
             <Dialog.Title>{title}</Dialog.Title>
             <Dialog.Close className="icon" aria-label={t('关闭', 'Close')}>
@@ -214,9 +260,9 @@ function Popup({ title, close, children, wide = false }) {
     </Dialog.Root>
   )
 }
-function Choice({ label, items, value, onChange, children, align = 'start' }) {
+function Choice({ label, items, value, onChange, children, align = 'start', modal = true }) {
   return (
-    <Menu.Root>
+    <Menu.Root modal={modal}>
       <Menu.Trigger
         aria-label={label + ' · ' + (items.find((x) => x[0] === value)?.[1] || '')}
         className={'pick ' + (children ? 'project' : '')}
@@ -225,7 +271,8 @@ function Choice({ label, items, value, onChange, children, align = 'start' }) {
         {children ? <ChevronsUpDown /> : <ChevronDown />}
       </Menu.Trigger>
       <Menu.Portal>
-        <Menu.Content className="options" align={align} sideOffset={8} collisionPadding={12}>
+        <Menu.Content className="options" hideWhenDetached={!modal} align={align} sideOffset={8}
+          collisionPadding={modal ? 12 : { top: 54, bottom: 12, left: 12, right: 12 }}>
           {items.map(([key, name]) => (
             <Menu.Item key={key} className="option" onSelect={() => onChange(key)}>
               {name}
@@ -238,9 +285,10 @@ function Choice({ label, items, value, onChange, children, align = 'start' }) {
   )
 }
 function Switch({ options, value, change, children }) {
+  const slider = useLiquidSwitch(value)
   return (
     <Tabs value={value} onValueChange={change}>
-      <TabsList aria-label={t('切换视图', 'Switch view')}>
+      <TabsList className="liquidSwitch" ref={slider} aria-label={t('切换视图', 'Switch view')}>
         {options.map(([id, text]) => (
           <TabsTrigger value={id} key={id}>
             {text}
@@ -312,20 +360,19 @@ function Trend({ score }) {
         : 'M' + x + ' ' + y,
     )
     .join(' ')
+  const slider = useLiquidSwitch(range)
   return (
     <div className="trend">
       <div className="row">
         <h3>{t('通过率趋势', 'Pass rate')}</h3>
-        <Choice
-          label={t('统计范围', 'Period')}
-          value={range}
-          items={['6', '12'].map((v) => [v, t('最近 ' + v + ' 次', 'Last ' + v + ' runs')])}
-          onChange={(v) => {
-            setRange(v)
-            setFocus(null)
-          }}
-          align="end"
-        />
+        <div role="group" className="trendRange liquidSwitch" ref={slider} aria-label={t('统计范围', 'Period')}>
+          {['6', '12'].map((v) => (
+            <button key={v} aria-pressed={range === v} onClick={() => {
+              setFocus(null)
+              setRange(v)
+            }}>{t('近 ' + v + ' 次', 'Last ' + v)}</button>
+          ))}
+        </div>
       </div>
       <div className="chartwrap">
         <div className="score">
@@ -376,10 +423,10 @@ function Trend({ score }) {
               onFocus={() => setFocus(i)}
               onClick={() => setFocus(i)}
               onBlur={() => setFocus(null)}
-              aria-label={'Run ' + (13 - series.length + i) + ' · ' + series[i] + '%'}
+              aria-label={t('第 ' + (13 - series.length + i) + ' 次', 'Run ' + (13 - series.length + i)) + ' · ' + series[i].toFixed(1) + '%'}
             >
               <i />
-              {focus === i && <b>{series[i]}%</b>}
+              {focus === i && <b>{series[i].toFixed(1)}%</b>}
             </button>
           ))}
           <div className="xlabels">
@@ -394,6 +441,14 @@ function Trend({ score }) {
 }
 
 function App() {
+  const settingsDemo = useDemoSettings()
+  const calibrationSession = useCalibrationSession()
+  const [retests,addRetests]=state([{code:'FIN-025', candidate:0}])
+  const [retestIndex,activateRetest]=state(0)
+  const [retestDecisions,saveRetest]=state({})
+  const [records,setRecords]=state({})
+  const [large,setLarge]=state(params.get('batch')==='120' && routes()[0]==='review')
+  const [batch,setBatch]=state({decisions:{},notes:{},records:{},filter:''})
   const [[page, detail], route] = state(routes)
   const [english, lang] = state(en)
   en = english
@@ -409,18 +464,38 @@ function App() {
     [skipped, reorder] = state([])
   const [suite, setSuite] = state(''),
     [added, add] = state([]),
-    [caseIndex, pickCase] = state('0'),
     [selected, select] = state(0),
     [busy, pending] = state(false)
   const [toast, notify] = state(''),
     [filter, filterBy] = state(''),
-    [step, setStep] = state(0),
-    [candidate, choose] = state('0'),
     [zoom, scale] = state(1)
   const [trials, run] = state([]),
-    [goal, updateGoal] = state(''),
     [extra, extend] = state([])
-  const [via, origin] = state(['overview', ''])
+  const [scenarioDrafts, saveScenarios] = state({})
+  const [annualDraft, setAnnualDraft] = state([])
+  const [checks, setChecks] = state([])
+  const [draft, setDraft] = state(null)
+  const [returnTo, setReturnTo] = state(['overview', ''])
+  const creating = page === 'runs' && detail === 'new'
+  const trial = page === 'runs' && detail === 'trial'
+  const diagnosing = page === 'analysis' && detail === 'diagnosis'
+  const fromComparison=diagnosing && location.hash.split('/')[3]==='compare'
+  const reporting = (diagnosing && !fromComparison) || (page === 'analysis' && ['report','failures'].includes(detail))
+  const comparing = page==='analysis' && (detail==='compare'||detail==='cost')
+  const retesting=page==='review' && detail==='issues'
+  const highlight = retesting?'retest':comparing||fromComparison?'comparison':page
+  const stickyNav = page==='settings'|| page==='calibration'|| page==='review' || comparing || reporting || ['runs', 'criteria', 'assistants'].includes(page)
+  const [hub, setHub] = state({dev:false, idx:0, versions:null, focus:2, trial:null})
+  const [pinned, setPinned] = state(false)
+  useEffect(() => {
+    if (!stickyNav) return
+    const update = () => setPinned(window.scrollY > 8)
+    update()
+    window.addEventListener('scroll', update)
+    return () => window.removeEventListener('scroll', update)
+  }, [stickyNav])
+  const activeCheck = page === 'runs' && checks.find((item) => item.key === detail)
+  const [via, origin] = state(['review', ''])
   const navTitle = (id) => {
     let n = nav.find((v) => v[0] === id)
     return t(n[1], n[2])
@@ -440,6 +515,13 @@ function App() {
   const rows =
     detail === 'issues' ? failed : detail === 'closed' ? cases.filter((c) => decisions[c.id]) : todo
   const current = rows.find((c) => c.id === filter) || rows[0]
+  const [lastPending, rememberPending] = state('')
+  const resumeCase = todo.find((c) => c.id === lastPending) || todo[0]
+  useEffect(() => {
+    if (page === 'review' && !detail && current && (filter || window.matchMedia('(min-width: 701px)').matches)) {
+      rememberPending(current.id)
+    }
+  }, [page, detail, current?.id, filter])
   const totalPass = 104 + Object.values(decisions).filter((x) => x === 'pass').length
   const score = (totalPass / 120) * 100
   const runs = finance
@@ -450,12 +532,16 @@ function App() {
       ]
     : []
   const setName = finance ? dataset() : suite
-  const newRun = () => {
-    setStep(0)
-    choose('0')
-    pickCase('0')
-    updateGoal('')
-    show('start')
+  function newRun(previous = null) {
+    setReturnTo([page, detail])
+    setDraft(previous)
+    go('runs', 'new')
+  }
+  function submitCheck(input) {
+    setHub(h => ({...h, runQuery: '', runStatus: 0, runVersion: 'all', runPages: {}, runExpanded: {}}))
+    const record = checkAnswer(input, checks.length + 1)
+    setChecks([record, ...checks])
+    go('runs', record.key)
   }
   const message = (a, b) => notify(t(a, b))
   const close = () => {
@@ -463,30 +549,56 @@ function App() {
     if (modal !== 'case') search('')
   }
   function review(target = '', id = '') {
-    if (page !== 'review') origin([page, detail])
-    filterBy(id)
+    if(target==='issues'&&!retesting) {
+      if(page==='review')origin([page,detail])
+      const u=new URL(location.href)
+      if(u.searchParams.has('panel')&&location.protocol!=='file:'){
+        u.searchParams.delete('panel')
+        history.replaceState(null,'',u)
+      }
+    }
+    if (page !== 'review') {
+      origin([page, detail])
+      setLarge(false)
+    }
+    if(target!=='issues'||id)filterBy(id)
     scale(1)
     go('review', target)
   }
   function goPage(id) {
     setMenu(false)
-    if (id === 'review') review()
+    if (id === 'comparison')go('analysis','compare')
+    else if(id==='analysis')go('analysis','report')
+    else if (id === 'retest') review('issues')
+    else if (id === 'review') review()
     else go(id)
   }
   const headings = nav.map(([id, zh, eng, icon]) => [id, t(zh, eng), icon])
-  const menuItems = headings.map(([id, text, Icon]) => (
-    <button
-      key={id}
-      onClick={() => goPage(id)}
-      aria-label={text}
-      aria-current={id === page ? 'page' : undefined}
-      title={text}
-    >
-      <Icon />
-      <span>{text}</span>
-      {id === 'review' && todo.length > 0 && <b>{todo.length}</b>}
-    </button>
-  ))
+  const batchActive = page==='review' && detail!=='issues' && large && finance
+  const pendingCount = batchActive ? 120-Object.keys(batch.decisions).length : todo.length
+  const navButton = ([id, zh, eng, Icon]) => {
+    const text = t(zh, eng)
+    return (
+      <button key={id} onClick={() => goPage(id)} aria-label={text}
+        aria-current={id === highlight ? 'page' : undefined} title={text}>
+        <Icon />
+        <span>{text}</span>
+        {id === 'review' && pendingCount > 0 && <b>{pendingCount}</b>}
+      </button>
+    )
+  }
+  const navGroup = (title, entries) => (
+    <div className="navGroup" role="group" key={entries[0][0]} aria-label={title}>
+      <span className="navCaption" aria-hidden="true">{title}</span>
+      {entries.map(navButton)}
+    </div>
+  )
+  const workspaceNav = (
+    <nav className="workspaceNav" aria-label={t('工作空间', 'Workspace')}>
+      {navButton(overviewNav)}
+      {groups.map(([zh, en, items]) => navGroup(t(zh, en), items))}
+    </nav>
+  )
   useEffect(() => {
     const change = () => {
       search('')
@@ -514,8 +626,8 @@ function App() {
   }, [])
   useEffect(() => {
     document.documentElement.lang = en ? 'en' : 'zh-CN'
-    document.title = navTitle(page) + ' · KEI Fabric'
-  }, [english, page])
+    document.title = (comparing ? t('版本比较','Version comparison') : diagnosing ? t('问题诊断', 'Diagnosis') : reporting ? t('评测报告','Evaluation report') : trial ? t('单题试跑', 'Single trial') : creating ? t('新建评测', 'New evaluation') : navTitle(retesting?'retest':page)) + ' · KEI Fabric'
+  }, [english, page, creating, trial, reporting, diagnosing, comparing, retesting])
   useEffect(() => {
     if (!toast) return
     const id = setTimeout(() => notify(''), 2900)
@@ -554,18 +666,14 @@ function App() {
     scale(1)
     message('已记录 ' + id + ' 的复核结论', id + ' reviewed')
   }
-  function start() {
+  function start({ goal, candidate, caseIndex }) {
     if (busy) return
-    if (!goal.trim()) {
-      message('请填写评测目标', 'Add an evaluation goal')
-      return
-    }
+    setHub(h => ({...h, runQuery: '', runStatus: 0, runVersion: 'all', runPages: {}, runExpanded: {}}))
     run([
-      { id: 'FIN-' + (25 + trials.length), goal: goal.trim(), v: +candidate, question: +caseIndex },
+      { id: 'TRIAL-' + (1 + trials.length), goal, v: +candidate, question: +caseIndex },
       ...trials,
     ])
     pending(true)
-    close()
     go('runs')
   }
   const firstRun = trials[0]
@@ -617,7 +725,7 @@ function App() {
     </div>
   )
   const newButton = (
-    <Button disabled={busy} onClick={newRun}>
+    <Button disabled={busy} onClick={() => newRun()}>
       <Plus />
       {t('新建评测', 'New evaluation')}
     </Button>
@@ -625,7 +733,7 @@ function App() {
   const stats = (
     <div className="metrics">
       <Metric n="120" label={t('评测题数', 'Cases')} tone="" click={() => go('sets')} />
-      <Metric n={totalPass} label={t('已通过', 'Passed')} tone="green" click={() => go('analysis')} />
+      <Metric n={totalPass} label={t('已通过', 'Passed')} tone="green" click={() => go('analysis','report/pass')} />
       <Metric
         n={10 + failed.length - 2}
         label={t('未通过', 'Failed')}
@@ -673,9 +781,9 @@ function App() {
     <>
       {brand}
       {picker}
-      <nav>{menuItems.slice(0, 6)}</nav>
+      {workspaceNav}
       <div className="sidefoot">
-        <nav>{menuItems.slice(6)}</nav>
+        <nav>{navButton(settingsNav)}</nav>
         <button
           className="account"
           aria-label={t('原型与组件来源', 'Prototype & sources')}
@@ -703,6 +811,15 @@ function App() {
       <div className="dashboard">
         <div className="column">
           <section className="glass summary">
+            <div className="row latestRun">
+              <h2>{t('最新评测', 'Latest evaluation')}</h2>
+              <span className="pill">{version(0)}</span>
+              <small>{dataset()} · v3</small>
+              <div className="entryActions11">
+                <button className="link" onClick={() => go('analysis', 'report')}>{t('评测报告', 'Report')} <ArrowRight /></button>
+                <button className="link compareHome" onClick={() => go('analysis', 'compare')}><GitCompareArrows/>{t('版本比较','Compare versions')}</button>
+              </div>
+            </div>
             {stats}
             <Trend score={score} />
           </section>
@@ -713,6 +830,12 @@ function App() {
                 {t('全部运行', 'View runs')} <ArrowRight />
               </button>
             </div>
+            {checks.length > 0 && (
+              <button className="recentTrial" onClick={() => go('runs', checks[0].key)}>
+                <FileSearch />{checks[0].id} · {checks[0].expense ? t('支出与出处', 'Expenses & citation') : t('收入与出处', 'Revenue & citation')} · {checkLabel(checks[0], t)}
+                <ChevronRight />
+              </button>
+            )}
             {firstRun && (
               <button className="recentTrial" onClick={() => go('runs')}>
                 <FlaskConical />
@@ -725,34 +848,40 @@ function App() {
           </section>
         </div>
         <aside className="glass tasks">
-          <h2>{t('需要关注', 'Needs attention')}</h2>
-          <button className="line" onClick={() => review()}>
-            <ClipboardCheck />
-            {t('待人工复核', 'Pending reviews')}
-            <b className="amber">{todo.length}</b>
-            <ArrowRight />
+          <div className="row">
+            <h2>{t('需要处理', 'Action items')}</h2>
+            <small>{version(0)}</small>
+          </div>
+          <button className="regressionAlert" onClick={() => show('regressions')}>
+            <span className="row">
+              <strong>{t('2 道题出现退步', '2 regressions')}</strong>
+              <span className="pill">{t('优先检查', 'Priority')}</span>
+            </span>
+            <span className="subtle">{t('这两题在基线版本中通过，版本 B 未通过。', 'Both passed on the baseline but failed on version B.')}</span>
+            <span className="link">{t('对照评测结果', 'Compare results')} <ArrowRight /></span>
           </button>
-          <button className="line" onClick={() => review('issues')}>
-            <TriangleAlert />
-            {t('相较基线退步', 'Regressions')}
-            <b className="red">2</b>
-            <ArrowRight />
-          </button>
-          <h2>{t('复核队列', 'Review queue')}</h2>
-          {todo.slice(0, 4).map((c) => (
-            <button key={c.id} className="caseLine" onClick={() => review('', c.id)}>
-              <FileText />
-              <span>{c.id}</span>
-              <strong>{c.title}</strong>
-              <ChevronRight />
-            </button>
-          ))}
-          {todo.length === 0 ? (
-            <p className="subtle">{t('全部复核完成', 'All reviews complete')}</p>
+          <div className="row pendingTitle">
+            <h2>{t('待人工复核', 'Pending reviews')}</h2>
+            <button className="pill" onClick={() => review()}>{t('全部 ' + todo.length + ' 题', 'All ' + todo.length)} <ChevronRight /></button>
+          </div>
+          {resumeCase ? (
+            <>
+              <div className="pendingList">
+                {todo.slice(0, 4).map((c) => (
+                  <button key={c.id} className="caseLine" onClick={() => review('', c.id)}>
+                    <span>{c.id}</span>
+                    <strong>{c.title}</strong>
+                    <ChevronRight />
+                  </button>
+                ))}
+              </div>
+              <Button onClick={() => review('', resumeCase.id)}>
+                {t('继续复核 ', 'Resume review · ')}{resumeCase.id} <ArrowRight />
+              </Button>
+            </>
           ) : (
-            <button className="link more" onClick={() => review()}>
-              {t('查看全部 ' + todo.length + ' 题', 'View all ' + todo.length)}
-              <ArrowRight />
+            <button className="link queueDone" onClick={() => review('closed')}>
+              <CheckCircle2 />{t('全部复核完成，查看记录', 'All reviewed · View decisions')} <ArrowRight />
             </button>
           )}
         </aside>
@@ -975,7 +1104,13 @@ function App() {
     </>
   )
 
-  const setPage = (
+  const setPage = finance && detail === 'annual' ? (
+    <SetDetail t={t} name={setName} cases={pool} back={() => go('sets')} run={() => newRun()}
+      draft={annualDraft} setDraft={setAnnualDraft} Popup={Popup} busy={busy} notify={notify} />
+  ) : finance ? (
+    <SetLibrary t={t} Choice={Choice} Popup={Popup} open={() => go('sets', 'annual')}
+      run={() => newRun()} busy={busy} />
+  ) : (
     <>
       <Heading
         title={navTitle('sets')}
@@ -984,27 +1119,18 @@ function App() {
           'Manage the questions used to compare agents.',
         )}
       >
-        {finance ? (
-          newButton
-        ) : (
-          <Button onClick={() => show('add')}>
-            <Plus />
-            {t('添加题目', 'Add case')}
-          </Button>
-        )}
+        <Button onClick={() => show('add')}>
+          <Plus />
+          {t('添加题目', 'Add case')}
+        </Button>
       </Heading>
       <section className="glass content">
         <div className="row">
           <h2>{setName}</h2>
-          <span className="pill">{finance ? 'v3 · 120 ' + t('题', 'cases') : t('草稿', 'Draft')}</span>
+          <span className="pill">{t('草稿', 'Draft')}</span>
         </div>
         <p className="subtle">
-          {finance
-            ? t(
-                '示例展示 120 题中的 8 题。选择一题可查看判断标准和证据。',
-                'Eight of 120 cases shown. Select one to see its criteria and source.',
-              )
-            : t('添加一道题，再为它设置判断标准。', 'Add a question and a rule to get started.')}
+          {t('添加一道题，再为它设置判断标准。', 'Add a question and a rule to get started.')}
         </p>
         <Input
           type="search"
@@ -1013,7 +1139,7 @@ function App() {
           aria-label={t('搜索用例', 'Search cases')}
           onChange={(e) => search(e.target.value)}
         />
-        {(finance ? pool : added)
+        {added
           .filter((c) => (c.id + c.title + c.q).toLowerCase().includes(query.trim().toLowerCase()))
           .map((c, i) => (
             <button
@@ -1033,7 +1159,7 @@ function App() {
               <ChevronRight />
             </button>
           ))}
-        {!(finance ? pool : added).some((c) =>
+        {!added.some((c) =>
           (c.id + c.title + c.q).toLowerCase().includes(query.trim().toLowerCase()),
         ) && (
           <Empty
@@ -1050,8 +1176,10 @@ function App() {
       </section>
     </>
   )
-  const rules = finance ? [...pool.slice(0, 4), ...extra] : added
-  const criteria = (
+  const criteria = finance ? (
+    <ScenarioLibrary t={t} cases={pool} extra={extra} detail={detail} navigate={target => go('criteria',target)}
+      create={() => show('rule')} drafts={scenarioDrafts} save={saveScenarios} Choice={Choice} Popup={Popup} />
+  ) : (
     <>
       <Heading
         title={navTitle('criteria')}
@@ -1060,17 +1188,17 @@ function App() {
           'Define what counts as a pass and what evidence is required.',
         )}
       >
-        <Button onClick={() => show(finance ? 'rule' : 'add')}>
+        <Button onClick={() => show('add')}>
           <Plus />
-          {finance ? t('新增场景', 'New scenario') : t('添加题目', 'Add case')}
+          {t('添加题目', 'Add case')}
         </Button>
       </Heading>
       <div className="rulesGrid">
-        {rules.map((c, i) => (
+        {added.map((c) => (
           <section className="glass content" key={c.id}>
             <div className="row">
               <BookOpenCheck />
-              <small>{i < 4 && finance ? 'v2 · ' + t('已发布', 'Published') : t('草稿', 'Draft')}</small>
+              <small>{t('草稿', 'Draft')}</small>
             </div>
             <h2>{c.title}</h2>
             <p>{c.rule}</p>
@@ -1090,67 +1218,9 @@ function App() {
     </>
   )
   const runsPage = (
-    <>
-      <Heading
-        title={navTitle('runs')}
-        hint={t(
-          '查看任务进度、运行条件和每次执行的记录。',
-          'Inspect progress, conditions and execution records.',
-        )}
-      >
-        {newButton}
-      </Heading>
-      <section className="glass content">
-        <div className="row">
-          <h2>{t('运行记录', 'Run history')}</h2>
-          <span className="pill setPill">{setName} · v3</span>
-        </div>
-        {trials.map((r, i) => (
-          <button
-            key={r.id}
-            className="entry runEntry"
-            onClick={() => {
-              select(i)
-              show('trial')
-            }}
-          >
-            <FlaskConical />
-            <small>{r.id}</small>
-            <span>
-              <b>{r.goal}</b>
-              <small>
-                {version(r.v)} · {t('单题试跑', 'Single case trial')}
-              </small>
-            </span>
-            <em className="pill">{i === 0 && busy ? t('进行中', 'Running') : t('已完成', 'Completed')}</em>
-            <ChevronRight />
-          </button>
-        ))}
-        {runs.map((r, i) => (
-          <button
-            key={i}
-            className="entry runEntry"
-            onClick={() => {
-              select(i)
-              show('run')
-            }}
-          >
-            <CheckCircle2 className="green" />
-            <small>FIN-0{24 - i}</small>
-            <span>
-              <b>
-                {version(i)} · {dataset()}
-              </b>
-              <small>
-                {t('已运行 120 题', '120 cases run')} · {r[0]} {t('通过', 'passed')}
-              </small>
-            </span>
-            <em className="pill">{t('已完成', 'Completed')}</em>
-            <ChevronRight />
-          </button>
-        ))}
-      </section>
-    </>
+    <RunBoard t={t} go={go} Choice={Choice} hub={hub} setHub={setHub} Popup={Popup} checks={checks}
+      trials={trials} busy={busy} runs={runs} create={() => newRun()} version={version}
+      checkLabel={checkLabel} openHistory={(kind, index) => { select(index); show(kind) }} />
   )
   const analytics = (
     <>
@@ -1241,71 +1311,6 @@ function App() {
       </div>
     </>
   )
-  const settingsRows = [
-    [
-      Boxes,
-      t('项目与智能体', 'Project & agents'),
-      finance ? t('财报助手 · 3 个版本', 'Finance assistant · 3 versions') : t('尚未接入', 'Not connected'),
-      t(
-        '项目确定数据范围，智能体版本确定被测对象。',
-        'The project sets the data boundary. Versions define the agent under test.',
-      ),
-    ],
-    [
-      Workflow,
-      t('模型与连接', 'Model connections'),
-      finance ? t('评测环境 · 示例连接', 'Evaluation environment · Demo') : t('尚未配置', 'Not set'),
-      t(
-        '连接与试跑按项目隔离，不在原型中填写真实密钥。',
-        'Connections belong to this project. Do not enter real credentials.',
-      ),
-    ],
-    [
-      Database,
-      t('工具与数据源', 'Tools & data sources'),
-      finance ? t('年报 2024 · 文档检索', 'Annual report 2024 · Retrieval') : t('尚未关联', 'Not linked'),
-      t('使用固定版本的资料，才能对照两次评测结果。', 'Pin the source version before comparing runs.'),
-    ],
-    [
-      ShieldCheck,
-      t('运行保障', 'Operations'),
-      t('巡检与切换记录', 'Monitoring & migration history'),
-      t(
-        '仅管理员可见的管理能力。原型不提供真实切换或回滚操作。',
-        'Admin controls only. Live changes and rollbacks are disabled.',
-      ),
-    ],
-  ]
-  const settings = (
-    <>
-      <Heading
-        title={navTitle('settings')}
-        hint={t(
-          '查看项目接入信息。当前为只读示例。',
-          'Inspect project connections. This sample is read-only.',
-        )}
-      />
-      <section className="glass content">
-        {settingsRows.map(([Icon, title, desc, info], i) => (
-          <button
-            className="entry"
-            key={title}
-            onClick={() => {
-              select(i)
-              show('config')
-            }}
-          >
-            <Icon />
-            <span>
-              <b>{title}</b>
-              <small>{desc}</small>
-            </span>
-            <ChevronRight />
-          </button>
-        ))}
-      </section>
-    </>
-  )
   const blank = (
     <section className="glass blank">
       <Empty
@@ -1340,6 +1345,16 @@ function App() {
           />
         </section>
       )
+    if (!finance && page === 'assistants') {
+      return (
+        <section className="glass blank">
+          <Empty icon={Bot} title={t('本项目尚未接入助手', 'No agents connected')}
+            hint={t('财报问答项目提供助手接入和试跑示例。', 'Explore the agent demo in the Financial Q&A project.')}
+            cta={t('查看财报助手示例', 'View finance demo')}
+            onClick={() => { project('fin'); go('assistants') }} />
+        </section>
+      )
+    }
     if (!finance && page !== 'settings') {
       if (!suite) return blank
       if (page !== 'sets' && !(page === 'criteria' && added.length))
@@ -1357,6 +1372,36 @@ function App() {
           </section>
         )
     }
+    if (finance && page === 'calibration') return <Calibration {...{t,Choice,Popup,Empty}} session={calibrationSession} />
+    if (finance && page === 'assistants') {
+      return <Assistants {...{t, go, detail, hub, setHub, Popup, Choice, notify}} />
+    }
+    if (finance && page==='review' && detail==='issues') return <Retest {...{t,pool,Choice,Popup,Empty,via,go}} historyState={{runs:retests,addRuns:addRetests,active:retestIndex,activate:activateRetest,decisions:retestDecisions,save:saveRetest}}/>
+    if (finance && page==='review' && detail!=='issues') {
+      const standard={decisions,notes,records,filter,actions:{decisions:judge,notes:write,records:setRecords,filter:filterBy}}
+      return <Review {...{t,go,review,pool,detail,Choice,Popup,Empty,message,standard,batch,setBatch,large,setLarge}}/>
+    }
+    if(finance && (comparing||fromComparison)) return <Compare {...{t,go,pool,Choice,Popup,Empty,fromComparison,detail}}/>
+    if (finance && reporting) return <Report {...{ t, go, diagnosing, pool, decisions, Choice, Popup, review, Empty }} />
+    if (finance && trial) return <Trial t={t} Choice={Choice} Popup={Popup} />
+    if (finance && creating) {
+      return (
+        <NewEvaluation t={t} fromSet={returnTo[0] === 'sets'} initial={draft} Choice={Choice} cases={cases} version={version}
+          busy={busy} submit={submitCheck} simulate={start}
+          back={() => go(...returnTo)} backLabel={returnTo[0] === 'runs' && returnTo[1] ? t('检查结果', 'Check results') : navTitle(returnTo[0])} />
+      )
+    }
+    if (finance && page === 'runs' && detail) {
+      if (!activeCheck) return (
+        <section className="glass blank">
+          <Empty title={t('找不到这次本地检查', 'Local check unavailable')}
+            hint={t('检查记录只在当前标签页保留，刷新后会清空。', 'Checks only last until you reload this tab.')}
+            cta={t('返回评测运行', 'Back to runs')} onClick={() => go('runs')} />
+        </section>
+      )
+      return <CheckResult key={detail} item={activeCheck} t={t} back={() => go('runs')}
+        edit={() => newRun(activeCheck)} />
+    }
     return {
       overview,
       sets: setPage,
@@ -1364,7 +1409,7 @@ function App() {
       runs: runsPage,
       analysis: analytics,
       review: reviewPage,
-      settings,
+      settings: <ProjectSettings {...{t,Choice,Popup,Empty,finance,settingsDemo}} />,
     }[page]
   }
   const picked = [...pool, ...added, ...extra].find((c) => c.id === selected)
@@ -1386,7 +1431,8 @@ function App() {
         <Popup title={t('工作空间', 'Workspace')} close={() => setMenu(false)}>
           <div className="menuNav">
             {picker}
-            <nav>{menuItems}</nav>
+            {workspaceNav}
+            <nav className="mobileSettings">{navButton(settingsNav)}</nav>
             <button
               className="link"
               onClick={() => {
@@ -1401,84 +1447,22 @@ function App() {
       )
     }
     if (!modal) return null
-    if (modal === 'start') {
-      title = step ? t('确认试跑条件', 'Confirm trial') : t('新建评测', 'New evaluation')
-      body = step ? (
+    if (modal === 'regressions') {
+      title = t('退步题对照', 'Regressions')
+      body = (
         <>
-          <div className="rule">
-            <ShieldCheck />
-            {t(
-              '先用一道题验证配置，不会调用真实模型。',
-              'Check the configuration with one case. No model calls.',
-            )}
-          </div>
-          <dl>
-            {[
-              [t('目标', 'Goal'), goal],
-              [t('评测集', 'Test set'), dataset() + ' · v3'],
-              [t('智能体', 'Agent'), t('财报助手', 'Finance assistant') + ' · ' + version(+candidate)],
-              [t('试跑题目', 'Trial case'), pool[+caseIndex].id + ' · ' + pool[+caseIndex].title],
-              [t('调用上限', 'Limit'), t('1 次 · 仅示例', '1 · Sample only')],
-            ].map(([k, v]) => (
-              <div className="row" key={k}>
-                <dt>{k}</dt>
-                <dd>{v}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className="end">
-            <Button variant="outline" onClick={() => setStep(0)}>
-              {t('上一步', 'Back')}
-            </Button>
-            <Button onClick={start}>
-              <Play />
-              {t('开始试跑', 'Start trial')}
-            </Button>
-          </div>
-        </>
-      ) : (
-        <>
-          <label>
-            {t('评测目标', 'Goal')}
-            <Input
-              maxLength={80}
-              value={goal}
-              onChange={(e) => updateGoal(e.target.value)}
-              placeholder={t('例如，验证修改后的财报引用是否准确', 'E.g. verify annual report citations')}
-            />
-          </label>
-          <label>
-            {t('评测集版本', 'Test set version')}
-            <div className="rule">
-              <Layers />
-              {dataset()} · v3 · 120 {t('题', 'cases')}
-            </div>
-          </label>
-          <div className="field">
-            {t('被测版本', 'Agent version')}
-            <Choice
-              label={t('被测版本', 'Agent version')}
-              items={['0', '1', '2'].map((v) => [v, version(+v)])}
-              value={candidate}
-              onChange={choose}
-            />
-          </div>
-          <div className="field">
-            {t('试跑题目', 'Trial case')}
-            <Choice
-              label={t('试跑题目', 'Trial case')}
-              value={caseIndex}
-              items={cases.map((c, i) => [String(i), c.id + ' · ' + c.title])}
-              onChange={pickCase}
-            />
-          </div>
-          <p>
-            {t(
-              '示例项目已固定资料和评分规则。先确认一题，再决定是否批量运行。',
-              'Sources and rules are fixed. Check one case before a batch run.',
-            )}
-          </p>
-          {action(t('预览条件', 'Preview'), () => setStep(1), !goal.trim())}
+          <p>{dataset()} · v3 · {t('基线通过 → 版本 B 未通过', 'Baseline passed → Version B failed')}</p>
+          {pool.slice(6).map((c) => (
+            <button className="regressionItem" key={c.id} onClick={() => {
+              close()
+              review('issues', c.id)
+            }}>
+              <span className="row"><b>{c.id} · {c.title}</b><ChevronRight /></span>
+              <span>{c.q}</span>
+              <span className="red">{version(0)} · {c.ans}</span>
+              <span className="green">{t('原文', 'Source')} · {c.ev}</span>
+            </button>
+          ))}
         </>
       )
     } else if (modal === 'search') {
@@ -1495,7 +1479,20 @@ function App() {
             ])
           : []),
       ]
-      const list = items.filter(([name]) => name.toLowerCase().includes(query.toLowerCase().trim()))
+      const term = query.toLowerCase().trim()
+      const aliases = {
+        calibration: '评分器与专家校准 专家盲评 规则 留出验证 expert reviewer blind',
+        retest: '回归 重测 regression re-test',
+        comparison: '版本对比 版本对照 对比版本 结果分析 comparison results',
+        analysis: '结果分析 评测结果 results analytics',
+      }
+      const list = items.filter(([name], index) => {
+        if (index >= nav.length) return name.toLowerCase().includes(term)
+        const [id, zh, en] = nav[index]
+        if (term === '复核与复测') return id === 'review' || id === 'retest'
+        const group = groups.find(([, , entries]) => entries.includes(nav[index]))
+        return [zh, en, aliases[id], group?.[0], group?.[1]].some(text => text?.toLowerCase().includes(term))
+      })
       body = (
         <>
           <Input
@@ -1576,19 +1573,11 @@ function App() {
             else if (modal === 'rule') extend([...extra, { ...c, id: 'SC-' + (extra.length + 1) }])
             else add([...added, { ...c, id: 'Q-' + (added.length + 1) }])
             close()
-            go(modal === 'rule' ? 'criteria' : 'sets')
+            if (modal === 'rule') go('criteria', 'edit-SC-' + (extra.length + 1))
+            else go('sets')
             message('已保存到本次预览', 'Saved in this preview')
           }}
         />
-      )
-    } else if (modal === 'config') {
-      const [, name, desc, info] = settingsRows[selected]
-      title = name
-      body = (
-        <>
-          <div className="rule">{desc}</div>
-          <p>{info}</p>
-        </>
       )
     } else if (modal === 'run') {
       const [yes, no, wait, reg] = runs[selected]
@@ -1614,10 +1603,10 @@ function App() {
           <Button
             onClick={() => {
               close()
-              go('analysis')
+              go('analysis', 'compare')
             }}
           >
-            {t('对比三个版本', 'Compare versions')}
+            {t('版本比较', 'Compare versions')}
             <ArrowRight />
           </Button>
         </>
@@ -1738,7 +1727,7 @@ function App() {
       </div>
       <aside className="glass sidebar">{side}</aside>
       <main>
-        <header>
+        <header className={stickyNav ? (pinned ? 'stickyBar pinned' : 'stickyBar') : undefined}>
           <button aria-label={t('菜单', 'Menu')} className="icon menuToggle" onClick={() => setMenu(true)}>
             <PanelLeft />
           </button>
@@ -1752,11 +1741,14 @@ function App() {
           <div className="crumbs">
             <span>{page === 'overview' ? t('工作空间', 'Workspace') : projectName}</span>
             <i>/</i>
-            <b>{navTitle(page)}</b>
+            {creating && <><button onClick={() => go('overview')}>{navTitle('overview')}</button><i>/</i></>}
+            {trial && <><button onClick={() => go('runs')}>{navTitle('runs')}</button><i>/</i></>}
+            {diagnosing && <><button onClick={()=>go('analysis',fromComparison?'compare':'report')}>{fromComparison?t('版本比较','Compare versions'):t('评测报告','Report')}</button><i>/</i></>}
+            <b>{comparing ? t('版本比较','Version comparison') : diagnosing ? t('问题诊断', 'Diagnosis') : reporting ? t('评测报告','Evaluation report') : trial ? t('单题试跑', 'Single trial') : creating ? t('新建评测', 'New evaluation') : navTitle(retesting?'retest':page)}</b>
             {finance && page === 'review' && (
               <>
                 <i>/</i>
-                <span>FIN-024 · B</span>
+                <span>{batchActive?t('大批量模拟','Bulk demo'):'FIN-024 · B'}</span>
               </>
             )}
           </div>

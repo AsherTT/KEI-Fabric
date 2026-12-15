@@ -1,0 +1,371 @@
+.dx{--p:24px;--line:1px solid #30323a19;--goodbg:#e7f2ed;--badbg:#fae8e6;--warnbg:#fbefd9;--bluebg:#ebeff8;display:flex;flex-direction:column;gap:16px;min-width:0;padding:8px 0 88px;font-variant-numeric:tabular-nums}
+.dx :is(.dxRow,.dxActions,.dxTitle>div,.dxContext,.dxLink,h3,.dxBadge,.stepName,.dxIntro,.dxRule,.dxAnswer small,.dxFinding b,.diagReason b,.dxTimelineFoot,.dxCallList button,.traceStep>span,.traceHeader b,.materialRail span){display:flex;align-items:center;gap:8px}
+.dx :is(button,a){scroll-margin-block:80px}
+.dx :is(.dxRow,.dxIntro,.dxContext){flex-wrap:wrap}
+.dx .dxRow{justify-content:space-between}
+.dx small,.dx .dxContext,.dx .dxRule,.dx .dxTimelineFoot{color:var(--sub);font-size:var(--label-size)}
+.dx b,.dx strong{font-weight:650}
+.dx h2{font-size:var(--heading-size);line-height:1.4}
+.dx h3{font-size:var(--lead-size);letter-spacing:0}
+.dx h3 svg,.dx .dxRule svg,.dx .dxLink,.dx .diagReason b,.dx .base .stepName svg{color:var(--indigo)}
+.dx .dxLink{font-size:var(--label-size);font-weight:600;min-height:32px}
+.dx .dxLink:hover{text-decoration:underline;text-underline-offset:4px}
+.dx :is(.dxLink,.dxBadge,.dxAnswer,.traceStep,.dxTimelineFoot,.materialRail) svg.lucide{width:16px;height:16px}
+.dx .dxSeg{display:inline-flex;max-width:100%;background:#30323a0c;align-items:center;border-radius:24px;padding:4px}
+.dx .dxSeg button{border-radius:24px;min-height:32px;font-size:var(--label-size);padding:0 16px;white-space:nowrap;color:var(--sub);font-weight:600}
+.dx .dxSeg button:is([aria-pressed=true],:hover){color:var(--indigo)}
+.dx .dxSeg button:focus-visible{outline-offset:0}
+.dx .button,.dx .pick{font-size:var(--label-size);padding:8px 16px;min-height:40px}
+.dx .button-outline,.dx .dxContext .pick{background:#fcfbfac9;border:1px solid #30323a1a}
+.dx .button-outline:hover{background:white}
+.dx .dxTitle .pick{background:transparent;box-shadow:none;border-color:transparent}
+.dx .dxTitle .pick:hover{background:#ffffffae}
+.dx .dxContext{gap:8px 16px}
+.dx .dxContext b,.dx .dxContext .pick{color:var(--ink);font-weight:600}
+.dx .dxContext span{border-left:1px solid #30323a30;padding-left:16px}
+.dx .dxContext .dxBasis{margin-left:auto}
+.dx .dxIntro{gap:8px 16px}
+.dx .bad{--fg:var(--red);--tint:var(--badbg);--edge:#ce797e}
+.dx .ok{--fg:var(--green);--tint:var(--goodbg);--edge:#77a997}
+.dx .missing{--fg:var(--amber);--tint:var(--warnbg);--edge:#d3a458}
+.dx .base{--fg:var(--indigo);--tint:var(--bluebg);--edge:#8998c7}
+.dx .dxBadge{font-size:var(--sm);font-weight:600;min-height:32px;padding:0 8px;background:var(--tint);color:var(--fg);border-radius:24px;white-space:nowrap}
+.dx .dxGrid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:16px}
+.dx :is(.dxPanel,.dxFindings,.dxDetail,.dxModalBody,.material10){display:flex;flex-direction:column;gap:16px;min-width:0}
+.dx .dxPanel{padding:var(--p)}
+.dx .dxAnswer{background:var(--tint);padding:16px;border-radius:16px}
+.dx .dxAnswer small{color:var(--fg)}
+.dx .dxAnswer strong{display:block;font-size:var(--lead-size);margin-top:8px}
+.dx mark{background:linear-gradient(transparent 8%,#f8e5b0 8%,#f8e5b0 96%,transparent);color:inherit}
+.dx .dxRule{border-top:var(--line);padding-top:16px}
+.dx .dxFindings{gap:0;flex:1;justify-content:space-between}
+.dx .dxFinding{padding:8px 0 16px 24px;position:relative}
+.dx .dxFinding b{color:var(--fg);line-height:32px}
+.dx .dxFinding i{position:absolute;left:0;width:10px;height:10px;border-radius:50%;background:var(--fg);box-shadow:0 0 0 4px var(--tint)}
+.dx .dxFinding:not(:last-child)::after{content:'';position:absolute;left:4px;top:36px;height:calc(100% - 24px);width:1px;background:#5865823b}
+.dx .dxFinding p,.dx .diagReason p{line-height:1.7;margin-top:4px}
+.dx .dxFinding .dxLink{font-size:var(--sm)}
+.dxNetwork{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:1fr 1fr;height:216px;background:radial-gradient(#44558b26 .8px,transparent 1px) center/16px 16px;align-items:center;border-radius:16px}
+.dxNetwork .dxNode{z-index:1;grid-row:1/3;width:calc(100% - 40px);min-width:0;justify-self:center;display:flex;align-items:center;gap:8px;justify-content:center;text-align:left;background:#fcfbfa;box-shadow:0 4px 12px #30323a09;border:1px solid #dfe1e5;min-height:72px;padding:8px;border-radius:16px;position:relative;font-size:var(--label-size);transition:box-shadow .2s,background .2s,border-color .2s,translate .22s}
+.dxNode i{width:32px;height:32px;display:grid;place-items:center;border-radius:12px;color:var(--fg);background:var(--tint);flex:none}
+.dx .dxNode small{display:block;font-size:var(--sm);margin-top:4px}
+.dxNode.node0{grid-column:1}
+.dxNode.node1,.dxNode.node2{grid-column:2}
+.dxNetwork .node1{grid-row:1}
+.dxNetwork .node2{grid-row:2}
+.dxNode.node3{grid-column:3}
+.dxNode.node4{grid-column:4}
+.dxNode.node5{grid-column:5}
+.dx .dxNode[aria-pressed=true],.dx .dxNode:hover:not(:disabled){border-color:var(--edge);background:var(--tint);box-shadow:0 0 0 4px color-mix(in srgb,var(--tint) 72%,transparent),0 6px 12px #30323a0a}
+.dx .dxNode[aria-pressed=true] i{background:var(--fg);color:white}
+.dx :is(.dxNode,.dxCallList button,.traceStep).bad :is(b,small),.dx .dxNode[aria-pressed=true] :is(b,small),.dx .bad .stepName,.dx .bad .stepName svg{color:var(--fg)}
+.dx .dxNode:disabled{opacity:1;color:var(--amber);border:1px dashed #c08b49;background:#fff9f1}
+.dx .dxNode:focus-visible,.dx .traceStep:focus-visible{outline-color:var(--fg)}
+.dxNetwork .dxNode.bad.node4{background:#fff3f1;border-color:var(--edge)}
+.dxNetwork>svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#8797be;stroke-width:2;stroke-linecap:round;animation:dxDraw .64s ease-out}
+.dxNetwork .redPath{stroke:#bd6570;stroke-dasharray:5 5}
+.dxNetwork .greenPath{stroke:var(--green)}
+.dx .dxDetail{flex:1}
+.dx .ioGrid,.dx .answerGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.dx .ioGrid{flex:1}
+.dx .ioGrid>div{background:#fcfbfacf;padding:16px;border:var(--line);border-radius:16px;overflow-wrap:anywhere}
+.dx .ioGrid>div.bad,.dx .ioGrid>div.ok{background:var(--tint);border-color:transparent}
+.dx .ioGrid p{margin-top:8px;line-height:1.6}
+.dx .ioGrid>div.bad p,.dx .ioGrid>div.ok p{color:var(--fg);font-weight:600}
+.dx .dxReceipt{margin-top:auto}
+.dx .dxReceipt small{font-size:var(--sm)}
+.dx .diagReason .dxLink{margin-top:auto;align-self:flex-start}
+.dx .dxTimeline{display:flex;flex:1;flex-direction:column;gap:0;min-width:0}
+.dx .traceHeader{border-block:var(--line);padding:16px 0}
+.dx .traceHeader small{font-weight:600;color:var(--indigo)}
+.dx .traceAxis,.dx .traceStep{display:grid;grid-template-columns:160px minmax(0,1fr) 80px;align-items:center;gap:8px;text-align:left;padding:0 8px;font-size:var(--label-size)}
+.dx .traceAxis{padding-block:8px}
+.dx .traceAxis>div{display:flex;justify-content:space-between}
+.dx .traceAxis small{font-size:var(--sm)}
+.dx .traceStep{min-height:48px;flex:1;border-radius:12px}
+.dx .traceStep small{font-size:var(--sm)}
+.dx .traceStep>span{font-weight:600}
+.dx .traceStep svg{width:16px;height:16px}
+.dx .traceStep>span>svg{color:var(--sub)}
+.dx .traceAxis>small:last-child,.dx .traceStep>small:last-child,.dx .traceStep>b:last-child{text-align:right}
+.dx .traceTrack{height:100%;position:relative;border-right:1px solid var(--hair);background:repeating-linear-gradient(90deg,#30323a1a 0 1px,transparent 1px 25%);display:flex;align-items:center}
+.dx .traceTrack i{position:absolute;background:var(--fg);height:16px;min-width:4px;border-radius:8px;transform-origin:left;animation:dxBar .48s cubic-bezier(.18,.79,.3,1)}
+.dx .traceStep.base .traceTrack i{background:#788abb}
+.dx .traceStep.bad .traceTrack i{background:#c05964}
+.dx .traceStep[aria-pressed=true],.dx .dxCallList button[aria-pressed=true]{background:var(--tint);color:var(--fg)}
+.dx .traceStep:hover,.dx .dxCallList button:hover{background:var(--tint)}
+.dx .traceStep[aria-pressed=true] small{color:var(--fg)}
+.dx .dxTimelineFoot{border-top:var(--line);margin-top:8px;padding:16px 0 0;font-size:var(--sm)}
+.dx .costs .traceStep,.dx .costs .traceAxis{grid-template-columns:minmax(120px,1fr) minmax(72px,.55fr) minmax(80px,.55fr)}
+.dx .diagReason{border-top:var(--line);padding-top:16px;display:flex;flex-direction:column;gap:8px}
+.dx .diagReason small{font-size:var(--sm)}
+.popup.wide:has(.dxModal){width:min(1016px,100% - 32px)}
+.popup:has(.dxModal)>.row{position:sticky;z-index:2;top:-24px;margin:-24px -24px 0;padding:16px 24px;background:var(--paper);border-bottom:1px solid var(--hair)}
+.dx.dxModal{padding:0}
+.dxModal .dxSeg{justify-content:space-between}
+.dx .dxCallList{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dx .dxCallList button{justify-content:space-between;font-size:var(--label-size);padding:8px 16px;border:var(--line);border-radius:16px}
+.dx .dxAbsent{border-radius:16px;background:#fff6e7;padding:16px;color:var(--amber)}
+.dx .dxAbsent svg{margin-right:8px}
+.dx .dxAbsent p{margin-top:8px}
+.dx .materialRail{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dx .materialRail button{text-align:left;display:flex;flex-direction:column;gap:8px;background:var(--tint);border-radius:16px;padding:16px}
+.dx .materialRail button:hover{box-shadow:inset 0 0 0 1px var(--edge)}
+.dx .materialRail button span{color:var(--fg);font-size:var(--label-size)}
+.dx .dxRaw{white-space:pre-wrap;overflow-wrap:anywhere;font:500 var(--label-size)/1.55 var(--kei-font);color:var(--ink);padding:16px;background:#f0eff2;border-radius:16px;margin:0}
+.dxIn{animation:dxFade .26s ease-out}
+@keyframes dxFade{from{opacity:0;transform:translateY(5px)}}
+@keyframes dxBar{from{transform:scaleX(.01)}}
+@keyframes dxDraw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@media(min-width:1650px){
+ .dx{--p:32px;gap:24px}.dx .dxGrid,.dx .dxPanel,.dx .dxDetail{gap:24px}.dx .dxNode{max-width:216px;min-height:80px;gap:16px}
+ .dx .dxNetwork{height:256px}.dx .traceStep{min-height:56px}.dx .dxAnswer{padding:24px}.dx .dxFinding{padding-block:16px}.dx .dxFinding:not(:last-child)::after{top:44px}
+}
+@media(max-height:930px),(max-width:1400px){
+ .dx{--p:16px}.dx .dxNetwork{height:184px}
+ .dx .dxNode{width:calc(100% - 32px)}
+ .dx .dxDetail,.dx .ioGrid{gap:8px}
+ .dx .dxFinding{padding-bottom:8px}
+ .dx .traceHeader{padding:8px 0}
+}
+@media(max-height:840px) and (min-width:901px){
+ .dx{gap:8px}.dx .dxPanel,.dx .dxGrid{gap:8px}
+ .dx .dxFinding{padding-block:4px}.dx .dxFinding:not(:last-child)::after{top:32px}
+ .dx .dxFinding p,.dx .diagReason p{margin-top:0;line-height:1.5}
+ .dx .dxNetwork{height:160px}.dx .dxNode{min-height:64px}
+ .dx .traceStep{min-height:40px}.dx .dxTimelineFoot,.dx .diagReason,.dx .dxRule{padding-top:8px}
+ .dx .ioGrid>div,.dx .dxAnswer{padding:8px 16px}
+ .dx .ioGrid p{margin-top:4px}.dx .dxTitle{margin-bottom:8px}
+}
+@media(max-height:815px),(max-width:1120px){
+ .dx{padding-bottom:16px}
+ .dx .dxTitle>div:first-child{gap:16px}
+}
+@media(max-width:1200px){
+ .dx .traceStep,.dx .traceAxis{grid-template-columns:128px minmax(0,1fr) 64px}
+ .dx .traceStep>span>svg{display:none}
+ .dx .dxNode{gap:4px;padding:8px;width:calc(100% - 24px)}
+ .dx .dxNode i{width:24px;height:32px}.dx .dxNode i svg{width:16px}
+ .dx .dxNode b{font-size:var(--sm)}
+ .dx .dxNode small{font-size:var(--sm)}
+ .dx .dxContext{gap:8px}.dx .dxContext span{padding-left:8px}
+ .dx .dxSeg button{padding:0 8px}
+}
+@media(max-width:900px){
+ .dx .dxGrid{grid-template-columns:minmax(0,1fr)}
+ .dx .dxCallList{grid-template-columns:repeat(2,1fr)}
+ .dx .dxTitle>div:first-child{gap:8px}
+ .dx .dxNode{flex-direction:column;text-align:center;padding:8px 0}
+ .dx .dxNode i{width:32px;height:32px}
+ .dx .dxNetwork{height:232px}
+ .dx .materialRail{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:660px){
+ .dx{padding:0 0 16px;gap:8px}
+ .dx .dxTitle>div{width:100%;justify-content:space-between}
+ .dx .dxTitle .pick{padding-left:0}
+ .dx .dxActions .button{min-height:32px;padding:0 8px}
+ .dx .dxContext{display:grid;grid-template-columns:auto 1fr auto;column-gap:8px;font-size:var(--sm)}
+ .dx .dxContext .pick{grid-column:1/3;padding:8px;width:100%;min-width:0;overflow:hidden;font-size:var(--sm)}
+ .dx .dxContext .dxBasis{grid-row:1;grid-column:3;font-size:var(--sm);gap:4px}
+ .dx .dxContext span{font-size:var(--sm)}
+ .dx .dxContext span:last-of-type{justify-self:end}
+ .dx .dxGrid,.dx .dxPanel,.dx .dxDetail,.dx .ioGrid,.dx .answerGrid,.dx .dxModalBody{gap:8px}
+ .dx .dxAnswer{padding:16px}
+ .dx .dxFinding{padding-left:16px}
+ .dx .dxFinding p{line-height:1.55}
+ .dx .dxIntro{padding-top:8px}.dx .dxIntro h2{width:100%}
+ .dx .dxBadge{min-height:24px;gap:4px}
+ .dx .dxNetwork{grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,auto);height:auto;gap:16px 8px;padding:8px 0}
+ .dx .dxNetwork>svg,.dx .dxNode::after,.dx .dxNode::before{display:none}
+ .dx .dxNetwork .dxNode{grid-row:auto;grid-column:1/-1;width:100%;flex-direction:row;gap:8px;text-align:left;padding:8px;min-height:48px}
+ .dx .dxNetwork .node1{grid-column:1}.dx .dxNetwork .node2{grid-column:2}
+ .dx .dxNetwork .dxNode span{display:flex;gap:8px;align-items:center}
+ .dx .dxNetwork :is(.node1,.node2) span{display:block}
+ .dx .dxNode small{margin:0}
+ .dx .traceStep,.dx .traceAxis{grid-template-columns:88px minmax(0,1fr) 56px;gap:4px;padding:0 4px}
+ .dx .traceStep{min-height:48px;font-size:var(--sm)}
+ .dx .traceAxis>div small:nth-child(even){display:none}
+ .dx .traceStep .stepName{gap:4px;text-align:left}
+ .dx .costs .traceStep,.dx .costs .traceAxis{grid-template-columns:minmax(0,1fr) 64px 72px}
+ .dx .traceHeader small,.dx .dxTimelineFoot{font-size:var(--sm)}
+ .dx .dxTimelineFoot{padding-top:8px}.dx .dxSeg button{font-size:var(--sm);padding:0 8px}
+ .dx .ioGrid,.dx .answerGrid{grid-template-columns:1fr}
+ .dx .dxCallList button{padding:8px;gap:4px;font-size:var(--sm)}
+ .dx .dxCallList button>small{display:none}
+ .dx .dxCallList .stepName{gap:4px}
+ .popup:has(.dxModal){width:calc(100% - 16px);padding:16px;gap:8px}
+ .popup:has(.dxModal)>.row{top:-16px;padding:8px 16px;margin:-16px -16px 0}
+ .dxModal .dxSeg button{padding:0 4px}
+ .dxModal .dxSeg{width:100%}
+ .dx .materialRail button{padding:8px}
+}
+@media(prefers-reduced-motion:reduce){.dx *{animation:none!important;transition:none!important}}
+.dx .dxNetwork>.dxNode[data-missing=true]{color:var(--amber);border:1px dashed #c08b49;background:#fff9f1}
+.dx .dxNetwork>.dxNode[data-missing=true][aria-pressed=true]{background:var(--warnbg)}
+.dx .dxNetwork>svg{display:block;pointer-events:none}
+.dx .dxNetwork .dxNode.bad[aria-pressed=true]{background:var(--badbg);border-color:#bd5d69}
+.dx .dxNetwork .dxNode.bad:hover{background:var(--badbg)}
+.dx .dxTitle>div:first-child{gap:16px}
+.dx .dxContext .dxBasis{align-self:center}
+.dx{padding-bottom:8px}
+@media(min-width:901px){
+ .dx .dxNetwork .dxNode{width:calc(100% - 56px)}
+ .dx .dxNetwork .dxNode.node0,.dx .dxNetwork .dxNode.node5{width:calc(100% - 40px)}
+ .dx .dxNetwork .dxNode.node0{margin-left:-16px}
+ .dx .dxNetwork .dxNode.node5{margin-right:-16px}
+ .dx .dxNetwork{height:184px}
+}
+@media(min-width:1650px){.dx .dxNetwork{height:216px}}
+@media(max-width:1280px) and (min-width:901px){
+ .dx .dxNetwork .dxNode{width:calc(100% - 40px);font-size:var(--sm)}
+}
+@media(min-width:901px) and (max-height:825px){
+ .dx .dxNetwork{height:152px}
+}
+@media(max-width:660px){
+ .dx .dxContext .pick{grid-column:1/-1}
+ .dx .dxContext{display:flex;align-items:center}
+ .dx .dxContext .dxBasis{margin-left:auto}
+ .dx .dxContext .dxBasis svg{display:none}
+ .dx .dxContext span{font-size:var(--sm)}
+ .dx .dxNetwork>svg{display:block}
+ .dx .dxTitle>div:first-child{gap:8px}
+ .dx .dxNetwork .dxNode{gap:4px}
+ .dx .dxModalBody .dxDetail{flex:0 0 auto}
+ .dx .dxIntro{padding-top:0}
+}
+.dx .dxContext .dxBasis{align-self:center}
+.dx .dxTimeline .traceAxis>div{position:relative;height:24px}
+.dx .traceAxis>div small{position:absolute;top:0}
+.dx .traceAxis>div small:nth-child(2){left:25%;translate:-50%}
+.dx .traceAxis>div small:nth-child(3){left:50%;translate:-50%}
+.dx .traceAxis>div small:nth-child(4){left:75%;translate:-50%}
+.dx .traceAxis>div small:last-child{right:0}
+.dx .dxFinding p,.dx .diagReason p{text-wrap:pretty}
+.dx .dxLink:focus-visible{outline-offset:0}
+.dx .dxNode:focus-visible,.dx .dxCallList button:focus-visible{outline-color:var(--fg)}
+@media(max-width:660px){
+ .dx .dxModalBody .dxNetwork{min-height:368px}
+ .dx .traceStep .stepName svg{width:14px}
+ .dx .dxTimeline .traceStep,.dx .dxTimeline .traceAxis{padding-inline:0}
+ .dx .dxTimeline.costs .traceStep,.dx .dxTimeline.costs .traceAxis{grid-template-columns:minmax(0,1fr) 72px 80px}
+ .dx .traceStep .stepName{overflow-wrap:anywhere}
+ .dx .dxTimeline .traceAxis>small{font-size:var(--sm)}
+ .dx .dxModalBody .dxSeg button{min-height:32px}
+ .dx .dxCallList .stepName{overflow-wrap:anywhere}
+ .dx .dxNetwork .dxNode{width:100%;margin:0}
+ .dx .dxContext .pick{overflow-wrap:anywhere;white-space:normal;text-align:left}
+}
+.dx.mix10{padding-bottom:16px}
+.mix10 .dxIntro{padding-top:16px;border-top:var(--line)}
+.mix10 .mixSource{margin-left:auto}
+.mix10 .mixMain{gap:8px;background:linear-gradient(120deg,#fffefce6,#f8f9fdcd)}
+.mix10 .mixHead .dxSeg button,.mix10 .mixStats,.mix10 .mixStats span,.mix10 .mixLegend small,.mix10 .mixRule span{display:flex;align-items:center;gap:8px}
+.mix10 .mixHead .dxSeg button{font-size:var(--label-size);min-height:36px}
+.mix10 .mixStats,.mix10 .mixStats span{color:var(--sub);font-size:var(--label-size)}
+.mix10 .mixStats{gap:16px}
+.mix10 .mixStats span+span{padding-left:16px;border-left:1px solid #30323a25}
+.mix10 .mixStats b{color:var(--ink)}
+.mix10 .mixStats .mixGap{color:var(--amber)}
+.mix10 :is(.mixHead,.mixLegend,.mixRule,.mixSource) svg.lucide{width:16px;height:16px}
+.mix10 .mixLegend small{font-size:var(--sm)}
+.mix10 .mixUnder{grid-template-columns:minmax(0,1.16fr) minmax(0,1fr)}
+.mix10 .mixBrief{background:linear-gradient(138deg,#e4e8f6f2,#fcfbfade 54%,#fcfbface)}
+.mix10 .mixNotes{display:flex;flex:1;flex-direction:column;justify-content:space-between;gap:16px}
+.mix10 .mixNotes>div{display:grid;grid-template-columns:96px 1fr;gap:8px;align-items:start;position:relative}
+.mix10 .mixNotes b{display:flex;align-items:center;gap:8px;font-size:var(--label-size);color:var(--fg);line-height:1.65}
+.mix10 .mixNotes b:before{content:'';background:var(--fg);width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 4px var(--tint);margin-left:4px;flex:none}
+.mix10 .mixNotes p{font-size:var(--label-size);line-height:1.65;text-wrap:pretty}
+.mix10 .mixNotes>div:not(:last-child):after{content:'';position:absolute;left:8px;top:24px;height:calc(100% - 8px);border-left:1px solid #30323a1f}
+.mix10 .mixDetails{gap:16px}
+.mix10 .mixDetails .dxSeg button{font-size:var(--sm)}
+.mix10 .mixDetails .dxDetail,.mix10 .mixEvidence{flex:1;gap:8px}
+.mix10 .mixEvidence{display:flex;flex-direction:column}
+.mix10 .answerGrid{flex:1}
+.mix10 .dxAnswer strong{font-size:var(--body-size);line-height:1.6;font-weight:600}
+.mix10 .mixRule{color:var(--sub);font-size:var(--label-size);margin-top:auto}
+.mix10 .mixTime{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:24px;padding-top:8px;align-items:stretch}
+.mix10 .mixInspector{border-left:var(--line);padding-left:24px;display:flex;gap:8px;flex-direction:column;min-width:0}
+.mix10 .mixInspector .mixDetails{flex:1;box-shadow:none;background:none;backdrop-filter:none;padding:0;border:0;border-radius:0}
+.mix10 .mixInspector .dxSeg button{padding:0 8px}
+.mix10 .mixInspector .ioGrid,.mix10 .mixInspector .answerGrid{grid-template-columns:minmax(0,1fr);gap:8px}
+.mix10 .mixInspector .ioGrid>div,.mix10 .mixInspector .dxAnswer{padding:8px 16px}
+.mix10 .mixInspector .ioGrid p{margin-top:4px}
+.mix10 .mixInspector .diagReason,.mix10 .mixInspector .miniAi{margin-top:auto;padding-top:8px;border-top:var(--line);gap:4px}
+.mix10 .mixInspector .diagReason p{font-size:var(--label-size);margin:0}
+.mix10 .mixInspector .diagReason small{font-size:var(--sm)}
+.mix10 .mixTime .dxTimeline{min-height:392px}
+.mix10 .mixTime .traceHeader{border-top:none;padding-top:0}
+.mix10 .mixHead .dxSeg button[aria-pressed=true]{color:var(--indigo)}
+.mix10 .mixHead .dxSeg button:focus-visible{outline-offset:0}
+.mix10 .mixTime .traceStep[aria-pressed=true]{color:var(--fg)}
+.mix10 .mixTime .traceStep:hover{box-shadow:inset 0 0 0 1px var(--edge)}
+.mix10 .dxNode.ok b,.mix10 .dxNode.ok small{color:var(--green)}
+@media(min-width:1650px){.mix10 .mixMain{gap:16px}.mix10 .dxNetwork{height:240px}.mix10 .mixNotes{gap:24px}.mix10 .mixNotes p{font-size:var(--body-size)}.mix10 .mixTime .dxTimeline{min-height:480px}}
+@media(min-width:901px) and (max-height:820px){
+ .mix10 .dxIntro{padding-top:8px}.mix10 .mixMain{padding:8px 16px;gap:0}.mix10 .mixHead .dxSeg button{min-height:32px}
+ .mix10 .mixNotes{gap:8px}.mix10 .mixDetails{gap:8px}.mix10 .mixUnder .dxPanel{padding:8px 16px}
+ .mix10 .mixTime .dxTimeline{min-height:336px}
+ .mix10 .mixTime{padding:16px 0;gap:16px}.mix10 .mixInspector{padding-left:16px}
+}
+@media(max-width:1200px){.mix10 .mixStats{gap:8px}.mix10 .mixStats span+span{padding-left:8px}.mix10 .mixStats span{font-size:var(--sm)}.mix10 .mixTime{gap:16px;grid-template-columns:minmax(0,1.28fr) minmax(300px,1fr)}.mix10 .mixInspector{padding-left:16px}.mix10 .mixHead .dxSeg button{padding:0 8px}.mix10 .mixUnder{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){
+ .mix10 .mixTime,.mix10 .mixUnder{grid-template-columns:minmax(0,1fr)}
+ .mix10 .mixInspector{display:none}
+ .mix10 .mixDetails{gap:8px}
+ .mix10 .mixNotes{gap:16px}
+ .mix10 .mixTime .dxTimeline{min-height:0}
+ .mix10 .mixHead{gap:8px 16px}
+ .mix10 .mixHead .dxSeg{width:100%}
+ .mix10 .mixHead .dxSeg button{flex:1;justify-content:center}
+ .mix10 .mixStats{width:100%;justify-content:space-between}
+}
+@media(max-width:660px){
+ .mix10 .dxIntro{padding:8px 0 0;gap:4px}
+ .mix10 .dxIntro h2{margin-bottom:4px}
+ .mix10 .mixSource{font-size:var(--sm);gap:4px}
+ .mix10 .mixHead .dxSeg button{font-size:var(--sm);padding:0 4px;gap:4px;min-height:32px}
+ .mix10 .mixHead .dxSeg button svg{width:14px;height:14px}
+ .mix10 .mixStats span{gap:4px}
+ .mix10 .mixStats span+span{padding-left:0;border:0}
+ .mix10 .mixStats span svg{width:14px;height:14px}
+ .mix10 .mixMain{padding:16px 8px 8px}
+ .mix10 .mixMain .mixStats{padding:0 8px}
+ .mix10 .mixNotes>div{grid-template-columns:1fr;gap:4px}
+ .mix10 .mixNotes p{padding-left:20px}
+ .mix10 .mixNotes{gap:8px}
+ .mix10 .mixLegend{padding:0 8px;gap:0}
+ .mix10 .mixLegend small{font-size:var(--sm)}
+ .mix10 .mixDetails .dxSeg button{padding:0 8px}
+ .mix10 .mixTime{padding:8px}
+ .mix10 .mixDetails .dxRow h3{font-size:var(--body-size)}
+ .mix10 .mixRule{gap:0}
+}
+@media(max-width:405px){
+ .mix10 .mixHead .dxSeg button svg, .mix10 .mixStats span:first-child svg{display:none}
+ .mix10 .mixStats{gap:4px}
+ .mix10 .mixDetails .dxSeg button{padding:0 4px}
+}
+.mix10 .mixTime .traceHeader{display:none}
+.mix10 .mixTime .traceAxis{border-bottom:var(--line)}
+.mix10 .mixNotes{justify-content:initial;gap:0}
+.mix10 .mixNotes>div{flex:1;padding-bottom:12px}
+.mix10 .mixNotes>div:last-child{padding-bottom:0;flex:none}
+.mix10 .mixNotes>div:not(:last-child):after{height:calc(100% - 24px)}
+.mix10 .mixMain .mixStats{font-variant-numeric:tabular-nums}
+.mix10 .mixUnder .dxAbsent{flex:1}
+.mix10 .dxContext .dxBasis{color:var(--indigo)}
+.mix10 .mixDetails .dxRule{align-items:flex-start}
+@media(min-width:901px) and (max-height:740px){
+ .mix10 .dxIntro{padding-top:4px}
+ .mix10 .dxTitle{margin-bottom:0}
+ .mix10 .dxNetwork{height:148px}
+ .mix10 .mixNotes>div{padding-bottom:8px}
+}
+@media(max-width:640px){
+ .mix10 .mixNotes>div:not(:last-child){padding-bottom:16px}
+ .mix10 .mixTime .dxTimelineFoot{margin-bottom:8px}
+ .mix10 .mixMain .mixTime{padding-top:0}
+ .mix10 .dxIntro .dxBadge{font-size:var(--sm)}
+}
