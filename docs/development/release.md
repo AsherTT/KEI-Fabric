@@ -1,5 +1,7 @@
 # Docker 和 Kubernetes 交付验收
 
+发布前核对[阶段验收及授权](../collaboration/roles-and-workflow.md#大阶段与交付)与[两套环境的证据](roadmap.md#最终发布的两套证据)。涉及项目切换、迁移降级或恢复演练时，先读[迁移回退核对表](migration-rollback.md)，确认写入方、数据保护条件和恢复路径。
+
 S0 提供打包入口与健康烟测。S5 的正式发布候选还须覆盖届时真实 API、Worker、PostgreSQL、证据服务、业务回归及浏览器流程。最终操作在已选定的隔离 Docker 引擎和测试集群执行。E 盘保存镜像存储与产物，启动前查看 Docker 数据盘和当前 Kubernetes context。推送镜像、集群部署和生产发布分别使用获准的目标。
 
 1. 固定候选代码与锁文件。本地运行开发检查，留存哈希及原始结果。

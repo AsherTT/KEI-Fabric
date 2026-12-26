@@ -3,5 +3,5 @@
   "ratio": 0.7,
   "signal_name": "KEI_HANDOFF_REQUIRED",
   "skill_path": ".agents/skills/context-handoff/SKILL.md",
-  "startup_context": "先运行 scripts/collaboration.ps1 context，再按固定 Spec 和交接领取任务。等待独立验收时 park；自动创建接续会话需相应授权。"
+  "startup_context": "先运行 scripts/collaboration.ps1 context，再按固定 Spec 和交接领取任务。目标、用户修正、授权、决策或证据缺失或冲突时，按 docs/collaboration/skills.md 的跨代回查核实。等待独立验收时 park；自动创建接续会话需相应授权。仅主控交接完成、回执已核且不再接活时，结束前按同文档的自动归档登记退出。Worker 不登记。"
 }

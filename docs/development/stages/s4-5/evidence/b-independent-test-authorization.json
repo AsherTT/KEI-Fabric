@@ -1,0 +1,11 @@
+{
+  "stage": "B",
+  "decision": "replace_glm",
+  "model_family": "deepseek",
+  "role": "独立验收",
+  "session_id": "01a2836b-9f19-7780-8478-4dd40c6c5622",
+  "turn_id": "01a2848b-9612-7483-ad60-23dcb0a66e60",
+  "message_id": "msg_01a2848b-963e-7e00-a54e-d60938040134",
+  "timestamp": "2026-12-17T15:07:50.207Z",
+  "quote": "整个 B 阶段由 DeepSeek 独立验收"
+}

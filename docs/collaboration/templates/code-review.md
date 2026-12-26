@@ -2,11 +2,11 @@
 
 > 依据 [.agents/skills/code-review/SKILL.md](../../../.agents/skills/code-review/SKILL.md)。审查结论不替代运行测试；两个轴线分别报告，不混排问题。
 
-用户要求先验收未提交代码时，按 [项目未提交验收规则](../roles-and-workflow.md#未提交代码验收) 执行。无 HEAD 时下面 Git 固定点字段写“不存在”，记录基线/候选快照、清单与 `git diff --no-index`；这是明确的项目适配，不声称执行过三点 diff。
+审查未提交候选时，按[项目验收规则](../roles-and-workflow.md#大阶段与交付)核对基线、冻结快照和清单。覆盖已暂存、未暂存、未跟踪和预期删除项，记录实际比较命令。三点 diff 只覆盖已提交部分，不能单独代表候选。无 HEAD 时注明“不存在”，记录快照间的 `git diff --no-index` 结果。
 
 ## 范围与前置核验
 
-- 审查角色（GLM / Deepseek）／实际模型版本／时间：
+- 审查角色（按本阶段授权）／实际模型版本／时间：
 - 是否参与该阶段开发；接替时原审查／本次实际审查范围（保留原署名）：
 - 任务／分支／工作目录：
 - 固定点及来源（缺失则先询问，不擅自选取）：
@@ -24,7 +24,7 @@
 
 - Spec 来源（依序查提交 issue 引用、指定路径、匹配的 docs/specs；均无则询问）：
 - 用户明确无 Spec 时：Spec 标记 `no spec available`，不编造需求。
-- Standards 来源（包括存在的 CODING_STANDARDS.md、CONTRIBUTING.md 及相关约定）：
+- Standards 来源（包括 AGENTS.md、存在的 CODING_STANDARDS.md、CONTRIBUTING.md 及相关约定；前端核对[界面规范](../../design/README.md)与对应页面决策）：
 - Standards 子代理：任务标识／完整 diff 与提交列表已提供：
 - 固定 smell baseline 全文已从技能提供给 Standards 子代理（仓库标准优先；smell 是判断项）：
 - Spec 子代理：任务标识／diff、提交列表、Spec 已提供；或明确跳过理由：

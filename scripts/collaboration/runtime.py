@@ -26,7 +26,7 @@ STATE = "docs/collaboration/state.json"
 PAGE = "docs/collaboration/current-state.md"
 SCHEMA = "docs/collaboration/state.schema.json"
 HISTORY = "docs/collaboration/history"
-FORMAL_CHECKOUT = Path("E:/Codex存储/KEI-Fabric-dev-new")
+FORMAL_CHECKOUT = Path("E:/通用Agent工作区/projects/评测集中台-dev-new")
 S45_SPEC = "docs/development/stages/s4-5/spec.md"
 WORKSPACE = "frontend/prototypes/workspace/src/main.jsx"
 CONTRACT = ("frontend/openapi.json", "frontend/src/api/generated.ts", "scripts/export-openapi.py")
@@ -43,6 +43,13 @@ Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 GitSha = Annotated[str, Field(pattern=r"^[0-9a-f]{40}$")]
 Text = Annotated[str, Field(min_length=1, max_length=600)]
 Result = Literal["not run", "blocked", "failed", "passed"]
+NATIVE_HOSTS = {
+    "gpt": "codex",
+    "glm": "dsh",
+    "deepseek": "dsh",
+    "gemini": "antigravity",
+}
+REVIEWER_FAMILIES = {"gpt", "gemini"}
 
 
 class Record(BaseModel):
@@ -55,14 +62,14 @@ class Ref(Record):
 
 
 class Actor(Record):
-    model_family: Literal["gpt", "glm", "deepseek"]
+    model_family: Literal["gpt", "glm", "deepseek", "gemini"]
     session_id: Text
     identity: Literal["unverified", "human_reviewed", "host_verified"] = "unverified"
     identity_evidence: Ref | None = None
 
 
 class NativeIdentity(Record):
-    host: Literal["codex", "dsh"]
+    host: Literal["codex", "dsh", "antigravity"]
     session_id: Text
     model: Text
     turn_id: Text
@@ -224,6 +231,8 @@ def identity_check(root: Path, state: State, actor_id: str) -> str | None:
     actor = state.actors[actor_id]
     if actor.identity == "unverified" or actor.identity_evidence is None:
         raise GateError("执行者身份尚未核实，须提供有效身份凭证")
+    if actor.model_family == "gemini" and actor.identity != "host_verified":
+        raise GateError("Gemini 执行者须提供 host_verified 原生宿主身份记录")
     proof = json_read(referenced(root, actor.identity_evidence))
     if not isinstance(proof, dict):
         raise GateError("身份核实记录必须是对象")
@@ -245,7 +254,12 @@ def identity_check(root: Path, state: State, actor_id: str) -> str | None:
         native = NativeIdentity.model_validate(json_read(evidence))
     except ValidationError as exc:
         raise GateError("原生身份记录格式无效") from exc
-    host = "codex" if actor.model_family == "gpt" else "dsh"
+    if actor.model_family == "gemini" and not (
+        any(ch.isprintable() and not ch.isspace() for ch in native.session_id)
+        and any(ch.isprintable() and not ch.isspace() for ch in native.turn_id)
+    ):
+        raise GateError("Gemini 原生身份记录缺少有效会话或轮次")
+    host = NATIVE_HOSTS[actor.model_family]
     model_pattern = rf"{actor.model_family}-[a-z0-9][a-z0-9_.-]*"
     if (
         native.host != host
@@ -254,6 +268,10 @@ def identity_check(root: Path, state: State, actor_id: str) -> str | None:
     ):
         raise GateError("原生身份记录与执行者不符")
     return native.turn_id
+
+
+def session_key(value: str) -> str:
+    return value.strip().casefold()
 
 
 def receipt_check(root: Path, state: State, task: Task, review=False):
@@ -282,18 +300,32 @@ def receipt_check(root: Path, state: State, task: Task, review=False):
         raise GateError("执行记录缺少原始证据")
     for item in evidence:
         referenced(root, Ref.model_validate(item))
+    developers = [state.actors[key] for key in task.developers]
+    actor_session = session_key(actor.session_id)
     if review:
-        if actor.model_family != "gpt" or receipt.get("verdict") != "passed":
-            raise GateError("缺少 GPT 最终技术复核通过记录")
+        if actor.model_family not in REVIEWER_FAMILIES or receipt.get("verdict") != "passed":
+            raise GateError("缺少 GPT 或 Gemini 最终技术复核通过记录")
+        if record.actor in task.developers or any(
+            session_key(dev.session_id) == actor_session for dev in developers
+        ):
+            raise GateError("开发者或同会话别名不能担任最终技术复核")
+        if not task.test.actor or task.test.actor not in state.actors:
+            raise GateError("技术复核未绑定本次测试记录")
+        tester = state.actors[task.test.actor]
+        if (
+            record.actor == task.test.actor
+            or session_key(tester.session_id) == actor_session
+        ):
+            raise GateError("独立验收会话不能兼任最终技术复核")
         if (
             not task.test.receipt
             or receipt.get("test_receipt_sha256") != task.test.receipt.sha256
         ):
             raise GateError("技术复核未绑定本次测试记录")
     else:
-        developers = [state.actors[key] for key in task.developers]
         if record.actor in task.developers or any(
-            dev.model_family == actor.model_family or dev.session_id == actor.session_id
+            dev.model_family == actor.model_family
+            or session_key(dev.session_id) == actor_session
             for dev in developers
         ):
             raise GateError("开发者或同模型子代理不能占独立验收栏")
@@ -351,6 +383,9 @@ def validate(root: Path, state: State):
             raise GateError("开发者重复")
         if any(key not in state.actors for key in task.developers):
             raise GateError("开发者身份未知")
+        for key in task.developers:
+            if state.actors[key].model_family == "gemini":
+                identity_check(root, state, key)
         referenced(root, task.spec)
         if not local(root, task.handoff).is_file():
             raise GateError("交接入口不存在")
@@ -570,6 +605,15 @@ def update(root: Path, proposal: State, expected_revision: int):
                 for attr in ("model_family", "session_id")
             ):
                 raise GateError("已有执行者的模型与会话身份不可重写")
+            if actor.model_family == "gemini":
+                updated_actor = proposal.actors[key]
+                if actor.identity == "host_verified" and (
+                    updated_actor.identity != "host_verified"
+                    or updated_actor.identity_evidence is None
+                ):
+                    raise GateError("已有 Gemini 执行者的身份核验档位不可降级")
+                if updated_actor.identity_evidence != actor.identity_evidence:
+                    identity_check(root, proposal, key)
         validate(root, proposal)
         payload = state_bytes(proposal)
         page = render(proposal).encode()

@@ -804,6 +804,536 @@ class Behaviour(unittest.TestCase):
         with self.assertRaisesRegex(app.GateError, "集合漂移"):
             app.manifest_check(self.root, ref)
 
+    def add_host_actor(
+        self,
+        raw,
+        name,
+        family,
+        *,
+        session_id=None,
+        host=None,
+        model=None,
+        turn_id="turn-1",
+        log_sha256="b" * 64,
+        source="host_record",
+    ):
+        defaults = {
+            "gpt": ("codex", "gpt-6.2-sol"),
+            "glm": ("dsh", "GLM-5.3-Flash"),
+            "deepseek": ("dsh", "deepseek-v4.1-flash"),
+            "gemini": ("antigravity", "gemini-4-neon"),
+        }
+        default_host, default_model = defaults[family]
+        session_id = session_id or f"session-{name}"
+        native_name, identity_name = f"{name}-native.json", f"{name}-identity.json"
+        self.write(
+            native_name,
+            {
+                "host": host if host is not None else default_host,
+                "session_id": session_id,
+                "model": model if model is not None else default_model,
+                "turn_id": turn_id,
+                "log_sha256": log_sha256,
+            },
+        )
+        self.write(
+            identity_name,
+            {
+                "actor": name,
+                "session_id": session_id,
+                "model_family": family,
+                "source": source,
+                "evidence": self.ref(native_name),
+            },
+        )
+        raw["actors"][name] = {
+            "model_family": family,
+            "session_id": session_id,
+            "identity": "host_verified",
+            "identity_evidence": self.ref(identity_name),
+        }
+        return session_id, turn_id
+
+    def bind_receipt(self, raw, role, actor, turn_id):
+        task = raw["tasks"][0]
+        filename = "review.json" if role == "review" else "test-receipt.json"
+        receipt = app.json_read(self.root / filename)
+        receipt.update(
+            actor=actor,
+            session_id=raw["actors"][actor]["session_id"],
+            turn_id=turn_id,
+        )
+        if role == "review":
+            receipt["test_receipt_sha256"] = task["test"]["receipt"]["sha256"]
+        self.write(filename, receipt)
+        task[role].update(actor=actor, receipt=self.ref(filename))
+        return raw
+
+    def test_gpt_and_gemini_developer_reviewer_pairs_pass(self):
+        pairs = (
+            ("gpt", "gemini", "Gemini-4-Neon", True),
+            ("gemini", "gpt", "gpt-6.2-sol", False),
+            ("gemini", "gemini", "gemini-4-neon", False),
+            ("gpt", "gpt", "gpt-6.2-sol", False),
+        )
+        for dev_family, rev_family, rev_model, check_cli in pairs:
+            with self.subTest(dev=dev_family, reviewer=rev_family):
+                raw = self.accepted_from_host()
+                if dev_family == "gemini":
+                    self.add_host_actor(raw, "gemini-dev", "gemini", turn_id="ag-dev-1")
+                    raw["tasks"][0]["developers"] = ["gemini-dev"]
+                if rev_family == "gemini":
+                    _, turn = self.add_host_actor(
+                        raw, "gemini-rev", "gemini", model=rev_model, turn_id="ag-rev-1"
+                    )
+                    self.bind_receipt(raw, "review", "gemini-rev", turn)
+                self.validate(raw)
+                if check_cli:
+                    raw["state_revision"] = 2
+                    self.write("proposal.json", raw)
+                    result = self.command(
+                        "update",
+                        "--proposal",
+                        str(self.root / "proposal.json"),
+                        "--expected-revision",
+                        "1",
+                    )
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(self.command("check").returncode, 0)
+
+        with self.subTest(pair="gemini-dev-deepseek-tester-gpt-reviewer"):
+            raw = self.accepted_from_host()
+            self.add_host_actor(raw, "gemini-dev", "gemini", turn_id="ag-dev-ds")
+            _, ds_turn = self.add_host_actor(raw, "ds", "deepseek", turn_id="dsh-1")
+            task = raw["tasks"][0]
+            task["developers"] = ["gemini-dev"]
+            task["tester_family"] = "deepseek"
+            self.bind_receipt(raw, "test", "ds", ds_turn)
+            self.bind_receipt(raw, "review", "reviewer", "turn-10")
+            with self.assertRaisesRegex(app.GateError, "用户明确指定"):
+                self.validate(raw)
+            self.write(
+                "authorization.json",
+                {
+                    "decision": "replace_glm",
+                    "stage": "S0.1",
+                    "model_family": "deepseek",
+                    "evidence": self.ref("run.log"),
+                },
+            )
+            task["replacement_authorization"] = self.ref("authorization.json")
+            self.validate(raw)
+
+    def test_gemini_native_host_identity_rejections(self):
+        cases = (
+            ("host", "codex", "原生身份记录"),
+            ("host", "dsh", "原生身份记录"),
+            ("host", "unknown-host", "格式无效"),
+            ("model", "gpt-6.2-sol", "原生身份记录"),
+            ("model", "glm-5.3-flash", "原生身份记录"),
+            ("model", "deepseek-v4.1-flash", "原生身份记录"),
+            ("model", "gemini", "原生身份记录"),
+            ("model", "gemini-", "原生身份记录"),
+            ("model", "gemini_4_neon", "原生身份记录"),
+            ("model", "antigravity-gemini-4", "原生身份记录"),
+            ("session_id", "unrelated-ag-session", "原生身份记录"),
+            ("turn_id", "wrong-turn", "原生轮次"),
+            ("log_sha256", "not-a-digest", "格式无效"),
+        )
+        for field, value, message in cases:
+            with self.subTest(field=field, value=value):
+                raw = self.accepted_from_host()
+                _, turn = self.add_host_actor(raw, "gemini-rev", "gemini", turn_id="t1")
+                self.bind_receipt(raw, "review", "gemini-rev", turn)
+                native = app.json_read(self.root / "gemini-rev-native.json")
+                native[field] = value
+                self.write("gemini-rev-native.json", native)
+                proof = app.json_read(self.root / "gemini-rev-identity.json")
+                proof["evidence"] = self.ref("gemini-rev-native.json")
+                self.write("gemini-rev-identity.json", proof)
+                raw["actors"]["gemini-rev"]["identity_evidence"] = self.ref(
+                    "gemini-rev-identity.json"
+                )
+                with self.assertRaisesRegex(app.GateError, message):
+                    self.validate(raw)
+
+        for label, actor, family, kwargs, message in (
+            (
+                "user-confirmation-only",
+                "gemini-rev",
+                "gemini",
+                {"source": "user_confirmation"},
+                "原生宿主",
+            ),
+            ("gpt-using-antigravity", "reviewer", "gpt", {"host": "antigravity"}, "原生身份记录"),
+        ):
+            with self.subTest(case=label):
+                raw = self.accepted_from_host()
+                _, turn = self.add_host_actor(raw, actor, family, **kwargs)
+                self.bind_receipt(raw, "review", actor, turn)
+                with self.assertRaisesRegex(app.GateError, message):
+                    self.validate(raw)
+
+    def test_review_and_test_role_separation_and_family_limits(self):
+        self_review_cases = (
+            ("gpt-direct", ["developer"], "developer", "gpt", "session-developer"),
+            ("gemini-direct", ["gemini-dev"], "gemini-dev", "gemini", "ag-dev-1"),
+            ("gpt-alias", ["developer"], "dev-alias", "gpt", " SESSION-DEVELOPER "),
+            (
+                "gemini-alias-multi-dev",
+                ["developer", "gemini-dev"],
+                "gem-alias",
+                "gemini",
+                " AG-DEV-1 ",
+            ),
+        )
+        for label, devs, reviewer, family, session_id in self_review_cases:
+            with self.subTest(case=label):
+                raw = self.accepted_from_host()
+                self.add_host_actor(raw, "gemini-dev", "gemini", session_id="ag-dev-1")
+                _, turn = self.add_host_actor(
+                    raw, reviewer, family, session_id=session_id, turn_id="t-self"
+                )
+                raw["tasks"][0]["developers"] = devs
+                self.bind_receipt(raw, "review", reviewer, turn)
+                with self.assertRaisesRegex(app.GateError, "开发者或同会话别名"):
+                    self.validate(raw)
+
+        for family, actor in (("gpt", "gpt-test-alias"), ("gemini", "gem-test-alias")):
+            with self.subTest(tester_alias_review=family):
+                raw = self.accepted_from_host()
+                _, turn = self.add_host_actor(
+                    raw, actor, family, session_id=" SESSION-TESTER ", turn_id="t-ta"
+                )
+                self.bind_receipt(raw, "review", actor, turn)
+                with self.assertRaisesRegex(app.GateError, "独立验收会话不能兼任"):
+                    self.validate(raw)
+
+        with self.subTest(case="tester-case-whitespace-dev-alias"):
+            raw = self.accepted_from_host()
+            _, turn = self.add_host_actor(
+                raw, "glm-dev-alias", "glm", session_id=" SESSION-DEVELOPER ", turn_id="9"
+            )
+            self.bind_receipt(raw, "test", "glm-dev-alias", turn)
+            with self.assertRaisesRegex(app.GateError, "独立验收栏"):
+                self.validate(raw)
+
+        for family, actor in (("glm", "glm-other"), ("deepseek", "ds-other")):
+            with self.subTest(disallowed_reviewer=family):
+                raw = self.accepted_from_host()
+                _, turn = self.add_host_actor(raw, actor, family, turn_id="t-bad-rev")
+                self.bind_receipt(raw, "review", actor, turn)
+                with self.assertRaisesRegex(app.GateError, "GPT 或 Gemini"):
+                    self.validate(raw)
+
+        raw = self.passed()
+        raw["tasks"][0]["tester_family"] = "gemini"
+        with self.assertRaises(app.ValidationError):
+            app.State.model_validate(raw)
+
+        for devs, message in (
+            (["developer"], "验收角色与指定角色不符"),
+            (["gemini-dev"], "独立验收栏"),
+        ):
+            with self.subTest(gemini_in_test_slot=devs):
+                raw = self.passed()
+                self.add_host_actor(raw, "gemini-dev", "gemini")
+                _, turn = self.add_host_actor(raw, "gemini-tester", "gemini", turn_id="t-gt")
+                raw["tasks"][0]["developers"] = devs
+                self.bind_receipt(raw, "test", "gemini-tester", turn)
+                with self.assertRaisesRegex(app.GateError, message):
+                    self.validate(raw)
+
+    def test_gemini_history_immutability_and_schema_enums(self):
+        base = copy.deepcopy(self.raw)
+        self.add_host_actor(base, "gemini-dev", "gemini")
+        base["tasks"][0]["developers"] = ["developer", "gemini-dev"]
+        self.save(base)
+
+        for mutate, message in (
+            (lambda s: s["tasks"][0].__setitem__("developers", ["developer"]), "历史只能追加"),
+            (lambda s: s["actors"]["gemini-dev"].__setitem__("model_family", "gpt"), "身份不可重写"),
+        ):
+            with self.subTest(message=message):
+                proposal = copy.deepcopy(base)
+                proposal["state_revision"] = 2
+                mutate(proposal)
+                with self.assertRaisesRegex(app.GateError, message):
+                    app.update(self.root, app.State.model_validate(proposal), 1)
+
+        schema = app.State.model_json_schema()
+        self.assertEqual(
+            schema["$defs"]["Actor"]["properties"]["model_family"]["enum"],
+            ["gpt", "glm", "deepseek", "gemini"],
+        )
+        self.assertEqual(
+            schema["$defs"]["Task"]["properties"]["tester_family"]["enum"],
+            ["glm", "deepseek"],
+        )
+
+    def test_gemini_developer_requires_valid_host_verified_identity(self):
+        # Historical unverified GPT developer remains accepted for ledger compatibility.
+        legacy = copy.deepcopy(self.raw)
+        legacy["actors"]["developer"].update(identity="unverified", identity_evidence=None)
+        self.validate(legacy)
+
+        invalid_cases = (
+            ("unverified", {"identity": "unverified", "identity_evidence": None}, None, "身份尚未"),
+            ("human-user", {"identity": "human_reviewed"}, {"proof_source": "user_confirmation"}, "host_verified"),
+            ("human-host", {"identity": "human_reviewed"}, None, "host_verified"),
+            ("source-user", {}, {"proof_source": "user_confirmation"}, "原生宿主"),
+            ("wrong-host", {}, {"native": {"host": "codex"}}, "原生身份记录"),
+            ("wrong-model", {}, {"native": {"model": "gpt-6.2-sol"}}, "原生身份记录"),
+            ("wrong-session", {}, {"native": {"session_id": "other-session"}}, "原生身份记录"),
+            ("missing-turn", {}, {"native_drop": "turn_id"}, "格式无效"),
+            ("empty-turn", {}, {"native": {"turn_id": ""}}, "格式无效"),
+            ("bad-log-digest", {}, {"native": {"log_sha256": "bad"}}, "格式无效"),
+            ("missing-evidence", {}, {"delete_native": True}, "引用缺失或摘要不符"),
+        )
+        for label, actor_patch, ev_patch, message in invalid_cases:
+            with self.subTest(case=label):
+                raw = copy.deepcopy(self.raw)
+                self.add_host_actor(raw, "gemini-dev", "gemini", turn_id="ag-dev-1")
+                raw["tasks"][0]["developers"] = ["gemini-dev"]
+                if ev_patch:
+                    if ev_patch.get("delete_native"):
+                        (self.root / "gemini-dev-native.json").unlink()
+                    else:
+                        native = app.json_read(self.root / "gemini-dev-native.json")
+                        if "native" in ev_patch:
+                            native.update(ev_patch["native"])
+                        if "native_drop" in ev_patch:
+                            native.pop(ev_patch["native_drop"], None)
+                        self.write("gemini-dev-native.json", native)
+                        proof = app.json_read(self.root / "gemini-dev-identity.json")
+                        if "proof_source" in ev_patch:
+                            proof["source"] = ev_patch["proof_source"]
+                        proof["evidence"] = self.ref("gemini-dev-native.json")
+                        self.write("gemini-dev-identity.json", proof)
+                        raw["actors"]["gemini-dev"]["identity_evidence"] = self.ref(
+                            "gemini-dev-identity.json"
+                        )
+                raw["actors"]["gemini-dev"].update(actor_patch)
+                with self.assertRaisesRegex(app.GateError, message):
+                    self.validate(raw)
+
+        # Proposal update path rejects invalid Gemini developer without writing, accepts valid one.
+        before = (self.root / app.STATE).read_bytes()
+        bad_proposal = copy.deepcopy(self.raw)
+        bad_proposal["state_revision"] = 2
+        self.add_host_actor(bad_proposal, "gemini-dev", "gemini", host="codex")
+        bad_proposal["tasks"][0]["developers"] = ["developer", "gemini-dev"]
+        with self.assertRaisesRegex(app.GateError, "原生身份记录"):
+            app.update(self.root, app.State.model_validate(bad_proposal), 1)
+        self.assertEqual((self.root / app.STATE).read_bytes(), before)
+
+        good_proposal = copy.deepcopy(self.raw)
+        good_proposal["state_revision"] = 2
+        self.add_host_actor(good_proposal, "gemini-dev", "gemini", turn_id="ag-dev-ok")
+        good_proposal["tasks"][0]["developers"] = ["developer", "gemini-dev"]
+        app.update(self.root, app.State.model_validate(good_proposal), 1)
+        self.assertEqual(app.load(self.root).state_revision, 2)
+
+    def test_gemini_reviewer_rejects_human_reviewed_downgrade_and_turn_bypass(self):
+        # Historical human_reviewed GPT reviewer & GLM tester remain accepted.
+        self.validate(self.accepted())
+
+        for label, source in (("user-confirm", "user_confirmation"), ("host-record", "host_record")):
+            with self.subTest(human_reviewed=label):
+                raw = self.accepted_from_host()
+                self.add_host_actor(raw, "gemini-rev", "gemini", source=source, turn_id="ag-r1")
+                raw["actors"]["gemini-rev"]["identity"] = "human_reviewed"
+                self.bind_receipt(raw, "review", "gemini-rev", "ag-r1")
+                receipt = app.json_read(self.root / "review.json")
+                receipt.pop("turn_id", None)
+                self.write("review.json", receipt)
+                raw["tasks"][0]["review"]["receipt"] = self.ref("review.json")
+                with self.assertRaisesRegex(app.GateError, "host_verified"):
+                    self.validate(raw)
+
+        for label, receipt_turn, message in (
+            ("missing-receipt-turn", None, "原生轮次"),
+            ("wrong-receipt-turn", "other-turn", "原生轮次"),
+        ):
+            with self.subTest(case=label):
+                raw = self.accepted_from_host()
+                self.add_host_actor(raw, "gemini-rev", "gemini", turn_id="ag-r-expected")
+                self.bind_receipt(raw, "review", "gemini-rev", "ag-r-expected")
+                receipt = app.json_read(self.root / "review.json")
+                if receipt_turn is None:
+                    receipt.pop("turn_id", None)
+                else:
+                    receipt["turn_id"] = receipt_turn
+                self.write("review.json", receipt)
+                raw["tasks"][0]["review"]["receipt"] = self.ref("review.json")
+                with self.assertRaisesRegex(app.GateError, message):
+                    self.validate(raw)
+
+        # Downgrading an existing host_verified Gemini actor or swapping bad evidence is blocked by update().
+        base = copy.deepcopy(self.raw)
+        self.add_host_actor(base, "gemini-dev", "gemini", turn_id="ag-d0")
+        self.add_host_actor(base, "gemini-rev", "gemini", turn_id="ag-r0")
+        base["tasks"][0]["developers"] = ["developer", "gemini-dev"]
+
+        for label, actor_key, patch_fields, message in (
+            ("downgrade-rev-human", "gemini-rev", {"identity": "human_reviewed"}, "不可降级"),
+            ("downgrade-dev-unverified", "gemini-dev", {"identity": "unverified", "identity_evidence": None}, "不可降级"),
+            ("swap-bad-evidence", "gemini-rev", {"bad_host": True}, "原生身份记录"),
+        ):
+            with self.subTest(update_case=label):
+                self.save(base)
+                saved = (self.root / app.STATE).read_bytes()
+                proposal = copy.deepcopy(base)
+                proposal["state_revision"] = 2
+                if patch_fields.get("bad_host"):
+                    self.add_host_actor(
+                        proposal,
+                        actor_key,
+                        "gemini",
+                        session_id=base["actors"][actor_key]["session_id"],
+                        host="codex",
+                        turn_id="ag-r-bad",
+                    )
+                else:
+                    proposal["actors"][actor_key].update(patch_fields)
+                with self.assertRaisesRegex(app.GateError, message):
+                    app.update(self.root, app.State.model_validate(proposal), 1)
+                self.assertEqual((self.root / app.STATE).read_bytes(), saved)
+
+    def test_legacy_families_preserve_v1_update_semantics_and_signed_checks(self):
+        # Inactive/unsigned historical gpt/glm/deepseek actors are not restricted by Gemini-only downgrade guards.
+        for family in ("gpt", "glm", "deepseek"):
+            for label, start_id, patch_fields in (
+                ("host-to-human", "host_verified", {"identity": "human_reviewed"}),
+                ("host-to-unverified", "host_verified", {"identity": "unverified", "identity_evidence": None}),
+                ("host-clear-ev", "host_verified", {"identity_evidence": None}),
+                ("human-to-unverified", "human_reviewed", {"identity": "unverified", "identity_evidence": None}),
+            ):
+                with self.subTest(family=family, inactive=label):
+                    base = copy.deepcopy(self.raw)
+                    self.add_host_actor(base, f"legacy-{family}", family, turn_id="t-old")
+                    base["actors"][f"legacy-{family}"]["identity"] = start_id
+                    self.save(base)
+                    proposal = copy.deepcopy(base)
+                    proposal["state_revision"] = 2
+                    proposal["actors"][f"legacy-{family}"].update(patch_fields)
+                    app.update(self.root, app.State.model_validate(proposal), 1)
+                    self.assertEqual(app.load(self.root).state_revision, 2)
+
+            with self.subTest(family=family, session_rewrite="rejected"):
+                base = copy.deepcopy(self.raw)
+                self.add_host_actor(base, f"legacy-{family}", family, turn_id="t-old")
+                self.save(base)
+                proposal = copy.deepcopy(base)
+                proposal["state_revision"] = 2
+                proposal["actors"][f"legacy-{family}"]["session_id"] = "rewritten"
+                with self.assertRaisesRegex(app.GateError, "身份不可重写"):
+                    app.update(self.root, app.State.model_validate(proposal), 1)
+
+        # Active signed legacy roles remain validated by original receipt_check/identity_check rules.
+        signed_base = self.accepted_from_host()
+        for actor_key, patch_fields in (
+            ("tester", {"identity": "unverified", "identity_evidence": None}),
+            ("tester", {"identity_evidence": None}),
+            ("reviewer", {"identity": "unverified", "identity_evidence": None}),
+            ("reviewer", {"identity_evidence": None}),
+        ):
+            with self.subTest(signed_actor=actor_key, patch=patch_fields):
+                self.save(signed_base)
+                saved = (self.root / app.STATE).read_bytes()
+                proposal = copy.deepcopy(signed_base)
+                proposal["state_revision"] = 2
+                proposal["actors"][actor_key].update(patch_fields)
+                with self.assertRaisesRegex(app.GateError, "身份尚未"):
+                    app.update(self.root, app.State.model_validate(proposal), 1)
+                self.assertEqual((self.root / app.STATE).read_bytes(), saved)
+
+    def test_gemini_native_identity_rejects_whitespace_only_session_and_turn(self):
+        # Reject whitespace/non-printable-only session_id/turn_id even when outer, native, and receipt match.
+        invalid_ids = (
+            ("spaces", "   "),
+            ("tab-spaces", " \t "),
+            ("newline-tab", "\t\n "),
+            ("zwsp", "\u200b\u200b"),
+            ("bom", "\ufeff\ufeff"),
+            ("word-joiner", "\u2060\u2060"),
+            ("soft-hyphen", "\u00ad\u00ad"),
+            ("zwsp-space", "\u200b "),
+            ("bom-tab", "\ufeff\t"),
+            ("wj-space-tab", " \u2060\t"),
+            ("shy-space", " \u00ad "),
+            ("control-chars", "\x1b\x00"),
+        )
+        for label, blank in invalid_ids:
+            for field, session, turn in (
+                ("session", blank, "ag-dev-1"),
+                ("turn", "ag-dev-s1", blank),
+            ):
+                with self.subTest(role="developer", field=field, blank=label):
+                    raw = copy.deepcopy(self.raw)
+                    self.add_host_actor(raw, "gemini-dev", "gemini", session_id=session, turn_id=turn)
+                    raw["tasks"][0]["developers"] = ["gemini-dev"]
+                    with self.assertRaisesRegex(app.GateError, "有效会话或轮次"):
+                        self.validate(raw)
+
+                with self.subTest(role="reviewer", field=field, blank=label):
+                    raw = self.accepted_from_host()
+                    rev_session = blank if field == "session" else "ag-rev-s1"
+                    rev_turn = blank if field == "turn" else "ag-rev-1"
+                    self.add_host_actor(
+                        raw, "gemini-rev", "gemini", session_id=rev_session, turn_id=rev_turn
+                    )
+                    self.bind_receipt(raw, "review", "gemini-rev", rev_turn)
+                    with self.assertRaisesRegex(app.GateError, "有效会话或轮次"):
+                        self.validate(raw)
+
+            with self.subTest(role="credential-swap", blank=label):
+                base = copy.deepcopy(self.raw)
+                self.add_host_actor(
+                    base, "gemini-inactive", "gemini", session_id="ag-inact-s1", turn_id="ag-inact-t1"
+                )
+                self.save(base)
+                saved = [(self.root / name).read_bytes() for name in (app.STATE, app.PAGE)]
+                proposal = copy.deepcopy(base)
+                proposal["state_revision"] = 2
+                self.add_host_actor(
+                    proposal, "gemini-inactive", "gemini", session_id="ag-inact-s1", turn_id=blank
+                )
+                with self.assertRaisesRegex(app.GateError, "有效会话或轮次"):
+                    app.update(self.root, app.State.model_validate(proposal), 1)
+                self.assertEqual(
+                    [(self.root / name).read_bytes() for name in (app.STATE, app.PAGE)],
+                    saved,
+                )
+
+            with self.subTest(role="developer-update", blank=label):
+                self.save(self.raw)
+                saved = [(self.root / name).read_bytes() for name in (app.STATE, app.PAGE)]
+                proposal = copy.deepcopy(self.raw)
+                proposal["state_revision"] = 2
+                self.add_host_actor(
+                    proposal, "gemini-dev", "gemini", session_id=blank, turn_id="ag-dev-1"
+                )
+                proposal["tasks"][0]["developers"] = ["developer", "gemini-dev"]
+                with self.assertRaisesRegex(app.GateError, "有效会话或轮次"):
+                    app.update(self.root, app.State.model_validate(proposal), 1)
+                self.assertEqual(
+                    [(self.root / name).read_bytes() for name in (app.STATE, app.PAGE)],
+                    saved,
+                )
+
+        # Preserve exact matching without auto-trimming non-blank padded identifiers.
+        padded_ok = self.accepted_from_host()
+        self.add_host_actor(padded_ok, "gemini-rev", "gemini", session_id=" ag-rev-1 ", turn_id=" ag-t1 ")
+        self.bind_receipt(padded_ok, "review", "gemini-rev", " ag-t1 ")
+        self.validate(padded_ok)
+
+        padded_mismatch = self.accepted_from_host()
+        self.add_host_actor(padded_mismatch, "gemini-rev", "gemini", session_id=" ag-rev-1 ", turn_id=" ag-t1 ")
+        self.bind_receipt(padded_mismatch, "review", "gemini-rev", "ag-t1")
+        with self.assertRaisesRegex(app.GateError, "原生轮次"):
+            self.validate(padded_mismatch)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
