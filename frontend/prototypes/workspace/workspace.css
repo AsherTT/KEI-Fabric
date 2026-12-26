@@ -413,12 +413,28 @@ nav button b {
   padding-inline: 16px;
   gap: 16px;
 }
-@media (min-width: 921px) and (max-height: 900px) {
+/* Give up row gaps before shrinking the navigation targets. */
+@media (min-width: 921px) and (max-height: 1072px) {
   .sidebar .workspaceNav, .sidebar .navGroup { gap: 0; }
+}
+@media (min-width: 921px) and (max-height: 976px) {
   .sidebar .navCaption { margin-top: 8px; }
   .sidebar nav { margin-top: 16px; }
   .sidebar nav button, .sidebar .account { height: 40px; }
+  .sidebar .brand { margin-block: 8px 24px; }
   .sidebar .sidefoot nav { padding-top: 8px; }
+}
+@media (min-width: 921px) and (max-height: 824px) {
+  .sidebar .workspaceNav .navGroup button { height: 36px; }
+}
+@media (min-width: 921px) and (max-height: 780px) {
+  .sidebar { padding-block: 16px; }
+  .sidebar nav { margin-top: 8px; }
+  .sidebar .brand { margin: 0 0 16px; }
+  .sidebar nav button, .sidebar .account { height: 38px; }
+}
+@media (min-width: 921px) and (max-height: 744px) {
+  .sidebar .navCaption { margin-top: 0; }
 }
 @media (min-width: 1151px) {
   .compact .sidebar .navGroup { border-top: 1px solid var(--hair); padding-top: 8px; }
@@ -2415,6 +2431,8 @@ textarea:focus {
 .setBottom, .setFooter { justify-content: space-between; }
 .setBottom { margin-top: auto; padding-top: 14px; border-top: 1px solid #3439451b; }
 .setBottom small { font-size: inherit; }
+.setBottom .last3 { color: var(--indigo); margin-right: 8px; }
+@media (max-width: 680px) { .setBottom .last3 { display: block; } }
 .setBottom .link { font-size: var(--label-size); }
 .setFooter { margin-top: 20px; }
 .setFooter nav { margin: 0; }
@@ -2946,8 +2964,4 @@ textarea:focus {
  .paging7[data-slot] button{width:30px;height:32px}
  .paging7[data-slot] ul{gap:0}
  .paging7[data-slot] button{min-width:31px}
-}
-
-@media (max-height: 800px) and (min-width: 921px) {
-  .sidebar .workspaceNav .navGroup button { height: 36px; }
 }

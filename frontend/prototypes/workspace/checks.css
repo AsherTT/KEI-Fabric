@@ -1,0 +1,26 @@
+.checks13{display:grid;gap:8px;min-width:0}
+.strip13{grid-template-columns:repeat(4,minmax(0,1fr));padding:8px}
+.checks13 button{border-radius:16px;display:flex;align-items:center;text-align:left;padding:8px 12px;gap:8px;font-size:var(--label-size);line-height:1.4;min-height:40px;min-width:0}
+.checks13 button b{margin-left:auto;font-weight:650}
+.checks13 button span,.checks13 button svg:last-child{color:var(--sub)}
+.checks13 button svg.lucide{width:16px;height:16px;color:inherit}
+.checks13 button svg.lucide:last-child{color:var(--sub)}
+.tone13-0{color:var(--indigo)}
+.tone13-1{color:var(--amber)}
+.tone13-2{color:var(--red)}
+.stack13 button{background:#e5e7f35c}
+.stack13 button.tone13-2{background:#fae5e688}
+.checks13 button:hover{background:#e0e4f0}
+.rtDialog .proof13{align-self:stretch}
+.rtDialog .proof13 button{flex:1;min-height:36px;padding:0 4px;font-size:var(--label-size)}
+.rtDialog .reason13{line-height:1.6}
+@media(max-width:1440px){
+.strip13 button{padding:8px;gap:4px}
+}
+@media(max-width:1280px){
+.strip13{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:720px){
+.strip13{grid-template-columns:1fr;gap:0}
+.stack13 button{padding:8px;gap:4px}
+}

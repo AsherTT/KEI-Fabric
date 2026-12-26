@@ -1,3 +1,4 @@
+import {useChecks, Checks, Proof} from './checks'
 // P13 — local design study. Every run and decision is scoped to this preview.
 import React, { useState, useEffect, useRef } from 'react'
 import { buildCases } from './report'
@@ -48,7 +49,8 @@ export function Retest({ t, pool, Choice, Popup, Empty, via, go, historyState })
   const [view, setView] = useState(() =>
     new URLSearchParams(location.search).get('panel') === 'cases' ? 1 : 0,
   )
-  const [scene, setScene] = useState(0),
+  const samples=['normal','changed','missing','empty','error','local','short','failed','pending','ready']
+  const [scene, setScene] = useState(()=>Math.max(0,samples.indexOf(new URLSearchParams(location.search).get('sample')))),
     [modal, open] = useState('')
   const fromReport = via[0] === 'analysis'
   const { runs, addRuns, active, activate, decisions, save } = historyState
@@ -76,9 +78,10 @@ export function Retest({ t, pool, Choice, Popup, Empty, via, go, historyState })
   }
   const blocked = scene === 1,
     partial = scene === 2,
-    valid = !blocked && !partial
+    valid = !blocked && !partial && scene!==5
   const risk = r.candidate === 0,
     passed = risk ? 105 : 106
+  const g=useChecks({t,scene,risk,open,detail})
   const currentKey = r.code + '/' + scene,
     record = decisions[currentKey],
     note = notes[currentKey] || ''
@@ -130,14 +133,14 @@ export function Retest({ t, pool, Choice, Popup, Empty, via, go, historyState })
       </span>
     )
   }
-  const title = blocked
+  const title = g.local ? t('两道原错题已修复，整批尚未运行','Both fixes passed. Full run pending.') : blocked
     ? t('资料版本不同，暂停比较', 'Different source versions')
     : partial
       ? t('缺少 FIN-01 的复测回执', 'FIN-01 has no retest receipt')
       : risk
         ? t('两道原错题已修复，一道正常题退步', 'Two fixes and one new regression')
         : t('两道原错题已修复，正常题均通过', 'Both fixes and controls passed')
-  const summary = blocked
+  const summary = g.local ? t('只复测了 4 道题，请运行整批 120 题。','Only four checks ran. Run all 120 cases.') : blocked
     ? t('请用同一版资料重新复测。', 'Rerun with matching source versions.')
     : partial
       ? t('原错题已通过，对照结果不完整。', 'Both fixes passed. Controls are incomplete.')
@@ -184,7 +187,7 @@ export function Retest({ t, pool, Choice, Popup, Empty, via, go, historyState })
   const condition = (
     <button className={'rtMatch ' + (!valid ? 'rtWarning' : '')} onClick={() => open('settings')}>
       {valid ? <ShieldCheck /> : <TriangleAlert />}
-      {blocked
+      {g.local?t('仅 4 题','4 checks only'):blocked
         ? t('条件不同', 'Mismatch')
         : partial
           ? t('缺少回执', 'Partial')
@@ -212,6 +215,11 @@ export function Retest({ t, pool, Choice, Popup, Empty, via, go, historyState })
             t('回执缺失', 'Missing receipt'),
             t('暂无记录', 'No runs'),
             t('加载失败', 'Load error'),
+            t('整批未跑','No full run'),
+            t('留出不足','Small holdout'),
+            t('验证未达标','Below target'),
+            t('关键题待核','Key cases open'),
+            t('补核完成','Reviewed'),
           ].map((x, i) => [i, x])}
           onChange={simulate}
           modal={false}
@@ -251,14 +259,10 @@ export function Retest({ t, pool, Choice, Popup, Empty, via, go, historyState })
   )
   const actionLabel = record
     ? t('查看决定', 'View decision')
-    : !valid
-      ? t('核对条件', 'Check inputs')
-      : risk
-        ? t('记录暂缓', 'Record hold')
-        : t('记录决定', 'Decide')
+    : g.allowed?t('记录决定','Decide'):t('查看暂缓原因','Why hold?')
   const act = () => {
     fail(false)
-    open(valid ? 'decision' : 'settings')
+    open('decision')
   }
   const action = (
     <Button className="rtAct" onClick={act}>
@@ -268,7 +272,7 @@ export function Retest({ t, pool, Choice, Popup, Empty, via, go, historyState })
   )
   const stats = [
     [ListChecks, t('原错题', 'Original failures'), blocked ? '—' : '2 / 2', t('修复', 'fixed')],
-    [ShieldCheck, t('正常对照', 'Controls'), valid ? (risk ? '1 / 2' : '2 / 2') : '—', t('通过', 'passed')],
+    [ShieldCheck, t('正常对照', 'Controls'), g.controls ? (risk ? '1 / 2' : '2 / 2') : '—', t('通过', 'passed')],
     [Layers, t('整批回归', 'Full run'), valid ? passed + ' / 120' : '—', t('通过', 'passed')],
     [
       Flag,
@@ -277,9 +281,7 @@ export function Retest({ t, pool, Choice, Popup, Empty, via, go, historyState })
         ? record.choice
           ? t('采用', 'Adopted')
           : t('暂缓', 'Held')
-        : valid
-          ? t('待决定', 'Open')
-          : t('待核对', 'Check'),
+        : g.label,
       '',
     ],
   ]
@@ -327,14 +329,14 @@ export function Retest({ t, pool, Choice, Popup, Empty, via, go, historyState })
         </h2>
         <small>{r.code}</small>
       </div>
-      <h3 className={risk && valid ? 'rtRed' : ''}>
+      <h3 className={risk && g.controls ? 'rtRed' : ''}>
         {record
           ? record.choice
             ? t('已记录采用', 'Adoption recorded')
             : t('已记录暂缓', 'Hold recorded')
           : title}
       </h3>
-      <p>{record ? record.reason : summary}</p>
+      <p>{record ? record.reason : valid&&!risk&&!g.allowed?g.issues[0][3]:summary}</p>
       <div className="rtContrast">{cases.slice(2).map(caseRow)}</div>
       <div className="rtFoot">
         <button className="vLink rtAllCases" onClick={() => changeView(1)}>
@@ -349,7 +351,7 @@ export function Retest({ t, pool, Choice, Popup, Empty, via, go, historyState })
     <div className="rtSteps">
       {stats.map(([Icon, name, num, unit], i) => (
         <button
-          className={'glass rtStep ' + (i === 1 && risk && valid ? 'danger' : '')}
+          className={'glass rtStep ' + (i === 1 && risk && g.controls ? 'danger' : '')}
           key={i}
           onClick={() => (i < 2 ? changeView(1, i + 1) : i === 2 ? open('batch') : act())}
         >
@@ -461,6 +463,7 @@ export function Retest({ t, pool, Choice, Popup, Empty, via, go, historyState })
   )
   const close = () => open('')
   const titles = {
+    proof: t('采用依据','Adoption evidence'),
     setup: t('复测设置', 'Retest setup'),
     settings: t('复测条件', 'Conditions'),
     decision: t('版本决定', 'Version decision'),
@@ -496,7 +499,7 @@ export function Retest({ t, pool, Choice, Popup, Empty, via, go, historyState })
       input.current?.focus()
       return
     }
-    if (!valid || (choice && risk)) return
+    if (record || (choice && !g.allowed)) return
     save({ ...decisions, [currentKey]: { choice, reason: note.trim() } })
     close()
   }
@@ -581,7 +584,7 @@ export function Retest({ t, pool, Choice, Popup, Empty, via, go, historyState })
     </>
   )
   const body =
-    modal === 'case' ? (
+    modal==='proof'? <Proof g={g} Seg={Seg}/> : modal === 'case' ? (
       itemDetail
     ) : modal === 'setup' ? (
       <>
@@ -647,7 +650,8 @@ export function Retest({ t, pool, Choice, Popup, Empty, via, go, historyState })
       <>
         {line(t('复测记录', 'Run'), build + ' · ' + r.code)}
         <h3>{title}</h3>
-        <p>{summary}</p>
+        <Checks g={g} compact/>
+        {!g.allowed&&<small className="reason13">{g.issues[0][3]}</small>}
         {record ? (
           <>
             <h3>{record.choice ? t('已记录采用', 'Adoption recorded') : t('已记录暂缓', 'Hold recorded')}</h3>
@@ -676,14 +680,14 @@ export function Retest({ t, pool, Choice, Popup, Empty, via, go, historyState })
             )}
             <div className="rtFoot">
               <Button
-                variant={risk ? 'primary' : 'outline'}
+                variant={!g.allowed ? 'primary' : 'outline'}
                 className="rtHold"
                 onClick={() => decideNow(false)}
               >
                 <Pause />
                 {t('暂缓采用', 'Hold')}
               </Button>
-              <Button className="rtAdopt" disabled={risk} onClick={() => decideNow(true)}>
+              <Button className="rtAdopt" disabled={!g.allowed} onClick={() => decideNow(true)}>
                 <Check />
                 {t('记录采用', 'Adopt')}
               </Button>
@@ -703,7 +707,7 @@ export function Retest({ t, pool, Choice, Popup, Empty, via, go, historyState })
           <RotateCcw />
           {t('正在复测原错题、正常对照和整批题目…', 'Checking fixes, controls and full run…')}
         </section>
-      ) : scene >= 3 ? (
+      ) : scene === 3 || scene === 4 ? (
         <section className="glass blank">
           <Empty
             icon={scene === 4 ? TriangleAlert : GitBranch}
@@ -730,6 +734,7 @@ export function Retest({ t, pool, Choice, Popup, Empty, via, go, historyState })
           ) : (
             <>
               {steps}
+              <Checks g={g}/>
               {overview}
             </>
           )}

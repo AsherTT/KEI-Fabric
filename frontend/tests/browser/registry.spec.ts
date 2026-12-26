@@ -17,10 +17,10 @@ test('真实项目和 Agent 版本可刷新，拒绝跨项目并能从错误恢�
   })
   try {
     const page = await context.newPage()
-    await page.goto('/portal')
+    await page.goto('/portal/catalog')
     const registry = page.getByRole('region', { name: '已登记项目' })
     const signIn = registry.getByRole('link', { name: '前往登录工作台' })
-    await expect(signIn).toHaveAttribute('href', '/login?next=%2Fportal')
+    await expect(signIn).toHaveAttribute('href', '/login?next=%2Fportal%2Fcatalog')
     const redirect = page.waitForResponse((response) =>
       new URL(response.url()).pathname === '/registry-access' && response.status() === 303,
     )

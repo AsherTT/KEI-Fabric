@@ -1,3 +1,4 @@
+import {useReview, Review, Demo, Note} from './sample-review'
 import React, { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, BookOpenCheck, Check, ChevronLeft, ChevronRight, Columns2, Copy, FileText,
   Play, Scale, Search, Table2 } from 'lucide-react'
@@ -21,7 +22,7 @@ function references(t) {
   }
 }
 
-export function SetDetail({ t, name, cases, back, run, draft, setDraft, Popup, busy, notify }) {
+export function SetDetail({ t, name, cases, back, run, draft, setDraft, Popup, busy, notify, Choice }) {
   const [table, setTable] = useState(false)
   const [query, search] = useState('')
   const [current, select] = useState(cases[0].id)
@@ -30,10 +31,22 @@ export function SetDetail({ t, name, cases, back, run, draft, setDraft, Popup, b
   const active = useRef(null)
   const toolbar = useRef(null)
   const refs = references(t)
-  const matches = cases.filter(c =>
+  const review=useReview({t,cases,refs,Choice,Popup,current,select,query,search,table,setTable})
+  const matches = cases.filter(c => review.accept(c) &&
     [c.id, c.q, c.title, ...refs[c.id]].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
   const item = matches.find(c => c.id === current) || matches[0]
   const index = matches.indexOf(item)
+  const info={...review,item}
+  const origin=useRef(null)
+  function manage(){
+    setTable(true)
+    if(origin.current!==null){
+      const y=origin.current
+      requestAnimationFrame(()=>{window.scrollTo(0,y);document.querySelector('.tr4.now .go4')?.focus({preventScroll:true})})
+      origin.current=null
+    }
+  }
+  const hidden = checked.filter(id=>!matches.some(c=>c.id===id)).length
   const all = matches.length > 0 && matches.every(c => checked.includes(c.id))
   const some = matches.some(c => checked.includes(c.id))
   const copied = draft.includes(item?.id)
@@ -57,16 +70,17 @@ export function SetDetail({ t, name, cases, back, run, draft, setDraft, Popup, b
     check(on ? [...new Set([...checked, ...ids])] : checked.filter(id => !ids.includes(id)))
   }
   function open(id) {
+    origin.current=window.scrollY
     select(id)
     setTable(false)
     if (toolbar.current.getBoundingClientRect().top < 0) toolbar.current.scrollIntoView()
     requestAnimationFrame(() => active.current?.focus({preventScroll:true}))
   }
   return <section id="p4" data-table={table}>
-    <button className="go4 back4" onClick={back}><ArrowLeft />{t('返回评测集','Back to test sets')}</button>
+    <div className="topR"><button className="go4 back4" onClick={back}><ArrowLeft />{t('返回评测集','Back to test sets')}</button><Demo r={info}/></div>
     <div className="between head4">
       <div>
-        <div className="flex4"><h1>{name}</h1><span className="tag4">v3</span><span className="badge">{t('已发布','Published')}</span></div>
+        <div className="flex4"><h1>{name}</h1><span className="tag4">v3</span><span className="badge">{t('已发布','Published')}</span><span className="scopeR">{t('仅统计 8 道示例题 · 模拟标注','8 samples only · Demo tags')}</span></div>
         <div className="flex4 meta">{t('120 道题','120 cases')}<i/>{t('今天 10:24 更新','Updated today 10:24')}<i/>{t('最近运行','Last run')} FIN-024</div>
       </div>
       <div className="flex4 spaced4">
@@ -74,18 +88,19 @@ export function SetDetail({ t, name, cases, back, run, draft, setDraft, Popup, b
         <button className="action" onClick={run} disabled={busy}><Play />{t('新建评测','New evaluation')}</button>
       </div>
     </div>
+    <Review r={info}/>
     <div className="between tools4" ref={toolbar}>
       <div className="method switch4" role="group" aria-label={t('切换视图','View')}
         data-forward={table} style={{'--selected': Number(table)}}>
         <button aria-pressed={!table} onClick={() => setTable(false)}><Columns2 />{t('逐题核对','Inspect cases')}</button>
-        <button aria-pressed={table} onClick={() => setTable(true)}><Table2 />{t('表格管理','Manage cases')}</button>
+        <button aria-pressed={table} onClick={manage}><Table2 />{t('表格管理','Manage cases')}</button>
       </div>
       <div className="flex4 right4">
         <label className="query"><Search /><Input type="search" value={query} aria-label={placeholder}
           placeholder={placeholder} onChange={e=>search(e.target.value)} /></label>
         <div className="flex4" id="bulk4">
           {table ? <>
-            <small>{t('已选 '+checked.length+' 题',checked.length+' selected')}</small>
+            <small>{t('已选 '+checked.length+' 题',checked.length+' selected')}{hidden>0&&<span className="hiddenR">{t('含 '+hidden+' 题未显示',hidden+' hidden')}</span>}</small>
             <button className="ghost copy4" disabled={!checked.length} onClick={()=>copy(checked)}><Copy />{copyLabel}</button>
           </> : <small>{t('示例题 ','Sample ')}{matches.length} / {cases.length}</small>}
         </div>
@@ -93,7 +108,7 @@ export function SetDetail({ t, name, cases, back, run, draft, setDraft, Popup, b
     </div>
     {!item ? <div className="pane4 empty4" role="status">
       <h2>{t('没有找到匹配的题目','No matching cases')}</h2>
-      <button className="go4" onClick={()=>search('')}>{t('清空搜索','Clear search')}</button>
+      <button className="go4" onClick={()=>{search('');review.clear(false)}}>{t('清空搜索与筛选','Reset search and filters')}</button>
     </div> : table ? <section className="pane4 sheet4 show4" key="table">
       <Table aria-label={name}>
         <TableHeader><TableRow className="tr4 th4">
@@ -107,7 +122,7 @@ export function SetDetail({ t, name, cases, back, run, draft, setDraft, Popup, b
           <TableCell onClick={e=>e.stopPropagation()}><input type="checkbox" aria-label={t('选择 ','Select ')+c.id} checked={checked.includes(c.id)}
             onChange={e=>toggle([c.id],e.target.checked)} /></TableCell>
           <TableCell><small>{c.id}</small></TableCell>
-          <TableCell className="subject">{c.q}</TableCell>
+          <TableCell className="subject">{c.q}{!['empty','error'].includes(review.mode)&&<span className="caseR">{review.risk[c.id]&&<strong>{t('关键风险','Key risk')} · </strong>}{review.source(c)}</span>}</TableCell>
           <TableCell className="muted4">{refs[c.id][1]}</TableCell>
           <TableCell><span className="tag4">{refs[c.id][0]}</span></TableCell>
           <TableCell><span className="source4"><FileText />{page(c.page)}</span></TableCell>
@@ -131,6 +146,7 @@ export function SetDetail({ t, name, cases, back, run, draft, setDraft, Popup, b
           <button className="tiny" disabled={copied} onClick={()=>copy([item.id])}>{copied?<><Check />{t('已复制到草稿','In draft')}</>:<><Copy />{copyLabel}</>}</button>
         </div>
         <h2>{item.q}</h2>
+        <Note r={info}/>
         <div className="answer4">
           <div><div className="caption4"><BookOpenCheck />{t('参考答案','Reference answer')}</div><b>{refs[item.id][1]}</b></div>
           <div><div className="caption4"><Scale />{t('判断标准','Criterion')}</div>{item.rule}</div>

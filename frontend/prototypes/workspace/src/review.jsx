@@ -1,3 +1,4 @@
+import {useRouting,ResolveBox,Trail,Flag} from './routing'
 // P12 • review queue and source reader, all decisions live in the current preview
 import React, { useState, useEffect, useRef } from 'react'
 import { Input } from './input'
@@ -76,6 +77,7 @@ export function Review({
   const setRecords = (value) => updateField('records', value)
   const [term, search] = useState(''),
     [category, choose] = useState(-1)
+  const saving=useRef(false)
   const [pendingId, setPendingId] = useState('')
   const done = detail === 'closed'
   const todo = cases.filter((x) => !decisions[x.id])
@@ -112,7 +114,7 @@ export function Review({
   const from = useRef(query.get('from') === 'list' ? 2 : 0)
   const backFocus = useRef(false),
     focusOnEnter = useRef(false)
-  const [scene, simulate] = useState(0),
+  const [scene, simulate] = useState(query.get('sample')==='missing'?1:0),
     [popup, show] = useState(''),
     [err, error] = useState(''),
     [collapsed, fold] = useState(false)
@@ -125,6 +127,7 @@ export function Review({
     verdict = rec.verdict || '',
     missing = scene === 1
   // Keep pending page boundaries stable while decisions remove cases.
+  const route=useRouting({t,id,rec,update,large,done,missing,scene,simulate,Popup})
   const per = v === 2 ? 10 : 6
   const ordered = done || rows.length <= per ? rows : matches
   const pages = []
@@ -219,6 +222,7 @@ export function Review({
   useEffect(() => {
     error('')
     fold(false)
+    saving.current=false
   }, [id, done, large])
   function select(x) {
     filterBy(x.id)
@@ -252,7 +256,7 @@ export function Review({
     show('')
   }
   function save() {
-    if (missing) return
+    if (missing || rec.sent || decisions[id] || saving.current) return
     if (!verdict) {
       error('verdict')
       document.querySelector('.rvVerdict button')?.focus()
@@ -274,6 +278,8 @@ export function Review({
       return
     }
     simulate(0)
+    saving.current=true
+    route.log({kind:'verdict',verdict,cause:verdict==='fail'?rec.cause:null,note:notes[id].trim()})
     judge({ ...decisions, [id]: verdict })
     filterBy(rows[ix + 1]?.id || rows[0]?.id || '')
     message(
@@ -409,7 +415,7 @@ export function Review({
     </div>
   )
   const shell = (body) => (
-    <div className={'v11 rv12 rvMix rv' + views[v]}>
+    <div className={'v11 rv12 rvMix rv' + views[v]+' rvRouting'}>
       {controls}
       {top}
       {body}
@@ -476,7 +482,7 @@ export function Review({
         <CircleX />
         {labels[1]}
       </span>
-    ) : (
+    ) : records[x.id]?.sent ? <Flag t={t}/> : (
       <span className="rvState">
         <Clock3 />
         {t('待复核', 'Pending')}
@@ -501,7 +507,7 @@ export function Review({
             <small>{x.id}</small>
             <b>{x.title}</b>
           </span>
-          {done ? status(x) : <ChevronRight />}
+          {done ? status(x) : records[x.id]?.sent ? <Flag t={t}/> : <ChevronRight />}
         </button>
       ))}
     </div>
@@ -616,6 +622,7 @@ export function Review({
     <div className="rvOrig">
       <Clock3 />
       {t('原判待复核', 'Originally pending')}
+      {rec.history?.length>0&&<Trail route={{...route,reasons}}/>}
     </div>
   )
   const prompt = (
@@ -655,6 +662,7 @@ export function Review({
         variant="outline"
         onClick={() => {
           const list = { ...decisions }
+          route.log({kind:'reopen'})
           delete list[id]
           judge(list)
           resetFilters()
@@ -667,6 +675,7 @@ export function Review({
       </Button>
     </div>
   ) : (
+    <ResolveBox route={route}>
     <div className="rvForm">
       <div className="rvDecision">
         <h3>
@@ -737,6 +746,7 @@ export function Review({
         </Button>
       </div>
     </div>
+    </ResolveBox>
   )
   const queueView = (
     <div className={'rvSplit' + (rows.length > 6 ? ' rvPaged' : '')}>

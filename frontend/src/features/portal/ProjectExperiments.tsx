@@ -50,14 +50,14 @@ function ExperimentDirectory({ project }: { project: string }) {
   </section>
 }
 
-function ReadComparison({ route }: { route: ExperimentRoute }) {
+function ReadComparison({ route, visible }: { route: ExperimentRoute; visible: boolean }) {
   const { project, id } = route
   const comparison = useQuery({
     queryKey: ['experiment-comparison', project, id],
     queryFn: ({ signal }) => readComparison(project, id, signal),
     ...workspaceCacheTimes,
   })
-  const title = comparison.isSuccess ? comparison.data.manifest.suite.title : undefined
+  const title = visible && comparison.isSuccess ? comparison.data.manifest.suite.title : undefined
   useLayoutEffect(() => {
     document.title = title ? title + ' · ' + comparisonPageTitle : comparisonPageTitle
     return () => { document.title = comparisonPageTitle }
@@ -227,6 +227,6 @@ function Comparison({ route, data, directory, refreshing, refresh }: {
   </>
 }
 
-export function ProjectExperiments({ route }: { route: ExperimentRoute }) {
-  return route.id ? <ReadComparison route={route} /> : <ExperimentDirectory project={route.project} />
+export function ProjectExperiments({ route, visible }: { route: ExperimentRoute; visible: boolean }) {
+  return route.id ? <ReadComparison route={route} visible={visible} /> : <ExperimentDirectory project={route.project} />
 }

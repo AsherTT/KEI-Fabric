@@ -1,0 +1,276 @@
+.p2detail {
+  --space: 16px;
+  --inset: 24px;
+}
+@media (min-width: 1101px) and (max-height: 960px) {
+  .p2detail {
+    --inset: 20px;
+    --space: 12px;
+  }
+}
+@media (min-width: 1101px) and (max-height: 819px) {
+  .p2detail {
+    --inset: 16px;
+    --space: 8px;
+  }
+}
+.p2detail .p2Title,
+.p2Between,
+.p2Pair,
+.p2Criterion,
+.p2Warn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.p2detail .p2Title,
+.p2detail .createTitle {
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.p2detail .p2Title h1 {
+  outline: none;
+}
+.p2detail .createTitle {
+  margin: 8px 0 16px;
+}
+@media (min-width: 1600px) and (min-height: 900px) {
+  .p2detail {
+    margin-block: 8px;
+  }
+  .p2detail .createPreview.p2preview {
+    min-height: calc(100dvh - 240px);
+  }
+}
+@media (min-width: 1101px) and (max-height: 820px) {
+  .p2detail .createTitle {
+    margin: 0 0 8px;
+  }
+  .p2preview .p2Pair {
+    min-height: 24px;
+    padding-top: 4px;
+  }
+  .p2detail .p2Scene .pick {
+    min-height: 40px;
+    padding: 8px 16px;
+  }
+}
+.p2Scene .pick {
+  width: auto;
+  border-radius: 24px;
+  background: #fff8;
+  border-color: var(--hair);
+  font-size: var(--label-size);
+  min-height: 40px;
+  padding: 8px 16px;
+}
+.p2Between,
+.p2Pair {
+  justify-content: space-between;
+}
+.p2preview,
+.p2View,
+.p2Simple,
+.p2Summary {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.p2View {
+  gap: 16px;
+}
+.p2preview .previewQuestion h3 {
+  margin: 8px 0;
+}
+.p2preview .previewQuestion p {
+  font-size: var(--label-size);
+  margin: 0;
+}
+.p2Simple,
+.p2Summary {
+  gap: 8px;
+}
+.p2detail .p2preview .link {
+  font-size: var(--label-size);
+  font-weight: 600;
+}
+.p2Criterion {
+  font-size: var(--label-size);
+  gap: 8px;
+  min-height: 32px;
+  align-items: flex-start;
+}
+.p2preview .link svg {
+  transition: transform 0.2s;
+}
+.p2Criterion > span {
+  display: grid;
+  place-items: center;
+  color: var(--indigo);
+  background: #ffffff98;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 50%;
+  font-size: var(--label-size);
+  font-weight: 600;
+}
+.p2Criterion {
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+}
+.p2Criterion + .p2Criterion {
+  border-top: 1px solid var(--hair);
+  padding-top: 8px;
+}
+.p2Criterion b {
+  font-size: var(--body-size);
+  font-weight: 550;
+}
+.p2preview .p2Simple {
+  gap: 8px;
+  flex: 1;
+}
+.p2preview .p2View {
+  flex: 1;
+}
+.p2Criterion small {
+  display: block;
+}
+.p2preview .link[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.p2Pair {
+  gap: 16px;
+  align-items: flex-start;
+  min-height: 32px;
+  font-size: var(--label-size);
+  padding-top: 8px;
+}
+.p2Pair span {
+  color: var(--sub);
+  flex: none;
+}
+.p2Pair b {
+  text-align: right;
+  font-weight: 600;
+}
+.p2Pair + .p2Pair,
+.p2Summary {
+  border-top: 1px solid var(--hair);
+}
+.p2preview .previewSubmit {
+  margin-top: auto;
+  gap: 8px;
+}
+.p2preview .previewSubmit small {
+  text-align: center;
+  line-height: 1.55;
+}
+.p2preview .p2Warn {
+  font-size: var(--label-size);
+  color: var(--amber);
+  border-radius: 16px;
+  padding: 8px 16px;
+  background: #fff2dc;
+  flex-wrap: wrap;
+}
+.p2Warn span {
+  flex: 1;
+  min-width: 128px;
+}
+.p2detail .createPreview {
+  position: sticky;
+  max-width: 100%;
+}
+@media (min-width: 1101px) {
+  .p2detail .createGrid {
+    align-items: stretch;
+  }
+  .p2detail .p2preview {
+    align-self: stretch;
+    position: static;
+    min-height: 0;
+  }
+}
+@media (min-height: 900px) and (min-width: 1101px) {
+  .p2detail .p2View {
+    gap: 16px;
+  }
+  .p2detail .createFields {
+    justify-content: space-between;
+  }
+  .p2detail .createPreview {
+    min-height: calc(100dvh - 208px);
+  }
+}
+@media (max-height: 820px) and (min-width: 1101px) {
+  .p2View {
+    gap: 8px;
+  }
+}
+@media (max-width: 1100px) {
+  .p2detail .createPreview {
+    position: static;
+  }
+  .p2detail {
+    --space: 16px;
+    --inset: 16px;
+  }
+  .p2detail .createTitle {
+    gap: 8px;
+  }
+  .p2detail .p2Title {
+    gap: 8px;
+  }
+}
+@media (max-width: 680px) {
+  .p2detail .p2Title {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .p2detail .p2Scene .pick {
+    font-size: var(--sm);
+    min-height: 32px;
+    padding: 0 8px;
+  }
+  .p2detail .p2Scene {
+    position: absolute;
+    right: 0;
+    top: 0;
+  }
+  .p2detail {
+    position: relative;
+    --space: 8px;
+  }
+  .p2detail .p2Scene .pill {
+    display: none;
+  }
+  .p2detail .createTitle {
+    margin: 8px 0;
+  }
+  .p2View {
+    gap: 8px;
+  }
+  .p2detail .p2preview {
+    padding: 16px;
+  }
+  .p2preview .p2Between {
+    flex-wrap: wrap;
+  }
+  .p2detail .previewSubmit .button {
+    white-space: normal;
+  }
+  .p2Pair {
+    gap: 8px;
+  }
+  .p2detail .p2preview .previewQuestion {
+    padding: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .p2detail * {
+    transition: none !important;
+  }
+}

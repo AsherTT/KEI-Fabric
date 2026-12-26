@@ -1,3 +1,4 @@
+import {demos,useEvidence,Purposes,Criteria,Proof} from './evidence'
 // P14 calibration prototype. Blind review and governance are separate demo views, not an authorization layer.
 import React, { useState, useRef } from 'react'
 import { ChartSwitch, Columns, SolidPie } from './report-visual'
@@ -45,7 +46,7 @@ export function useCalibrationSession() {
   const [votes, cast] = useState({})
   const [final, resolve] = useState({})
   const [drafts, edit] = useState({})
-  const [validated, verify] = useState(false)
+  const [validated, verify] = useState({})
   return { votes, cast, final, resolve, drafts, edit, validated, verify }
 }
 export function Calibration({ t, Choice, Popup, Empty, session }) {
@@ -53,7 +54,7 @@ export function Calibration({ t, Choice, Popup, Empty, session }) {
     Math.max(0, views.indexOf(new URLSearchParams(location.search).get('cal'))),
   )
   const from = useRef(0)
-  const [scene, simulate] = useState(0),
+  const [scene, simulate] = useState(()=>v===1?0:Math.max(0,demos.indexOf(new URLSearchParams(location.search).get('sample')))),
     [modal, open] = useState(''),
     [at, select] = useState(0),
     [detail, show] = useState(0)
@@ -61,11 +62,6 @@ export function Calibration({ t, Choice, Popup, Empty, session }) {
   const [error, warn] = useState(false)
   const textBox = useRef(null)
   const labels = [t('通过', 'Pass'), t('未通过', 'Fail'), t('待判', 'Unclear')]
-  const gates = [
-    t('有效样本至少 18 份', 'At least 18 comparable samples'),
-    t('一致率至少 90%', 'At least 90% agreement'),
-    t('高风险漏判为 0', 'No high-risk misses'),
-  ]
   const samples = [
     [
       t('本年度研发费用为多少？', 'What was the annual R&D expense?'),
@@ -125,6 +121,7 @@ export function Calibration({ t, Choice, Popup, Empty, session }) {
   ]
   function change(next) {
     if (next === 1 && v !== 1) from.current = v
+    if(next===1) simulate(0)
     pick(next)
     open('')
     warn(false)
@@ -140,22 +137,8 @@ export function Calibration({ t, Choice, Popup, Empty, session }) {
   const conflicts = [0, 1].filter((i) => votes[i] && votes[i].vote !== samples[i][4] && !final[i])
   const refs = samples.map((x, i) => final[i]?.vote ?? (votes[i]?.vote === x[4] ? x[4] : null))
   const resolved = 18 + refs.filter((x) => x !== null).length
-  // The 18 archived labels include 16 matches, one false alarm and one pending case.
-  const missed = refs.filter((x) => x === 1).length
-  const high = Number(refs[0] === 1)
-  const valid = 17 + refs.filter((x) => x !== null && x !== 2).length
-  const score = (valid - 1 - missed) / valid
-  const short = scene === 1
-  const checked = validated && !short
-  const accepted = score >= 0.9 && high === 0 && valid >= 18
-  const status =
-    short || (checked && valid < 18)
-      ? t('证据不足', 'Insufficient data')
-      : !checked
-        ? t('尚未验证', 'Not validated')
-        : accepted
-          ? t('达到用途要求', 'Meets target')
-          : t('未达标', 'Below target')
+  const g=useEvidence({t,scene,checkedUses:validated,refs})
+  const {short,checked,status,archive}=g
   const needed =
     answered < 2
       ? t('进入专家盲评', 'Open blind review')
@@ -165,7 +148,7 @@ export function Calibration({ t, Choice, Popup, Empty, session }) {
           ? t('查看验证结果', 'View results')
           : t('验证留出样本', 'Validate holdout')
   const advance = () => {
-    if (short) return open('threshold')
+    if (short || archive) return open('threshold')
     if (answered < 2) {
       select(votes[0] ? 1 : 0)
       change(1)
@@ -178,7 +161,7 @@ export function Calibration({ t, Choice, Popup, Empty, session }) {
   }
   const start = (
     <Button className="caNext" onClick={advance}>
-      {short ? t('查看要求', 'View criteria') : needed}
+      {short||archive ? t('查看依据', 'Evidence') : needed}
       <ArrowRight />
     </Button>
   )
@@ -259,7 +242,11 @@ export function Calibration({ t, Choice, Popup, Empty, session }) {
             t('留出不足', 'Small holdout'),
             t('暂无样本', 'No samples'),
             t('加载失败', 'Load error'),
-          ].map((x, i) => [i, x])}
+            t('采用未达标','Below target'),
+            t('采用已达标','Meets target'),
+            t('高风险未覆盖','No risk coverage'),
+            t('仅初筛达标','Screening only'),
+          ].slice(0,v===1?4:8).map((x, i) => [i, x])}
           value={scene}
           onChange={(i) => {
             simulate(i)
@@ -310,9 +297,10 @@ export function Calibration({ t, Choice, Popup, Empty, session }) {
               {t('标准已冻结', 'Frozen')}
             </span>
           </div>
+          <Purposes g={g}/>
           <button className="vLink caCriteria" onClick={() => open('threshold')}>
             <Info />
-            {t('验证要求', 'Criteria')}
+            {t('验证依据', 'Evidence')}
           </button>
         </>
       )}
@@ -331,19 +319,20 @@ export function Calibration({ t, Choice, Popup, Empty, session }) {
           <ShieldCheck />
           {t('独立留出验证', 'Independent holdout')}
         </h2>
-        <span className={'caChip ' + (checked && accepted ? 'good' : 'warm')}>{status}</span>
+        <span className={'caChip grade14-'+g.code}>{status}</span>
       </div>
       {checked ? (
         <>
-          <h3>
-            {t('有效样本一致率', 'Agreement on comparable cases')} {Math.round(score * 1000) / 10}%
-          </h3>
-          {line(t('有效样本', 'Comparable'), valid + ' / 20')}
-          {line(t('高风险漏判', 'High-risk misses'), high)}
-          {line(
-            t('误报 / 漏判 / 待判', 'False alarms / misses / pending'),
-            '1 / ' + missed + ' / ' + (20 - valid),
-          )}
+          <div className="caCount score14"><strong>{g.percent}</strong><b>{t('一致','Agree')} {g.agreed} / {g.valid}</b></div>
+          <Criteria g={g}/>
+          {line(t('误报 / 漏判 / 待判','False alarms / misses / pending'),'1 / '+g.missed+' / '+(20-g.valid))}
+          <p>{g.next}</p>
+        </>
+      ) : archive ? (
+        <><p>{g.next}</p>
+          {line(t('专家结论','Expert labels'),'20 / 20')}
+          <Criteria g={g}/>
+          <small>{t('此为固定快照。切回本地模拟可体验盲评与验证。','Fixed snapshot. Use Local demo to review and validate.')}</small>
         </>
       ) : (
         <>
@@ -376,18 +365,11 @@ export function Calibration({ t, Choice, Popup, Empty, session }) {
             </p>
           </div>
           {line(t('待仲裁', 'Disagreements'), short ? 0 : conflicts.length)}
-          <div className="caLimit">
-            <small>{t('验证要求（示例）', 'Example criteria')}</small>
-            <div>
-              {gates.map((g) => (
-                <span key={g}>{g}</span>
-              ))}
-            </div>
-          </div>
+          <Criteria g={g}/>
         </>
       )}
       <div className="caFooter">
-        <small>{t('用途 · 财报初筛', 'Use · Financial screening')}</small>
+        <small>{g.purposes[g.use]} · {t('示例要求','Demo criteria')}</small>
         {start}
       </div>
     </section>
@@ -398,11 +380,11 @@ export function Calibration({ t, Choice, Popup, Empty, session }) {
         {[
           [LayersIcon, t('判定对照', 'Comparison'), t('12 份校准样本', '12 calibration cases')],
           [LockKeyhole, t('标准版本', 'Standard'), t('v3 已冻结', 'v3 frozen')],
-          [Users, t('专家盲评', 'Expert review'), short ? '8 / 8' : 18 + answered + ' / 20'],
-          [ShieldCheck, t('留出验证', 'Validation'), status],
+          [Users, t('专家盲评', 'Expert review'), short ? '8 / 8' : archive?'20 / 20':resolved + ' / 20'],
+          [ShieldCheck, g.purposes[g.use], status],
         ].map(([Icon, title, sub], i) => (
           <button
-            className={'glass caStage ' + (i === (resolved < 20 && !short ? 2 : 3) ? 'caCurrent' : '')}
+            className={'glass caStage ' + (i === (resolved < 20 && !short && !archive ? 2 : 3) ? 'caCurrent' : '')}
             key={i}
             onClick={() =>
               i === 0
@@ -583,7 +565,7 @@ export function Calibration({ t, Choice, Popup, Empty, session }) {
   const example = examples[detail]
   const heading = {
     example: t('判定依据', 'Evidence'),
-    threshold: t('验证要求', 'Requirements'),
+    threshold: t('验证依据', 'Validation evidence'),
     resolve: t('专家仲裁', 'Adjudication'),
     validate: t('验证冻结标准', 'Validate frozen standard'),
     results: t('留出验证', 'Holdout results'),
@@ -592,8 +574,8 @@ export function Calibration({ t, Choice, Popup, Empty, session }) {
   return (
     <div className="v11 cal14 caMix">
       {head}
-      {scene < 2 && context}
-      {scene >= 2 || smallSet ? (
+      {scene !== 2 && scene !== 3 && context}
+      {scene === 2 || scene === 3 || smallSet ? (
         <section className="glass blank">
           <Empty
             icon={scene === 3 ? TriangleAlert : FileSearch}
@@ -640,27 +622,13 @@ export function Calibration({ t, Choice, Popup, Empty, session }) {
               </>
             ) : (
               <>
-                <p>
-                  {t(
-                    'v3 已冻结。留出样本独立于校准样本，以下为演示用途的预设要求。',
-                    'v3 is frozen. The holdout is separate. These are example criteria.',
-                  )}
-                </p>
-                {gates.map((g, i) =>
-                  line(g, checked ? [valid, Math.round(score * 1000) / 10 + '%', high][i] : '—'),
-                )}
-                {modal === 'validate' ? (
-                  <Button
-                    className="caValidate"
-                    onClick={() => {
-                      verify(true)
-                      open('results')
-                    }}
-                  >
-                    {t('运行模拟验证', 'Simulate validation')}
-                  </Button>
-                ) : (
-                  <h3>{status}</h3>
+                <Proof g={g}/>
+                {modal === 'validate' && (
+                  <Button className="caValidate" onClick={()=>{
+                    if(archive||short||resolved!==20||checked)return
+                    verify({...validated,[g.use]:true})
+                    open('results')
+                  }}>{t('运行模拟验证','Simulate validation')}</Button>
                 )}
               </>
             )}

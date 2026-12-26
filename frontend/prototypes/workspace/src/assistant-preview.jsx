@@ -1,3 +1,4 @@
+import {Scope} from './scope'
 import React,{useEffect,useState,useRef} from 'react'
 import {Bot, Pencil, GitBranch, History, Check, ChevronRight, ArrowLeft, ArrowRight, Plus, Play, FileText, CircleCheck, Database, ScanLine, Route, MessageSquare, Activity, Info, RefreshCw, Cable, Minus, Upload, Code2, Filter} from 'lucide-react'
 
@@ -47,7 +48,9 @@ function Evidence({t,x}){
  return <div className="proofs">{list.map(([a,ok,b])=><div className="spread" key={a}><span className="inline">{ok?<CircleCheck className="green"/>:<Minus/>}{a}</span><small>{b}</small></div>)}</div>
 }
 export function Assistants({t,go,detail,hub,setHub,Choice,Popup,notify}){
- const all=hub.versions||versions,dev=hub.dev
+ const [scenario,setScene]=useState('ok')
+ const read=scenario==='read'
+ const all=(hub.versions||versions).map(v=>scenario==='gap'&&v.level===2?{...v,level:1}:v),dev=hub.dev
  const update=delta=>setHub(v=>({...v,...delta}))
  const x=(detail==='result'||detail==='trace')&&hub.fromRun&&hub.trial?hub.trial:all[hub.idx],show=all.map((v,j)=>({v,j})).filter(({v})=>dev||v.allow)
  const [popup,dialog]=useState('')
@@ -64,39 +67,46 @@ export function Assistants({t,go,detail,hub,setHub,Choice,Popup,notify}){
  const goTo=s=>go('assistants',s)
  const home=()=>goTo('')
  const role=n=>{update({dev:!!n,fromRun:null,idx:n||all[hub.idx].allow?hub.idx:all.findIndex(v=>v.allow)});dialog('');wait(false);home()}
- const choose=j=>{update({idx:j});if(innerWidth<920)requestAnimationFrame(()=>document.querySelector('.hubInfo')?.scrollIntoView())}
+ const choose=j=>{update({idx:j});if(innerWidth<=950)requestAnimationFrame(()=>document.querySelector('.hubInfo')?.scrollIntoView())}
  const start=(old=false)=>{
-  edit(old);setDraft(old?{...x}:{...blank(),v:'v1.'+(all.length+1)});verify(null);setStep(old?1:0);goTo('connect')
+  edit(old);setDraft(old?{...(hub.versions||versions)[hub.idx]}:{...blank(),v:'v1.'+(all.length+1)});verify(null);setStep(old?1:0);goTo('connect')
  }
- const openTrace=(n=2)=>{update({focus:n,...(detail==='result'?{}:{fromRun:null})});goTo('trace')}
- const run=()=>{update({trial:{...x},fromRun:null,runQuery:'',runStatus:0,runVersion:'all',runPages:{},runExpanded:{}});goTo('result')}
- const accessible=x.kind===3?t('仅可复查','Review only'):x.allow?t('可试跑','Ready'):t('仅开发者','Private')
- const launch=<Btn cls="dark trial" onClick={run}>{x.kind===3?<History/>:<Play/>}{x.kind===3?t('复查已有回答','Review answer'):t('先试一道题','Try one case')}</Btn>
- const renderTop=<div className="spread rolebar"><div className="inline"><small>{t('预览视角','Preview as')}</small><Tab label={t('预览视角','Role')} items={[t('业务人员','Business'),t('开发者','Developer')]} value={+dev} set={role}/></div><Sim t={t}/></div>
+ const openTrace=(n=2)=>{update({focus:n,previousDetail:detail,...(detail==='result'?{}:{fromRun:null})});goTo('trace')}
+ const run=()=>{if(read&&x.kind<2)return;update({trial:{...x},fromRun:null,runQuery:'',runStatus:0,runVersion:'all',runPages:{},runExpanded:{}});goTo('result')}
+ const accessible=read&&x.kind<2?t('无试跑权限','No run access'):x.kind>=2?t('仅可复查','Review only'):x.allow?t('可试跑','Ready'):t('仅开发者','Private')
+ const launch=read&&x.kind<2?<Btn cls="trial" disabled={true}>{t("无试跑权限","No run access")}</Btn>:<Btn cls="dark trial" onClick={run}>{x.kind>=2?<History/>:<Play/>}{x.kind>=2?t('复查已有回答','Review answer'):t('先试一道题','Try one case')}</Btn>
+ const controls=<div className="inline"><Sim t={t}/><Choice label={t('模拟状态','Preview')} items={[['ok',t('正常示例','Ready')],['gap',t('缺少重排记录','Rerank missing')],['read',t('无试跑权限','No run access')],['empty',t('暂无版本','No versions')],['error',t('读取失败','Load failure')]]} value={scenario} onChange={setScene} modal={false}/></div>
+ const renderTop=<div className="spread rolebar"><div className="inline"><small>{t('预览视角','Preview as')}</small><Tab label={t('预览视角','Role')} items={[t('业务人员','Business'),t('开发者','Developer')]} value={+dev} set={role}/></div>{!detail?controls:<Sim t={t}/>}</div>
  const q=t('这组收入指集团还是母公司？','Is this revenue for the group or the parent company?')
  const bad=t('这组收入仅包含母公司收入。','The figures cover only the parent company.')
  const ref=t('合并营业收入包含子公司的对外收入。','Consolidated revenue includes external sales by subsidiaries.')
  const from=t('年度财报问答 · v3','Annual report Q&A · v3')
  const note=tracked?(partial?t('第 42 页在检索和生成之间丢失。缺少重排记录，无法判定具体步骤。','Page 42 disappeared between retrieval and generation. The exact step is unknown.'):t('第 42 页已被检索到，重排后未保留。具体原因仍需验证。','Retrieval found p.42. Reranking dropped it. The cause still needs verification.')):t('未提供执行记录，不能推断内部出错环节。','The internal cause cannot be inferred without execution records.')
- const versionStatus=v=><Tag tone={v.kind===3?'warm':v.allow?'ok':''}>{v.kind===3?t('仅可复查','Review only'):v.allow?t('可试跑','Ready'):t('仅开发者','Private')}</Tag>
+ const versionStatus=v=><Tag tone={v.kind>=2||read?'warm':v.allow?'ok':''}>{v.kind>=2?t('仅可复查','Review only'):read?t('无试跑权限','No run access'):v.allow?t('可试跑','Ready'):t('仅开发者','Private')}</Tag>
  function cards(){
+ if(scenario==='empty'||scenario==='error')return <div className="glass area none6">
+  <Bot/><h2>{scenario==='empty'?t('暂无助手版本','No versions yet'):t('版本读取失败','Unable to load versions')}</h2>
+  <p>{scenario==='empty'?t('可先检查已有回答，或恢复本地示例。','Check a saved answer or restore the sample.'):t('已保留当前选择，请重试。','Your selection is preserved. Try again.')}</p>
+  <div className="inline">{scenario==='empty'&&<Btn onClick={()=>dialog('offline')}>{t('检查已有回答','Check an answer')}</Btn>}<Btn cls="dark recover6" onClick={()=>setScene('ok')}>{scenario==='empty'?t('恢复示例','Restore sample'):t('重试','Retry')}</Btn></div>
+ </div>
  return <>
   <Title name={dev?t('助手管理','Manage agents'):t('评测助手','Evaluate an agent')} desc={dev?t('核对每个版本能返回的证据，再决定是否开放试跑。','Verify returned evidence before sharing a version.'):t('选择助手版本，先用一道题检查回答和依据。','Choose a version and check one answer against its source.')}>
   {dev?<Btn cls="dark add" onClick={()=>start()}><Plus/>{t('接入助手','Connect agent')}</Btn>:<><Btn onClick={()=>dialog('access')}><Plus/>{t('申请接入','Request access')}</Btn><Btn cls="dark" onClick={()=>dialog('offline')}><FileText/>{t('检查已有回答','Check an answer')}</Btn></>}
   </Title>
+  {read&&<div className="read6" role="status"><Info/>{t('当前只能复查已有记录。试跑需项目管理员授权。','Review existing records only. An admin must grant run access.')}</div>}
   <div className="spread group"><div className="inline"><Bot/><h2>{title}</h2><Tag>{show.length} {t('个版本','versions')}</Tag></div>
   {dev?<small>{t('接入验证不代表回答正确','A verified connection does not imply quality.')}</small>:<Link click={()=>go('sets','annual')}>{from}</Link>}</div>
   <div className="deck">{show.map(({v,j})=><button key={v.v} aria-pressed={hub.idx===j} className="glass version" onClick={()=>choose(j)}>
-   <span className="spread"><span className="inline"><span className="stamp">{v.kind===3?<History/>:<GitBranch/>}</span><b>{v.v}</b></span>{versionStatus(v)}</span>
+   <span className="spread"><span className="inline"><span className="stamp">{v.kind>=2?<History/>:<GitBranch/>}</span><b>{v.v}</b></span>{versionStatus(v)}</span>
    <strong>{t(...v.label)}</strong>
    <small>{dev?sources[v.kind]+' · '+levels[v.level]:([t('优先引用支持答案的段落。','Prioritises supporting passages.'),t('用于比较新版的参考版本。','Reference version for comparisons.'),t('可重新评判历史回答，不发起调用。','Review previous answers without a new call.')][j]||t('本次模拟接入的助手版本。','Version added in this demo.'))}</small>
    <span className="spread vfoot"><small>{j===1?t('当前使用版','Current'):j===2?t('历史记录','Historical'):t('待验证新版','Candidate')}</small><span className="inline">{hub.idx===j?<><Check/>{t('当前查看','Selected')}</>:t('查看版本','Select')}</span></span>
   </button>)}</div>
-  <div className="panels hubInfo" key={x.v}>
+  <div className="panels hubInfo pickInfo6" key={x.v}>
    <section className="glass area"><div className="spread"><h2>{label(x)}</h2><Link click={()=>goTo('detail')}>{dev?t('接入详情','Connection'):t('查看详情','Details')}</Link></div>
    {tracked?<><Flow t={t} level={x.level} open={openTrace}/><Note>{note}</Note></>:<><Facts rows={[[t('来源','Source'),sources[x.kind]],[t('可用材料','Available'),levels[x.level]]]}/><Note>{note}</Note></>}
    <div className="spread foot"><small>{tracked?t('最近试跑 · FIN-04 · 模拟','Last trial · FIN-04 · Demo'):q}</small>{dev?<Btn cls="dark edit" onClick={()=>start(true)}><Pencil/>{t('编辑接入','Edit connection')}</Btn>:launch}</div></section>
-   <section className="glass area"><div className="spread"><h2>{t('可以评测什么','Evaluation scope')}</h2>{tracked&&<Link click={()=>openTrace()}>{t('查看执行过程','Open trace')}</Link>}</div><Evidence t={t} x={x}/></section>
+   <Scope ctx={{t,x,dev,read,sources,openTrace,Popup}}/>
   </div>
  </>
  }
@@ -105,7 +115,7 @@ export function Assistants({t,go,detail,hub,setHub,Choice,Popup,notify}){
  const result=detail==='result'
  return <>
   <Back click={()=>result&&hub.fromRun?go('runs'):home()}>{result&&hub.fromRun?t('返回评测运行','Back to runs'):t('返回助手总览','Back to agents')}</Back>
-  <Title name={result?(x.kind===3?t('历史回答复查','Historical answer'):t('单题试跑结果','Trial result')):title+' · '+x.v} desc={label(x)+'　/　'+sources[x.kind]}>
+  <Title name={result?(x.kind>=2?t('历史回答复查','Historical answer'):t('单题试跑结果','Trial result')):title+' · '+x.v} desc={label(x)+'　/　'+sources[x.kind]}>
    {result?<Btn onClick={()=>go('runs')}><Activity/>{t('查看评测运行','View runs')}</Btn>:<>{dev&&<Btn onClick={()=>start(true)}><Pencil/>{t('编辑接入','Edit connection')}</Btn>}{launch}</>}
   </Title>
   <div className="panels">
@@ -131,7 +141,7 @@ export function Assistants({t,go,detail,hub,setHub,Choice,Popup,notify}){
  const value=(v)=>v??t('未知','Unknown')
  const items=[[t('端到端耗时','End-to-end'),'2.55 s'],[t('模型用量','Usage'),x.meter?'2,620 tokens':value()],[t('模型费用估算','Model estimate'),x.meter?'¥0.034':value()],[t('记录覆盖','Coverage'),partial?'4 / 5':'5 / 5']]
  return <>
-  <Back click={()=>goTo('result')}>{t('返回单题结果','Back to result')}</Back>
+  <Back click={()=>goTo(hub.previousDetail||'')}>{hub.previousDetail==='result'?t('返回单题结果','Back to result'):t('返回助手','Back to agent')}</Back>
   <Title name={t('执行过程','Execution trace')} desc={x.v+'　/　FIN-04　/　'+t('合成串行样例','Synthetic serial run')}><Tag tone={partial?'warm':''}>{partial?t('记录不完整','Partial'):t('完整示例','Complete sample')}</Tag></Title>
   <div className="stats">{items.map(([a,b])=><div key={a} className="glass"><small>{a}</small><b>{b}</b></div>)}</div>
   <div className="panels">
@@ -156,7 +166,7 @@ export function Assistants({t,go,detail,hub,setHub,Choice,Popup,notify}){
  }
  function wizard(){
  const patch=p=>{setDraft(v=>({...v,...p}));verify(null)}
- const offline=draft.kind===3,canTrace=draft.level===2||draft.level===1
+ const offline=draft.kind>=2,canTrace=draft.level===2||draft.level===1
  const methods=[[Cable,t('直接发送题目，核对返回的回答和引用。','Send cases to a deployed assistant.')],[Code2,t('由助手侧采集模型、工具和检索事件，支持内网回传。','Collect model, tool and retrieval events inside your network.')],[Route,t('用已有观测系统中的事件还原同一次运行。','Link existing events to the same execution.')],[Upload,t('读取已完成的会话，保留原版本与时间。','Review recorded sessions without a new call.')]]
  const guide=[t('选择来源','Source'),t('配置数据','Data'),t('验证与开放','Verify')]
  const validation=()=>{
@@ -164,7 +174,7 @@ export function Assistants({t,go,detail,hub,setHub,Choice,Popup,notify}){
  const next=()=>{
   if(step<2){setStep(step+1);window.scrollTo(0,0);return}
   if(!verified)return
-  const list=[...all],j=editing?hub.idx:list.length
+  const list=[...(hub.versions||versions)],j=editing?hub.idx:list.length
   list[j]={...draft,v:draft.v.trim()};update({idx:j,versions:list});home()
   notify(t('已保存模拟配置，刷新后清空。','Demo saved until reload.'))
  }

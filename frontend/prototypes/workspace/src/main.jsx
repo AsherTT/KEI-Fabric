@@ -1,3 +1,4 @@
+import {useOverview, OverviewDemo, RunSummary, InspectRate} from './overview-review'
 import { ProjectSettings, useDemoSettings } from './settings'
 import { Calibration, useCalibrationSession } from './calibration'
 import { Retest } from './retest'
@@ -337,9 +338,10 @@ function Metric({ n, label, tone, click }) {
     </button>
   )
 }
-function Trend({ score }) {
-  const [range, setRange] = state('12'),
-    [focus, setFocus] = state(null)
+function Trend({ score, context }) {
+  const [local,setLocal]=state('12')
+  const range=context?.range??local,setRange=context?.setRange??setLocal
+  const [focus, setFocus] = state(null)
   const series = [80, 81.4, 82.2, 83.4, 82.8, 83.9, 85, 84.4, 85.6, 86, 85.8, score].slice(-Number(range))
   const pt = series.map((v, i) => [(i * 620) / (series.length - 1), 124 - (v - 76) * 7.4])
   const path = pt
@@ -364,7 +366,8 @@ function Trend({ score }) {
   return (
     <div className="trend">
       <div className="row">
-        <h3>{t('通过率趋势', 'Pass rate')}</h3>
+        <h3>{context?t('全部题目通过率','Overall pass rate'):t('通过率趋势','Pass rate')}</h3>
+        {context&&<InspectRate ctx={context}/>}
         <div role="group" className="trendRange liquidSwitch" ref={slider} aria-label={t('统计范围', 'Period')}>
           {['6', '12'].map((v) => (
             <button key={v} aria-pressed={range === v} onClick={() => {
@@ -443,8 +446,8 @@ function Trend({ score }) {
 function App() {
   const settingsDemo = useDemoSettings()
   const calibrationSession = useCalibrationSession()
-  const [retests,addRetests]=state([{code:'FIN-025', candidate:0}])
-  const [retestIndex,activateRetest]=state(0)
+  const [retests,addRetests]=state([{code:'FIN-025', candidate:0},{code:'FIN-026',candidate:1}])
+  const [retestIndex,activateRetest]=state(new URLSearchParams(location.search).get('build')==='D'?1:0)
   const [retestDecisions,saveRetest]=state({})
   const [records,setRecords]=state({})
   const [large,setLarge]=state(params.get('batch')==='120' && routes()[0]==='review')
@@ -472,6 +475,10 @@ function App() {
   const [trials, run] = state([]),
     [extra, extend] = state([])
   const [scenarioDrafts, saveScenarios] = state({})
+  const setListReturn = React.useRef(null)
+  useEffect(() => {
+    if (page !== 'sets' || pid !== 'fin') setListReturn.current = null
+  }, [page, pid])
   const [annualDraft, setAnnualDraft] = state([])
   const [checks, setChecks] = state([])
   const [draft, setDraft] = state(null)
@@ -795,9 +802,11 @@ function App() {
       </div>
     </>
   )
+  const overviewContext=useOverview({t,page,pid,Choice,Popup,go,review,counts:runs[0]||[0,0,0]})
   const overview = (
     <>
       <section className="hero">
+        <OverviewDemo ctx={overviewContext}/>
         <div>
           <h1>{projectName}</h1>
           <div className="actions">
@@ -810,18 +819,18 @@ function App() {
       </section>
       <div className="dashboard">
         <div className="column">
-          <section className="glass summary">
+          <section className="glass summary overview1">
             <div className="row latestRun">
               <h2>{t('最新评测', 'Latest evaluation')}</h2>
               <span className="pill">{version(0)}</span>
-              <small>{dataset()} · v3</small>
+              <small>FIN-024 · {dataset()} · v3</small>
               <div className="entryActions11">
-                <button className="link" onClick={() => go('analysis', 'report')}>{t('评测报告', 'Report')} <ArrowRight /></button>
-                <button className="link compareHome" onClick={() => go('analysis', 'compare')}><GitCompareArrows/>{t('版本比较','Compare versions')}</button>
+                <button className="link" onClick={() => overviewContext.leave(0,()=>go('analysis','report'))}>{t('评测报告', 'Report')} <ArrowRight /></button>
+                <button className="link compareHome" onClick={() => overviewContext.leave(0,()=>go('analysis','compare'))}><GitCompareArrows/>{t('版本比较','Compare versions')}</button>
               </div>
             </div>
-            {stats}
-            <Trend score={score} />
+            <RunSummary ctx={overviewContext} Metric={Metric}/>
+            <Trend score={score} context={overviewContext}/>
           </section>
           <section className="glass recent">
             <div className="row">
@@ -862,20 +871,20 @@ function App() {
           </button>
           <div className="row pendingTitle">
             <h2>{t('待人工复核', 'Pending reviews')}</h2>
-            <button className="pill" onClick={() => review()}>{t('全部 ' + todo.length + ' 题', 'All ' + todo.length)} <ChevronRight /></button>
+            <button className="pill" onClick={() => overviewContext.visit(3)}>{t('全部 ' + todo.length + ' 题', 'All ' + todo.length)} <ChevronRight /></button>
           </div>
           {resumeCase ? (
             <>
               <div className="pendingList">
                 {todo.slice(0, 4).map((c) => (
-                  <button key={c.id} className="caseLine" onClick={() => review('', c.id)}>
+                  <button key={c.id} className="caseLine" onClick={() => overviewContext.leave(3,()=>review('',c.id))}>
                     <span>{c.id}</span>
                     <strong>{c.title}</strong>
                     <ChevronRight />
                   </button>
                 ))}
               </div>
-              <Button onClick={() => review('', resumeCase.id)}>
+              <Button onClick={() => overviewContext.leave(3,()=>review('',resumeCase.id))}>
                 {t('继续复核 ', 'Resume review · ')}{resumeCase.id} <ArrowRight />
               </Button>
             </>
@@ -1105,10 +1114,10 @@ function App() {
   )
 
   const setPage = finance && detail === 'annual' ? (
-    <SetDetail t={t} name={setName} cases={pool} back={() => go('sets')} run={() => newRun()}
+    <SetDetail Choice={Choice} t={t} name={setName} cases={pool} back={() => go('sets')} run={() => newRun()}
       draft={annualDraft} setDraft={setAnnualDraft} Popup={Popup} busy={busy} notify={notify} />
   ) : finance ? (
-    <SetLibrary t={t} Choice={Choice} Popup={Popup} open={() => go('sets', 'annual')}
+    <SetLibrary listReturn={setListReturn} t={t} Choice={Choice} Popup={Popup} open={() => go('sets', 'annual')}
       run={() => newRun()} busy={busy} />
   ) : (
     <>
@@ -1217,8 +1226,19 @@ function App() {
       </div>
     </>
   )
+  useEffect(()=>{
+    if(!hub.fromBoard)return
+    if(page==='runs'&&!detail){
+      const {y,id}=hub.fromBoard
+      requestAnimationFrame(()=>{
+        window.scrollTo(0,y)
+        document.querySelector('[data-run="'+id+'"] button')?.focus({preventScroll:true})
+      })
+      setHub(h=>({...h,fromBoard:null}))
+    }else if(!['analysis','review','runs'].includes(page))setHub(h=>({...h,fromBoard:null}))
+  },[page,detail])
   const runsPage = (
-    <RunBoard t={t} go={go} Choice={Choice} hub={hub} setHub={setHub} Popup={Popup} checks={checks}
+    <RunBoard t={t} review={review} go={go} Choice={Choice} hub={hub} setHub={setHub} Popup={Popup} checks={checks}
       trials={trials} busy={busy} runs={runs} create={() => newRun()} version={version}
       checkLabel={checkLabel} openHistory={(kind, index) => { select(index); show(kind) }} />
   )
@@ -1386,7 +1406,7 @@ function App() {
     if (finance && trial) return <Trial t={t} Choice={Choice} Popup={Popup} />
     if (finance && creating) {
       return (
-        <NewEvaluation t={t} fromSet={returnTo[0] === 'sets'} initial={draft} Choice={Choice} cases={cases} version={version}
+        <NewEvaluation config={settingsDemo.saved} t={t} fromSet={returnTo[0] === 'sets'} initial={draft} Choice={Choice} cases={cases} version={version}
           busy={busy} submit={submitCheck} simulate={start}
           back={() => go(...returnTo)} backLabel={returnTo[0] === 'runs' && returnTo[1] ? t('检查结果', 'Check results') : navTitle(returnTo[0])} />
       )
@@ -1784,6 +1804,9 @@ function App() {
             </button>
           </div>
         </header>
+        {hub.fromBoard&&trial&&<button className="back1 trialBack7" onClick={()=>go('runs')}><ArrowLeft/>{t('返回评测运行','Back to runs')}</button>}
+        {hub.fromBoard&&['analysis','review'].includes(page)&&<button className="back1 boardBack" onClick={()=>go('runs')}><ArrowLeft/>{t('返回评测运行','Back to runs')} · {hub.fromBoard.id}</button>}
+        {overviewContext.away&&<button className="back1" onClick={()=>go('overview')}><ArrowLeft/>{t('返回项目总览','Back to overview')} · FIN-024</button>}
         <div className="view" key={page + pid}>
           {stage()}
         </div>

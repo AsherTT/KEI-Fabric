@@ -1,3 +1,4 @@
+import {ReviewNote,Plan} from './review-note'
 // P10 · execution path, evidence and timing for the selected report case.
 import React, { useState, useRef } from 'react'
 import { Button } from './button'
@@ -843,44 +844,6 @@ function Details({ d }) {
     </section>
   )
 }
-function Brief({ d }) {
-  const { t, known, ok } = d
-  const items = [
-    [known ? t('已证实', 'Confirmed') : t('可确认', 'Observed'), d.finding, ok ? 'ok' : 'bad'],
-    [
-      ok ? t('适用范围', 'Scope') : known ? t('待验证', 'Unverified') : t('缺少证据', 'Missing'),
-      d.unknown,
-      ok ? 'base' : 'missing',
-    ],
-    [
-      ok ? t('下一步', 'Next step') : known ? t('复验建议', 'Verify') : t('需要补采', 'Collect'),
-      d.next,
-      'base',
-    ],
-  ]
-  return (
-    <section className="glass dxPanel mixBrief">
-      <div className="dxRow">
-        <h3>
-          <Sparkles />
-          {t('AI 辅助诊断', 'AI diagnosis')}
-        </h3>
-        <button className="dxLink" onClick={() => d.open('ai')}>
-          {t('查看依据', 'Inspect')}
-          <ChevronRight />
-        </button>
-      </div>
-      <div className="mixNotes">
-        {items.map(([name, text, tone], i) => (
-          <div key={i} className={tone}>
-            <b>{name}</b>
-            <p>{text}</p>
-          </div>
-        ))}
-      </div>
-    </section>
-  )
-}
 function Main({ d }) {
   const { t, view, switchView, known, open } = d
   const bars = [
@@ -963,7 +926,7 @@ function Main({ d }) {
       {view === 0 && (
         <div className="dxGrid mixUnder dxIn">
           <Details d={d} />
-          <Brief d={d} />
+          <ReviewNote d={d}/>
         </div>
       )}
     </>
@@ -971,12 +934,26 @@ function Main({ d }) {
 }
 function Session({ r, t, Choice, Popup, go, Empty }) {
   const data = facts(t, r)
+  const [plan,preview]=useState(null)
+  const prior=useRef(null)
+  function inspect(kind,step){
+    prior.current={selected,compare}
+    preview(null)
+    open(kind,step)
+  }
   const [view, viewTo] = useState(0),
     [compare, setCompare] = useState(0),
     [selected, select] = useState(data.known ? 4 : 5),
     [dialog, show] = useState(''),
     [scene, changeScene] = useState(0)
-  const close = () => show('')
+  const close = () => {
+    show('')
+    if(prior.current){
+      select(prior.current.selected)
+      setCompare(prior.current.compare)
+      prior.current=null
+    }
+  }
   const open = (kind, i) => {
     if (i !== undefined) {
       select(i)
@@ -997,7 +974,7 @@ function Session({ r, t, Choice, Popup, go, Empty }) {
     if (id !== r.id) go('analysis', 'diagnosis/' + id)
   }
   const d = {
-    ...data,
+    ...data,plan,preview,inspect,
     view,
     switchView,
     compare,
@@ -1035,6 +1012,7 @@ function Session({ r, t, Choice, Popup, go, Empty }) {
       ) : (
         <Main d={d} />
       )}
+      {plan!==null && <Plan d={d} Seg={Seg}/>}
       {dialog && <Inspector d={d} />}
     </div>
   )

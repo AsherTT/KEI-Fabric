@@ -7,15 +7,36 @@ import { Pagination, PaginationContent, PaginationItem, PaginationLink, Paginati
 
 const pageSize = 6
 
-export function SetLibrary({ t, Choice, Popup, open, run, busy }) {
-  const [page, setPage] = useState(1)
-  const [query, search] = useState('')
-  const [status, setStatus] = useState(0)
+export function SetLibrary({ listReturn, t, Choice, Popup, open, run, busy }) {
+  const [previousList, remember] = useState(listReturn.current)
+  const [page, setPage] = useState(previousList?.page ?? 1)
+  const [query, search] = useState(previousList?.query ?? '')
+  const [status, setStatus] = useState(previousList?.status ?? 0)
   const slider = useLiquidSwitch(status)
-  const [topic, setTopic] = useState('all')
-  const [order, sort] = useState('recent')
+  const [topic, setTopic] = useState(previousList?.topic ?? 'all')
+  const [order, sort] = useState(previousList?.order ?? 'recent')
   const [preview, show] = useState(null)
   const grid = useRef(null)
+  function visit() {
+    listReturn.current = {page, query, status, topic, order, y: window.scrollY}
+    open()
+  }
+  function forget() {
+    listReturn.current = null
+    remember(null)
+  }
+  React.useEffect(() => {
+    if (!previousList) return
+    const id = requestAnimationFrame(() => {
+      const card = grid.current?.querySelector('.last3')?.closest('article')
+      if (!card) return
+      window.scrollTo(0, previousList.y)
+      card.querySelector('h2 button')?.focus({preventScroll: true})
+      const rect = card.getBoundingClientRect()
+      if (rect.bottom < 0 || rect.top > innerHeight) card.scrollIntoView({block:'nearest'})
+    })
+    return () => cancelAnimationFrame(id)
+  }, [previousList])
   const themes = [t('财务问答','Financial Q&A'), t('数值核验','Numbers'), t('证据核验','Evidence'), t('表格理解','Tables')]
   const tones = [
     [BookOpenCheck, '#dce5f8', '#4b6096'],
@@ -47,9 +68,10 @@ export function SetLibrary({ t, Choice, Popup, open, run, busy }) {
   if (order === 'size') rows.sort((a,b) => b.count - a.count)
   const pages = Math.ceil(rows.length / pageSize)
   const start = (page - 1) * pageSize
-  const change = setter => value => { setter(value); setPage(1) }
+  const change = setter => value => { forget(); setter(value); setPage(1) }
   function turn(next) {
     if (next === page) return
+    forget()
     setPage(next)
     grid.current.focus({ preventScroll: true })
     if (grid.current.getBoundingClientRect().top < 0) grid.current.scrollIntoView({ block: 'start' })
@@ -80,7 +102,7 @@ export function SetLibrary({ t, Choice, Popup, open, run, busy }) {
     <div className="setGrid" role="group" tabIndex={-1} ref={grid} aria-label={t('评测集列表','Test sets')}>
       {rows.slice(start,start + pageSize).map(s => {
         const [Icon, tint, hue] = tones[s.id % tones.length]
-        const detail = () => s.id === 0 ? open() : show(s)
+        const detail = () => s.id === 0 ? visit() : show(s)
         return <article key={s.id} className="glass setCard" style={{ '--tint': tint, '--hue': hue }}>
           <div className="setTop">
             <span className="setStamp"><Icon /></span>{themes[s.category]}
@@ -91,7 +113,7 @@ export function SetLibrary({ t, Choice, Popup, open, run, busy }) {
           <div className="setCounts"><span><b>{s.count}</b> {t('题','cases')}</span>
             <span>{s.version || t('未发布','Unpublished')}</span>
             <span>{s.last ? t('最近运行 ','Last run ') + s.last : t('尚未运行','No runs')}</span></div>
-          <div className="setBottom"><small>{s.date}{t(' 更新','')}</small>
+          <div className="setBottom"><small>{previousList && s.id === 0 && <strong className="last3">{t('刚刚查看','Just viewed')}</strong>}{s.date}{t(' 更新','')}</small>
             <button className="link" disabled={s.id === 0 && busy} onClick={() => s.id === 0 ? run() : show(s)}>
               {s.version ? t('用于评测','Evaluate') : t('继续编辑','Edit draft')}<ChevronRight /></button>
           </div>
@@ -99,7 +121,7 @@ export function SetLibrary({ t, Choice, Popup, open, run, busy }) {
       })}
     </div>
     {!rows.length ? <div className="glass blank"><h2>{t('未找到评测集','No matching sets')}</h2>
-      <Button onClick={() => { search(''); setTopic('all'); setStatus(0) }}>{t('清除筛选','Clear filters')}</Button></div> :
+      <Button onClick={() => { forget(); search(''); setTopic('all'); setStatus(0); setPage(1) }}>{t('清除筛选','Clear filters')}</Button></div> :
       <div className="setFooter">
         <small role="status">{start+1}–{Math.min(start+pageSize,rows.length)} / {rows.length} {t('个评测集','sets')}</small>
         {pages > 1 && <Pagination aria-label={t('评测集分页','Test set pages')}>
@@ -114,7 +136,7 @@ export function SetLibrary({ t, Choice, Popup, open, run, busy }) {
       </div>}
     {preview && <Popup title={preview.name} close={() => show(null)}>
       {preview.description && <p>{preview.description}</p>}
-      {preview.id === 0 ? <Button onClick={open}>{t('查看题目','View cases')}</Button> : <p>{more}</p>}
+      {preview.id === 0 ? <Button onClick={visit}>{t('查看题目','View cases')}</Button> : <p>{more}</p>}
     </Popup>}
   </section>
 }

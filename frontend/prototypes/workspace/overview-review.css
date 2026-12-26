@@ -1,0 +1,38 @@
+.explain1,.issue1,.explanation1 button,.issue1 button,.back1{display:flex;align-items:center;gap:8px}
+.try1{position:absolute;right:16px;bottom:16px;flex-wrap:wrap}
+.try1 .pick{font-size:var(--label-size);padding:8px 16px;min-height:40px;width:auto;border-radius:24px;background:#fcfbfaf5}
+.overview1 .latestRun{gap:8px}
+.overview1 .latestRun small{font-size:var(--sm)}
+.overview1 .metrics{padding-bottom:8px}
+.issue1{background:#e0e4f076;border-radius:16px;padding:8px 16px;justify-content:space-between;font-size:var(--label-size);color:var(--sub)}
+.explain1,.back1,.issue1 button{color:var(--indigo);font-size:var(--label-size);font-weight:650;min-height:32px;flex-shrink:0}
+.overview1 .explain1:hover,.back1:hover{text-decoration:underline}
+.overview1 .trend{padding-top:8px}
+.overview1 .trend>.row{flex-wrap:wrap;gap:8px}
+.overview1 .trendRange{margin-left:auto}
+.overview1 .explain1{padding:0 8px;border-radius:16px;background:#e0e4f076}
+.overview1 .issue1{justify-content:flex-start;flex-wrap:wrap;gap:16px;padding:16px}
+.overview1 .issue1 small{display:block}
+.issue1 button{margin-left:auto}
+.back1{margin:8px 0}
+.explanation1{display:grid;gap:16px}
+.explanation1>div{display:flex;align-items:center;gap:16px;padding:16px;border-radius:16px;background:#30323a08;flex-wrap:wrap}
+.explanation1>div:first-of-type{background:#e0e4f0;color:#35426d}
+.explanation1>div b{margin-right:auto}
+.explanation1 strong{font-size:var(--lead-size)}
+.explanation1 button{justify-self:end;background:var(--ink);border-radius:24px;padding:8px 16px;color:white}
+@media(max-width:960px){
+ .hero:has(.try1){height:auto;min-height:184px;padding-bottom:56px}
+ .try1{bottom:8px;left:16px;right:auto}
+}
+@media(max-width:680px){
+ .hero:has(.try1){padding-top:8px}
+ .try1{left:0}
+ .dashboard .overview1 .chartwrap{padding-right:16px}
+ .try1 .pick{font-size:var(--sm)}
+ .overview1 .explain1{font-size:var(--sm);gap:4px}
+ .overview1 .trend>.row:has(.explain1) .trendRange{order:1}
+ .overview1 .explain1{order:2}
+ .explanation1>div{gap:8px}
+ .explanation1>div b{flex-basis:100%}
+}

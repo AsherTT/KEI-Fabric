@@ -16,6 +16,8 @@ export default defineConfig({
     channel: 'msedge',
     locale: 'zh-CN',
     viewport: { width: 1440, height: 900 },
+    screenshot: 'only-on-failure',
+    video: 'off',
     trace: 'retain-on-failure',
   },
   webServer: {

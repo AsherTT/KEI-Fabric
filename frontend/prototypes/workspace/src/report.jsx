@@ -39,6 +39,8 @@ import {
 } from 'lucide-react'
 
 const param = new URLSearchParams(location.search)
+// Filters 1–3 are outcomes, 4 selects regressions, 5 selects decided cases.
+const matchesStatus = (r, i) => !i || (i === 5 && r.status !== 'wait') || (i === 4 && r.reg) || kinds[i - 1] === r.status
 const kinds = ['pass', 'fail', 'wait']
 const symbols = [CircleCheck, CircleX, Clock3]
 const pct = (n, total = 120) => ((n * 100) / total).toFixed(1) + '%'
@@ -199,10 +201,12 @@ function Badge({ d, r }) {
   )
 }
 function Summary({ d }) {
-  const { t, groups, rows, count, selected, inspect, list } = d
+  const { t, groups, rows, count, inspect, list, basis } = d
+  const cases=basis.decided?basis.done:rows
+  const figure={...d,rows:cases,count:tally(cases),list:(i,g)=>list(!i&&basis.decided?5:i,g)}
   return (
     <div className="nOverview">
-      <Visual d={d} Seg={Seg} />
+      <Visual d={figure} Seg={Seg} />
       <section className="glass nPanel nPriority">
         <div className="nRow">
           <h2>{t('优先核对', 'Priority checks')}</h2>
@@ -227,6 +231,7 @@ function Summary({ d }) {
                   <small>{r.id}</small>
                 </b>
                 <span>{r.note}</span>
+                {r.id==='FIN-32'&&<small className="gap9">{t('缺重排和生成回执 · 仍计未通过','Trace incomplete · Counted as failed')}</small>}
               </span>
               <ChevronRight />
             </button>
@@ -241,17 +246,17 @@ function Summary({ d }) {
       <section className="glass nPanel nBreakdown">
         <div className="nRow">
           <h2>{t('各类题目表现', 'Results by topic')}</h2>
-          <button className="nLink" onClick={() => list(0)}>
-            {t('查看全部 120 题', 'All 120 cases')}
+          <button className="nLink allCases9" onClick={() => figure.list(0)}>
+            {basis.decided?t('查看已判 '+cases.length+' 题',cases.length+' decided cases'):t('查看全部 120 题', 'All 120 cases')}
             <ArrowRight />
           </button>
         </div>
         <div className="nGroups">
           {groups.map((g, j) => {
-            const set = rows.filter((r) => r.group === j),
+            const set = cases.filter((r) => r.group === j),
               ct = tally(set)
             return (
-              <button key={j} onClick={() => list(0, j)}>
+              <button key={j} onClick={() => figure.list(0, j)}>
                 <b>
                   {g}
                   <ChevronRight />
@@ -263,7 +268,7 @@ function Summary({ d }) {
                   )}
                 </div>
                 <small>
-                  {ct[0]} / {set.length} {t('通过', 'passed')} · {ct[1]} {t('未通过', 'failed')}
+                  {ct[0]} / {set.length} {t('通过', 'passed')} · {ct[1]} {t('未通过', 'failed')}{!basis.decided&&<> · {ct[2]} {t('待复核','pending')}</>}
                 </small>
               </button>
             )
@@ -449,23 +454,28 @@ function Results({ d }) {
   }
   return (
     <div className="nLedger">
+      {filter===5&&<div className="basisFilter9">
+       <b>{t('仅已判题目','Decided cases only')} · {d.basis.done.length} / {d.rows.length}</b>
+       <button className="nLink" onClick={()=>{apply(0);flip()}}>{t('包括待复核','Include pending')}<ChevronRight/></button>
+      </div>}
       <div className="nRow tools9">
         <div className="nList nTool9">
           <div className="nListTools">
             <Seg
               label={t('题目结果', 'Status')}
               items={[
-                t('全部', 'All') + ' 120',
+                filter===5?t('已判 ','Decided ')+d.basis.done.length:t('全部', 'All') + ' 120',
                 ...labels.map((x, i) => x + ' ' + count[i]),
                 t('退步 2', 'Regressed 2'),
               ].map((text, i) => (
                 <>
                   <span className="full9">{text}</span>
-                  <span className="mini9">{[t('全部', 'All'), ...labels, t('退步', 'Regressed')][i]}</span>
+                  <span className="mini9">{[filter===5?t('已判','Decided'):t('全部', 'All'), ...labels, t('退步', 'Regressed')][i]}</span>
                 </>
               ))}
-              value={filter}
+              value={filter===5?0:filter}
               set={(i) => {
+                if (filter === 5 && i === 0) return
                 apply(i)
                 flip(0)
               }}
@@ -753,7 +763,8 @@ function InfoPanel({ d }) {
         {[
           [t('评测集', 'Test set'), t('年度财报问答 v3', 'Annual report Q&A v3')],
           [t('资料', 'Source'), t('2024 年度报告', 'Annual report 2024')],
-          [t('通过率', 'Pass rate'), count[0] + ' / 120 = ' + pct(count[0])],
+          [t('全部题通过率', 'All cases'), count[0] + ' / 120 = ' + pct(count[0])],
+          [t('已判题通过率','Decided cases'),count[0]+' / '+d.basis.done.length+' = '+pct(count[0],d.basis.done.length)],
           [t('基线', 'Baseline'), 'FIN-022 · 96 / 120'],
           [t('运行耗时', 'Run time'), '154 s'],
           [t('估算费用', 'Estimated cost'), '¥12.80'],
@@ -766,8 +777,8 @@ function InfoPanel({ d }) {
       </dl>
       <p>
         {t(
-          '通过率以全部 120 题为分母，待复核题不计入通过数。2 道退步题已包含在未通过题中。',
-          'The rate uses all 120 cases. Pending cases are not passes. The two regressions are included in failures.',
+          '默认统计全部 120 题。仅看已判时排除待复核题，未通过题仍计入分母。2 道退步题已包含在未通过题中。',
+          'Default: all 120 cases. Decided cases exclude pending reviews but include failures. The two regressions are included in failures.',
         )}
       </p>
       <p>
@@ -803,9 +814,11 @@ export function Report({ t, go, diagnosing, pool, decisions, Choice, Popup, revi
   const rows = buildCases(t, pool, decisions, groups),
     count = tally(rows)
 
+  const [decided, setDecided] = useState(false)
+  const basis = { decided, setDecided, done: rows.filter(r => r.status !== 'wait'), all: rows.length, count }
   const matches = ordered(rows).filter(
     (r) =>
-      (!filter || (filter === 4 && r.reg) || kinds[filter - 1] === r.status) &&
+      matchesStatus(r, filter) &&
       (group < 0 || r.group === group) &&
       [r.id, r.title, r.q, r.ans, r.ev].join(' ').toLowerCase().includes(query.trim().toLowerCase()),
   )
@@ -823,7 +836,7 @@ export function Report({ t, go, diagnosing, pool, decisions, Choice, Popup, revi
   const list = (i, g = -1) => {
     reset(i, g)
     const r = ordered(rows).find(
-      (x) => (!i || (i === 4 && x.reg) || x.status === kinds[i - 1]) && (g < 0 || x.group === g),
+      (x) => (!i || (i===5 && x.status!=='wait') || (i === 4 && x.reg) || x.status === kinds[i - 1]) && (g < 0 || x.group === g),
     )
     if (r) {
       pick(r.id)
@@ -833,7 +846,7 @@ export function Report({ t, go, diagnosing, pool, decisions, Choice, Popup, revi
     scrollTo(0, 0)
   }
   const preset = location.hash === '#analysis/failures' ? 2 : location.hash === '#analysis/report/pass' ? 1 : 0
-  useEffect(()=>{if(preset)list(preset)},[preset])
+  useEffect(()=>{if (preset || location.hash === '#analysis/report/all') list(preset)},[preset])
   const inspect = (r) => {
     pick(r.id)
     if (r.status === 'fail' || r.id === 'FIN-01') go('analysis', 'diagnosis/' + r.id)
@@ -854,7 +867,7 @@ export function Report({ t, go, diagnosing, pool, decisions, Choice, Popup, revi
     }
   }
   const d = {
-    dialog,
+    basis,dialog,
     t,
     labels,
     rows,

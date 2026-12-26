@@ -1,3 +1,4 @@
+import {auditPairs, PairStrip, Alerts, PairDialog, CompareNote} from './pairs'
 // P11 · comparison overview and paired evidence, keeping diagnosis in context.
 import { Diagnosis } from './diagnosis'
 import React, { useState, useEffect, useRef } from 'react'
@@ -80,19 +81,19 @@ function data(t, pool, a) {
 }
 function Overview({ d }) {
   const { t, show, a, id, missing, count, pass, time, cost, den } = d
-  const per = cost / pass,
-    old = 11.2 / 96
+  const per = cost / d.audit.gross,
+    old = 11.2 / d.audit.grossBase
   const metrics = [
     [
       ChartNoAxesColumn,
       t('配对通过率', 'Paired pass rate'),
-      pct(96, den),
+      pct(d.audit.baseline, den),
       pct(pass, den),
       t(
-        '+' + (((pass - 96) * 100) / den).toFixed(1) + ' 个百分点',
-        '+' + (((pass - 96) * 100) / den).toFixed(1) + ' pp',
+        '+' + (((pass - d.audit.baseline) * 100) / den).toFixed(1) + ' 个百分点',
+        '+' + (((pass - d.audit.baseline) * 100) / den).toFixed(1) + ' pp',
       ),
-      96 / den,
+      d.audit.baseline / den,
       pass / den,
     ],
     [
@@ -119,12 +120,13 @@ function Overview({ d }) {
       <div className="vHeadline">
         <h2>
           {t(
-            count[1] + ' 题改善，' + count[0] + ' 题退步，通过题数净增 ' + (pass - 96) + ' 道',
-            'Net gain of ' + (pass - 96) + ' passes, with ' + count[0] + ' regressions',
+            count[1] + ' 题改善，' + count[0] + ' 题退步，通过题数净增 ' + (pass - d.audit.baseline) + ' 道',
+            'Net gain of ' + (pass - d.audit.baseline) + ' passes, with ' + count[0] + ' regressions',
           )}
         </h2>
-        <small>{t('114 对已判定 · 6 对待复核', '114 decided pairs · 6 pending')}</small>
+        <CompareNote d={d}/>
       </div>
+      <PairStrip d={d}/>
       <div className="vMetrics">
         {metrics.map(([I, title, from, to, diff, x, y], j) => (
           <button className="glass vPanel vMetric" key={j} onClick={() => show(j ? 'metrics' : 'rules')}>
@@ -172,13 +174,16 @@ function Overview({ d }) {
     </div>
   )
 }
+function sceneLabel(d){
+ return d.scene===5?d.t('另有 2 题未进流带','2 outside flow'):d.t('点击流带查看题目','Select a flow')
+}
 function Flow({ d }) {
   const { t, count, filter, choose, id, label, pass } = d
   const [hover, highlight] = useState(null)
   const focus = hover ?? (filter === 5 ? 0 : filter)
   // Fixed status order. Each column uses the same scale. Align unchanged streams.
   const scale = 0.64
-  const nodes = [96, 18, 6, pass, 114 - pass, 6].map((value, i) => {
+  const nodes = [d.audit.baseline,d.den-d.audit.baseline,count[4],pass,d.den-pass,count[4]].map((value, i) => {
     const y0 = [16, 169, 290][i % 3],
       x0 = i < 3 ? 10 : 500
     return { i, value, x0, y0, x1: x0 + 10, y1: y0 + value * scale }
@@ -214,7 +219,7 @@ function Flow({ d }) {
       </div>
       <div className="vFlowKeys">
         <b>{t('基线版本', 'Baseline')}</b>
-        <small>{t('点击流带查看题目', 'Select a flow')}</small>
+        <small>{sceneLabel(d)}</small>
         <b>{id}</b>
       </div>
       <div className="vDiagram slim11">
@@ -294,7 +299,7 @@ function Flow({ d }) {
           ))}
         </div>
         <button className="onStream" onClick={() => choose(3)}>
-          {t('稳定通过', 'Kept pass')} <b>{count[3]}</b>
+          {t('两版均通过', 'Both passed')} <b>{count[3]}</b>
         </button>
         {graph.nodes.map((n) => (
           <div
@@ -338,7 +343,8 @@ function Changes({ d }) {
           ][k]
         }
       </p>
-      <div className="changeCases11 vFade" key={k}>
+      {k===0&&<Alerts d={d}/>}
+      <div className="changeCases11 vFade"  key={k}>
         {group.slice(0, 2).map((r) => (
           <button className={'vIssue ' + tones[k]} key={r.id} onClick={() => inspect(r)}>
             <i>
@@ -348,6 +354,7 @@ function Changes({ d }) {
               <b>
                 {r.title}
                 <small>{r.id}</small>
+                {d.audit.critical.includes(r)&&r.k===0&&<small className="flag11">{t('关键','Key')}</small>}
               </b>
               <span>{k === 0 && !d.a ? r.note : r.q}</span>
             </span>
@@ -358,7 +365,7 @@ function Changes({ d }) {
       <div className="vRow foot11">
         <small>{group.length > 2 ? t('显示前 2 题', 'First 2 shown') : t('已显示全部', 'All shown')}</small>
         <button className="vLink" onClick={() => openGroup(5)}>
-          {t('查看全部 120 题', 'All 120 cases')}
+          {(d.scene===5?t('查看流向明细 · '+rows.length+' 题',rows.length+' flow cases'):t('查看全部 120 题','All 120 cases'))}
           <ArrowRight />
         </button>
       </div>
@@ -484,7 +491,7 @@ function Cases({ d }) {
     <div className="vCasePage">
       <div className="vRow vFilters">
         <Seg
-          items={[...label, t('全部', 'All')].map((s, j) => s + ' ' + (count[j] ?? 120))}
+          items={[...label, t('全部', 'All')].map((s, j) => s + ' ' + (count[j] ?? d.rows.length))}
           value={filter}
           set={choose}
           label={t('筛选题目', 'Filter cases')}
@@ -492,7 +499,7 @@ function Cases({ d }) {
         <div className="vNarrow">
           <d.Choice
             label={t('筛选题目', 'Filter cases')}
-            items={[...label, t('全部', 'All')].map((s, i) => [i, s + ' ' + (count[i] ?? 120)])}
+            items={[...label, t('全部', 'All')].map((s, i) => [i, s + ' ' + (count[i] ?? d.rows.length)])}
             value={filter}
             onChange={choose}
             modal={false}
@@ -601,10 +608,12 @@ function Facts({ d, rules }) {
         [t('评测集', 'Set'), t('年度财报问答 v3', 'Annual Q&A v3')],
         [t('资料', 'Source'), t('2024 年度报告', 'Annual report 2024')],
         [t('评分规则', 'Rules'), 'v2', blocked ? 'v3' : 'v2'],
-        [t('初始状态', 'Initial state'), t('同一快照', 'Same snapshot')],
-        [t('已判定', 'Decided'), '114 / 120'],
-        [t('全部题目通过率', 'All cases'), pct(96), pct(pass)],
-        [t('配对通过率', 'Paired rate'), blocked ? '—' : pct(96, 114), blocked ? '—' : pct(pass, 114)],
+        [t('初始状态', 'Initial state'), d.scene===5?t('1 题快照不同','1 snapshot mismatch'):t('同一快照', 'Same snapshot')],
+        [t('各自已判', 'Decided per run'), d.audit.all.filter(r=>r.base!=='wait').length+' / 120',d.audit.all.filter(r=>r.result!=='wait').length+' / 120'],
+        [t('有效配对','Valid pairs'),d.den+' / '+d.audit.all.length],
+        ...(d.scene===5?[[t('未配对','Unmatched'),t('1 题缺少基线编号','1 missing baseline ID')]]:[]),
+        [t('全部题目通过率', 'All cases'), pct(d.audit.grossBase), pct(d.audit.gross)],
+        [t('配对通过率', 'Paired rate'), blocked ? '—' : pct(d.audit.baseline,d.den), blocked ? '—' : pct(pass,d.den)],
       ]
     : [
         [t('运行耗时', 'Run time'), '183 s', d.time + ' s'],
@@ -612,8 +621,8 @@ function Facts({ d, rules }) {
         [t('模型用量', 'Tokens'), '84,000', missing ? '—' : a ? '95,000' : '92,000'],
         [t('计量覆盖', 'Metered'), '120 / 120', missing ? '118 / 120' : '120 / 120'],
         [t('整批估费', 'Run estimate'), '¥11.20', missing ? '—' : '¥' + d.cost.toFixed(2)],
-        [t('通过题数', 'Passed'), '96', pass],
-        [t('每通过一题估费', 'Cost per pass'), cash(11.2 / 96), missing ? '—' : cash(d.cost / pass)],
+        [t('通过题数', 'Passed'), d.audit.grossBase, d.audit.gross],
+        [t('每通过一题估费', 'Cost per pass'), cash(11.2 / d.audit.grossBase), missing ? '—' : cash(d.cost / d.audit.gross)],
       ]
   return (
     <div className="vFacts">
@@ -637,8 +646,8 @@ function Facts({ d, rules }) {
                 'Rescore both runs with one rule set before comparing.',
               )
             : t(
-                '120 题中有 6 题在两版均待复核，占 5%。配对变化只统计两版都有判定的 114 题。',
-                'Six of 120 (5%) are pending in both runs. Paired rates use only the 114 cases decided in both.',
+                '120 题中有 6 题在两版均待复核，占 5%。仅统计同题、同条件且双方都已判定的 ' + d.den + ' 对。',
+                'Six of 120 (5%) are pending in both runs. Matched rates use '+d.den+' comparable cases decided in both.',
               )
           : missing
             ? t(
@@ -662,7 +671,7 @@ function Facts({ d, rules }) {
 export function Compare({ t, go, pool, Choice, Popup, Empty, fromComparison, detail }) {
   const [v, V] = useState(fromComparison ? 1 : 0)
   const [a, setA] = useState(false),
-    [scene, state] = useState(0),
+    [scene, state] = useState(new URLSearchParams(location.search).get('sample')==='gaps'?5:0),
     [modal, show] = useState(detail === 'cost' ? 'metrics' : ''),
     [active, pick] = useState(fromComparison ? location.hash.split('/')[2] : 'FIN-08'),
     [filter, F] = useState(5),
@@ -672,14 +681,15 @@ export function Compare({ t, go, pool, Choice, Popup, Empty, fromComparison, det
   }, [detail])
   const blocked = scene === 1,
     missing = scene === 2
-  const rows = data(t, pool, a),
+  const audit=auditPairs(data(t,pool,a),scene)
+  const rows = audit.rows,
     count = tones.map((_, k) => rows.filter((x) => x.k === k).length),
     pass = count[3] + count[1]
   const label = [
     t('退步', 'Regressed'),
     t('改善', 'Fixed'),
     t('持续未通过', 'Still failing'),
-    t('稳定通过', 'Kept pass'),
+    t('两版均通过', 'Both passed'),
     t('待复核', 'Pending'),
   ]
   const id = a ? t('版本 A', 'Version A') : t('版本 B', 'Version B')
@@ -730,7 +740,7 @@ export function Compare({ t, go, pool, Choice, Popup, Empty, fromComparison, det
     blocked,
     missing,
     rows,
-    den: 114,
+    audit,den:audit.valid.length,
     count,
     pass,
     time: a ? 169 : 154,
@@ -753,7 +763,7 @@ export function Compare({ t, go, pool, Choice, Popup, Empty, fromComparison, det
     <div className="v11 vCombined">
       <div className="vRow vHead">
         <h1>{t('版本比较', 'Compare runs')}</h1>
-        {scene < 3 && !blocked && (
+        {(scene < 3 || scene===5) && !blocked && (
           <div className="nav11">
             <Seg
               items={[t('比较概览', 'Overview'), t('逐题差异', 'Case changes')]}
@@ -772,9 +782,10 @@ export function Compare({ t, go, pool, Choice, Popup, Empty, fromComparison, det
               t('计量缺失', 'Partial metering'),
               t('暂无版本', 'No runs'),
               t('加载失败', 'Load error'),
+              t('配对缺口','Pairing gaps'),
             ].map((s, i) => [i, s])}
             value={scene}
-            onChange={state}
+            onChange={v=>{state(v);F(5);V(0);pick('FIN-08');search('')}}
             modal={false}
           />
           <Button variant="outline" onClick={() => go('analysis', 'report')}>
@@ -783,7 +794,7 @@ export function Compare({ t, go, pool, Choice, Popup, Empty, fromComparison, det
           </Button>
         </div>
       </div>
-      {scene < 3 ? (
+      {(scene < 3 || scene===5) ? (
         <>
           <div className="vRow vContext">
             <div className="vVersions">
@@ -805,9 +816,9 @@ export function Compare({ t, go, pool, Choice, Popup, Empty, fromComparison, det
                 modal={false}
               />
             </div>
-            <button className={'vCheck ' + (blocked ? 'reg' : 'gain')} onClick={() => show('rules')}>
+            <button className={'vCheck ' + (blocked ? 'reg' : scene===5?'hold':'gain')} onClick={() => show('rules')}>
               {blocked ? <TriangleAlert /> : <ShieldCheck />}
-              {blocked ? t('条件不一致', 'Different rules') : t('同条件 · 114 对', 'Matched · 114 pairs')}
+              {blocked ? t('条件不一致', 'Different rules') : (scene===5?t('配对有缺口','Pairing gaps'):t('核对条件','Conditions'))}
               <ChevronRight />
             </button>
             <button className="vLink usage11" onClick={() => show('metrics')}>
@@ -866,7 +877,7 @@ export function Compare({ t, go, pool, Choice, Popup, Empty, fromComparison, det
           />
         </section>
       )}
-      {modal && (
+      {modal.startsWith('audit:')?<PairDialog d={d} Popup={Popup} active={modal.slice(6)}/>:modal && (
         <Popup
           close={() => show('')}
           wide
@@ -874,6 +885,7 @@ export function Compare({ t, go, pool, Choice, Popup, Empty, fromComparison, det
         >
           <div className="v11 vModal">
             <Facts d={d} rules={modal === 'rules'} />
+            {modal==='rules'&&<button className="vLink verifyPairs11" onClick={()=>show('audit:'+(blocked?'different':'valid'))}>{t('逐题核对配对范围','Check pair eligibility')}<ChevronRight/></button>}
           </div>
         </Popup>
       )}

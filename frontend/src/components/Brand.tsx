@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 
 export function Brand() {
   return (
-    <Link to="/" className="brand" aria-label="KEI Fabric 首页">
+    <Link to="/" reloadDocument className="brand" aria-label="KEI Fabric 首页">
       <span className="brand-icon">
         <Layers2 size={20} strokeWidth={2} />
       </span>

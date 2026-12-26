@@ -212,7 +212,7 @@ export function Columns({ d, hot, hover }) {
             onPointerLeave={() => hover(-1)}
             onFocus={() => hover(i)}
             onBlur={() => hover(-1)}
-            aria-label={g + ' · ' + rate}
+            aria-label={g + ' · ' + rate + (d.basis?' · '+n+' / '+group.length:'')}
           >
             <div className="barMotion" style={{ height: rate, '--delay': i * 70 + 'ms' }}>
               <div className="prism9">
@@ -253,6 +253,21 @@ export function ChartSwitch({ t, Seg, chart, setChart, hover }) {
   )
 }
 
+function BasisLine({d,Seg}) {
+  const {t,list,chart,basis:{decided,setDecided,done,all,count}} = d
+  const total = decided ? done.length : all
+  return <>
+    <div className="toggle9">
+      <Seg label={t('统计口径','Denominator')} items={[t('全部 ','All ')+all,t('已判 ','Decided ')+done.length]}
+        value={Number(decided)} set={i=>setDecided(i===1)} />
+      <button className="nLink" onClick={()=>list(3)}><Clock3/>{t('待复核 ','Pending ')}{count[2]}<ChevronRight/></button>
+    </div>
+    {chart===1 && <button className="compactRate9" onClick={()=>list(0)}>
+      <span>{decided?t('已判题通过率','Decided rate'):t('全部题通过率','Overall rate')}</span>
+      <b>{count[0]} / {total} · {percent(count[0],total)}</b><ChevronRight/>
+    </button>}
+  </>
+}
 export function Visual({ d, Seg }) {
   const { t, chart, setChart, count } = d
   const [hot, hover] = useState(-1)
@@ -262,13 +277,14 @@ export function Visual({ d, Seg }) {
     : !chart && hot >= 0
       ? count[hot]
       : count[0]
-  const total = activeGroup ? activeGroup.length : 120
+  const total = activeGroup ? activeGroup.length : d.rows.length
   return (
     <section className="glass nPanel nHero visual9">
       <div className="nRow">
         <h2>{chart ? t('分类通过率', 'Pass rate by topic') : t('评测结果', 'Evaluation results')}</h2>
         <ChartSwitch {...{ t, Seg, chart, setChart, hover }} />
       </div>
+      <BasisLine d={d} Seg={Seg}/>
       <div className={'stage9 ' + (chart ? 'colView9' : 'pieView9')}>
         {chart ? <Columns {...{ d, hot, hover }} /> : <SolidPie {...{ d, hot, hover }} />}
         <div className={'readout9 n' + statuses[!chart && hot >= 0 ? hot : 0]}>
@@ -277,13 +293,13 @@ export function Visual({ d, Seg }) {
               ? d.groups[hot]
               : hot >= 0 && !chart
                 ? d.labels[hot]
-                : t('总体通过率', 'Overall pass rate')}
+                : d.basis.decided?t('已判题通过率','Decided pass rate'):t('全部题通过率', 'Overall pass rate')}
           </small>
           <strong>{percent(n, total)}</strong>
           <div>
             {n} / {total} {t('题', 'cases')}
           </div>
-          {hot < 0 ? (
+          {hot < 0 && d.basis.decided?<span className="decidedNote9">{t('未计入 '+d.basis.count[2]+' 道待复核题',d.basis.count[2]+' pending excluded')}</span>:hot < 0 ? (
             <>
               <b>
                 <ArrowUpRight />
@@ -295,8 +311,8 @@ export function Visual({ d, Seg }) {
           )}
         </div>
       </div>
-      <div className="nTotals">
-        {count.map((n, i) => {
+      <div className={'nTotals'+(d.basis.decided?' only9':'')}>
+        {count.slice(0,d.basis.decided?2:3).map((n, i) => {
           const I = icons[i]
           return (
             <button

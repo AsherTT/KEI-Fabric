@@ -9,6 +9,20 @@ fs.mkdirSync(out,{recursive:true})
 process.env.TMP = process.env.TEMP = out
 const results = {}
 const errors=[]
+async function checkSidebar(browser){
+ const p=await browser.newPage({viewport:{width:2048,height:1012},deviceScaleFactor:1.25,reducedMotion:'reduce'})
+ try{
+  await p.goto(pathToFileURL(path.join(base,'workspace','index.html')).href+'#assistants')
+  const side=p.locator('.sidebar')
+  await side.waitFor()
+  await p.evaluate(()=>document.fonts.ready)
+  for(const height of [1152,1080,1073,1072,1050,1012,1001,1000,977,976,901,900,825,824,810,801,800,781,780,768]){
+   await p.setViewportSize({width:2048,height})
+   const excess=await side.evaluate(el=>el.scrollHeight-el.clientHeight)
+   if(excess>0)errors.push(['sidebar',height,excess])
+  }
+ }finally{await p.close()}
+}
 async function check(browser,width,height,lang){
  const key=width+'-'+lang
  const pages=results[key]={}
@@ -140,6 +154,7 @@ async function check(browser,width,height,lang){
  const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],args:['--disable-background-networking']})
  try{
   const views=process.argv.includes('--quick')?[[1440,900,'zh'],[360,780,'en']]:[[1920,1080,'zh'],[1440,900,'zh'],[1366,768,'zh'],[360,780,'zh'],[1920,1080,'en'],[1440,900,'en'],[1366,768,'en'],[360,780,'en']]
+  await checkSidebar(browser)
   for(let j=0;j<views.length;j+=2)await Promise.all(views.slice(j,j+2).map(v=>check(browser,...v)))
    if(errors.length){console.error(errors.slice(0,4));process.exitCode=1}
  }finally{fs.writeFileSync(path.join(out,'results.json'),JSON.stringify(results));await browser.close()}

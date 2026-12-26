@@ -381,20 +381,6 @@
  .vCombined .vLegend{gap:8px}.vCombined .vLegend button{padding-inline:8px}
  .vCombined .vOverview .vFlow,.vCombined .vOverview .vRisk{gap:16px}
 }
-@media(min-width:921px) and (max-height:1000px){
- .sidebar .workspaceNav,.sidebar .navGroup{gap:0}
- .sidebar .navCaption{margin-top:8px}
- .sidebar nav button,.sidebar .account{height:40px}
- .sidebar nav{margin-top:16px}
- .sidebar .brand{margin-block:8px 24px}
-}
-@media(min-width:921px) and (max-height:780px){
- .sidebar{padding-block:16px}
- .sidebar nav{margin-top:8px}
- .sidebar .brand{margin:0 0 16px}
- .sidebar .navCaption{margin-top:8px}
- .sidebar nav button,.sidebar .account{height:38px}
-}
 @media(min-width:901px) and (max-height:840px){
  .vCombined .vOverview .vFlow,.vCombined .vOverview .vRisk{gap:8px}
  .vCombined .vOverview .vFlow .vDiagram{min-height:192px}
@@ -477,6 +463,10 @@
 .vCombined .vOverview .vFlow .vEndpoint{width:72px;flex-direction:row}
 .vCombined .vOverview .vFlow .vEndpoint.vEnd{flex-direction:row-reverse}
 .vCombined .vOverview .vFlow .vDiagram svg{left:74px;width:calc(100% - 148px)}
+@media(min-width:681px){
+ :lang(en) .vCombined .vOverview .vFlow .vEndpoint{width:88px;gap:4px}
+ :lang(en) .vCombined .vOverview .vFlow .vDiagram svg{left:90px;width:calc(100% - 180px)}
+}
 .vCombined .vOverview .vFlow .vDiagram .vEndpoint{line-height:1.2}
 .vCombined .vCasePage .vCases{align-self:start}
 .vCombined .vCasePage .vEvidence{gap:16px}

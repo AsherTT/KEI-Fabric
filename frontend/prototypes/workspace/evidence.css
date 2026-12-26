@@ -1,0 +1,47 @@
+.caMix .vHead,.caMix .caContext,.caMix .caValidation>.vRow{flex-wrap:wrap}
+.uses14,.uses14 button,.rules14>div{display:flex;align-items:center;gap:8px}
+.caMix .vHead .vActions{margin-left:auto}
+.uses14{padding:4px;gap:0;border-radius:24px;background:#30323a0c;margin-left:auto}
+.uses14 button{font-size:var(--label-size);min-height:32px;padding:4px 16px;border-radius:20px;justify-content:center}
+.uses14 button[aria-pressed=true] b{color:var(--indigo)}
+.uses14 button span{font-size:var(--sm);font-weight:600}
+.caMix .caChip.grade14-2{background:#fce8e8}
+.caMix .caChip.grade14-3{background:#e1efe8}
+.caMix .caChip:is(.grade14-0,.grade14-1){background:#fcf0d9}
+.grade14-0,.grade14-1{color:var(--amber)}
+.grade14-2{color:var(--red)}
+.grade14-3{color:var(--green)}
+.rules14,.proof14{display:grid;min-width:0}
+.proof14{gap:16px}
+.rules14{background:#fffefa96;padding:4px 16px;border-radius:16px}
+.rules14>div{font-size:var(--label-size);min-height:40px;padding:8px 0}
+.rules14>div+div{border-top:1px solid var(--hair)}
+.rules14 span,.proof14 small{font-size:var(--sm);color:var(--sub);line-height:1.55}
+.rules14 strong{margin-left:auto;white-space:nowrap}
+.mark14-0 svg{color:var(--sub)}
+.mark14-1 svg,.mark14-1 strong{color:var(--green)}
+.mark14-2 svg,.mark14-2 strong{color:var(--red)}
+.caMix .caValidation p,.proof14 p{margin:0;font-size:var(--label-size)}
+.proof14 .vRow{display:flex;gap:8px;justify-content:space-between}
+.caMix .caContext .caVer{gap:12px}
+.caMix .caContext h3{margin-right:8px}
+.caMix .caValidation .caFooter small{font-size:var(--sm)}
+.caMix .caValidation .caFooter,.proof14 .vRow{flex-wrap:wrap}
+@media(max-height:830px),(max-width:1260px){
+.caMix .caValidation,.caMix .caContext{gap:8px}
+.caMix .caValidation .caLine,.caMix .caValidation .caFooter{padding-top:8px}
+.uses14 button{padding:4px 8px}
+.rules14>div{min-height:32px;padding:4px 0}
+}
+@media(max-width:760px){
+.uses14{width:100%;justify-content:space-between}
+.uses14 button{flex:1;flex-direction:column;gap:0}
+.caMix .caContext .caCriteria{margin-left:0}
+.caMix .caContext .uses14{order:3}
+.rules14{padding:4px 8px}
+.rules14>div{display:grid;grid-template-columns:16px 1fr auto;gap:0 8px}
+.rules14 span{grid-column:2/4}
+.rules14 strong{grid-column:3;grid-row:1}
+.caMix .caValidation{grid-row:2}
+.proof14{gap:8px}
+}

@@ -14,7 +14,7 @@ html:has(.home-page dialog[open]) { overflow: hidden; }
   --card-h: calc(var(--card-w) * 0.784);
   --orbit-r: calc(var(--ring-r) - var(--card-h) * 0.56);
   font-family:
-    'Fabric Sans', 'Fabric Chinese', 'Microsoft YaHei UI', sans-serif;
+    Manrope, HearHan, "Microsoft YaHei", sans-serif;
   color: var(--ink);
   background: var(--paper);
   font-synthesis: none;

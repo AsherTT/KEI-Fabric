@@ -1,3 +1,4 @@
+import {useReceipts, Gap8, Bridge8, Link8, Black8, Expired8} from './receipts'
 // P08: shared run and selected step across evidence, flow and timing.
 import React, { useState, useEffect } from 'react'
 import { Button } from './button'
@@ -168,7 +169,7 @@ function Detail({ data: d, index: i }) {
         <small>{time(i)}</small>
       </div>
       {missing && i === 2 ? (
-        <p className="p8warning">{d.finding}</p>
+        <Gap8 d={d}/>
       ) : (
         <>
           <div>
@@ -224,6 +225,9 @@ function Combined({ data: d }) {
           <ChevronRight />
         </Button>
       </section>
+      {d.black?<Black8 d={d}/>:<>
+      <Bridge8 d={d}/>
+      {d.extra.linked&&<div className="linked8" role="status"><CircleCheck/>{t('已补同次模拟回执 · 未重新试跑','Demo receipt attached · No new run')}<button onClick={()=>d.raw(2)}>{t('查看回执','View receipt')}</button><button onClick={d.extra.clear}>{t('撤销补证','Undo')}</button></div>}
       <section className={'glass p8pad p8flow ' + (timing ? 'timing' : 'path')}>
         <div className="p8row comboBar">
           <Seg
@@ -246,9 +250,9 @@ function Combined({ data: d }) {
               <Clock3 />
               {d.duration}
             </span>
-            <span>2,620 tokens</span>
+            <span>{missing&&t('已记录 ','Recorded ')}2,620 tokens</span>
             <span>
-              {t('模型估费', 'Model estimate')} <b>¥0.034</b>
+              {missing?t('已记录估费','Known estimate'):t('模型估费', 'Model estimate')} <b>¥0.034</b>
             </span>
           </div>
         </div>
@@ -366,12 +370,14 @@ function Combined({ data: d }) {
           </section>
         </div>
       )}
+      </>}
     </>
   )
 }
 export function Trial({ t, Choice, Popup }) {
   const [timing, setTiming] = useState(0)
   const sequence = React.useRef(0)
+  const extra=useReceipts()
   const [mode, setMode] = useState(0),
     [count, setCount] = useState(0),
     [busy, run] = useState(false),
@@ -385,6 +391,7 @@ export function Trial({ t, Choice, Popup }) {
   useEffect(() => {
     if (!busy) return
     const timer = setTimeout(() => {
+      extra.clear()
       setCount(++sequence.current)
       setMode((m) => (m === 3 || m === 4 ? 0 : m))
       run(false)
@@ -394,11 +401,12 @@ export function Trial({ t, Choice, Popup }) {
     return () => clearTimeout(timer)
   }, [busy])
   const good = mode === 1,
-    missing = mode === 2,
+    missing = mode === 2 && !extra.linked,
+    black = mode === 5,
     empty = mode === 3,
     timeout = mode === 4
   const id = good ? 'FIN-11' : 'FIN-04',
-    rid = 'TR-' + (count ? 310 + count : 307 + [0, 1, 2, 0, 3][mode]),
+    rid = 'TR-' + (count ? 311 + count : 307 + [0, 1, 2, 0, 3, 4][mode]),
     question = good
       ? t('报告中的金额以什么单位列示？', 'What unit is used in the report?')
       : t('这组收入指集团还是母公司？', 'Is this revenue for the group or the parent company?')
@@ -437,7 +445,7 @@ export function Trial({ t, Choice, Popup }) {
   const names = [
     t('识别问题', 'Intent'),
     t('检索财报', 'Retrieval'),
-    missing ? t('重排缺证', 'Unverified') : t('重排筛选', 'Reranking'),
+    extra.linked?t('重排已补证','Rerank linked'):missing ? t('重排缺证', 'Unverified') : t('重排筛选', 'Reranking'),
     t('生成回答', 'Generation'),
     t('返回结果', 'Response'),
   ]
@@ -473,6 +481,7 @@ export function Trial({ t, Choice, Popup }) {
   }
   const time = (i) => (missing && i === 2 ? t('未采集', 'Missing') : ms[i] + ' ms')
   const data = {
+    extra, rid, id, black, select, show, busy,
     timing,
     setTiming,
     review,
@@ -503,11 +512,15 @@ export function Trial({ t, Choice, Popup }) {
   const options = [
     t('FIN-04 · 合并报表范围', 'FIN-04 · Reporting scope'),
     t('FIN-11 · 金额单位', 'FIN-11 · Currency units'),
-    t('FIN-04 · 缺少回执', 'FIN-04 · Missing trace'),
+    extra.linked?t('FIN-04 · 已补回执','FIN-04 · Linked trace'):t('FIN-04 · 缺少回执', 'FIN-04 · Missing trace'),
     t('FIN-04 · 未试跑', 'FIN-04 · No trial'),
     t('FIN-04 · 请求超时', 'FIN-04 · Timeout'),
+    t('FIN-04 · 黑盒回答与引用','FIN-04 · Answer & citation'),
+    t('模拟配置失效','Simulate expired setup'),
   ]
   const reset = (m) => {
+    if(m===6){extra.expire(true);show('config');return}
+    extra.clear()
     setMode(m)
     select(2)
     setSource(1)
@@ -520,6 +533,7 @@ export function Trial({ t, Choice, Popup }) {
     attempt: 1,
     source: 'SDK · demo',
     step: ['intent', 'retrieve', 'rerank', 'generate', 'respond'][selected],
+    ...(extra.linked && selected===2?{supplement:'local fixture', original_record:null}:{}),
     record:
       missing && selected === 2
         ? null
@@ -543,7 +557,7 @@ export function Trial({ t, Choice, Popup }) {
             <ReceiptText />
             {t('试跑条件', 'Conditions')}
           </Button>
-          <Button disabled={busy} onClick={() => run(true)}>
+          <Button disabled={busy} onClick={() => extra.expired?show('config'):run(true)}>
             {busy ? <RotateCw className="p8spin" /> : <Play />}
             {busy
               ? t('试跑中', 'Running')
@@ -561,7 +575,7 @@ export function Trial({ t, Choice, Popup }) {
           label={t('试跑样例', 'Example')}
           items={options.map((s, i) => [i, s])}
           value={mode}
-          onChange={reset}
+          onChange={m=>{if(!busy)reset(m)}}
         />
         <b>
           <Bot />
@@ -572,6 +586,7 @@ export function Trial({ t, Choice, Popup }) {
           {empty ? '' : busy ? t('等待结果', 'In progress') : rid + '  /  ' + t('第 1 次尝试', 'Attempt 1')}
         </small>
       </div>
+      {extra.expired&&<div className="notice8"><TriangleAlert/>{t('配置失效，原记录仍可查看。','Setup expired. Existing results remain available.')}<button onClick={()=>show('config')}>{t('检查配置','Check setup')}</button></div>}
       <div aria-live="polite" className="p8content p8enter" key={mode + '-' + count + '-' + busy}>
         {busy || timeout || empty ? (
           <section className="glass p8empty">
@@ -596,7 +611,7 @@ export function Trial({ t, Choice, Popup }) {
                       'No trials yet. Run once to see the answer and trace.',
                     )}
             </p>
-            <Button variant="outline" onClick={() => run(!busy)}>
+            <Button variant="outline" onClick={() => !busy&&extra.expired?show('config'):run(!busy)}>
               {busy
                 ? t('取消', 'Cancel')
                 : timeout
@@ -615,6 +630,8 @@ export function Trial({ t, Choice, Popup }) {
           close={() => show('')}
           title={
             {
+              link: t('补充重排回执','Attach reranking receipt'),
+              config: t('检查试跑配置','Check trial setup'),
               detail: t('步骤详情', 'Step details'),
               raw: t('模拟回执', 'Demo receipt'),
               info: t('试跑条件', 'Conditions'),
@@ -622,6 +639,8 @@ export function Trial({ t, Choice, Popup }) {
             }[dialog]
           }
         >
+          {dialog==='link'&&<Link8 d={data}/>}
+          {dialog==='config'&&<Expired8 d={data}/>}
           {dialog === 'detail' && (
             <>
               <Detail data={data} index={selected} />
@@ -649,7 +668,7 @@ export function Trial({ t, Choice, Popup }) {
               {[
                 t('年度财报问答 · v3', 'Annual report Q&A · v3'),
                 rule,
-                t('财报助手 v1.3 · SDK 采集', 'Finance assistant v1.3 · SDK capture'),
+                black?t('财报助手 v1.3 · 仅返回回答和引用','Finance assistant v1.3 · Answer and citation only'):t('财报助手 v1.3 · SDK 采集', 'Finance assistant v1.3 · SDK capture'),
                 t('仅检索 2024 年度报告', 'Retrieval limited to the 2024 annual report'),
                 t(
                   '模拟数据，不调用助手，不计费。刷新后重置。',

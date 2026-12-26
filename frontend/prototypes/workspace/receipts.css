@@ -1,0 +1,50 @@
+.attach8,.gap8,.bridge8,.notice8,.linked8,.linkDialog8 button,.matched8,.linkDialog8 .absent8,.black8 h3{display:flex;align-items:center;gap:8px}
+.attach8{min-height:40px;justify-content:center;background:var(--indigo);color:#fff;border-radius:24px;padding:8px 16px;font-size:var(--label-size);font-weight:600;white-space:nowrap}
+.attach8:hover{background:#35426d}
+.attach8[disabled]{opacity:.55}
+.attach8 svg,.notice8 svg,.linked8 svg,.linkDialog8 svg,.bridge8 svg{height:18px;width:18px;flex-shrink:0}
+.gap8,.notice8,.linked8{padding:8px 16px;gap:16px;border-radius:16px;font-size:var(--label-size);flex-wrap:wrap}
+.gap8,.notice8,.absent8{background:#fbefd9;color:#895514}
+.gap8{grid-column:1/-1;justify-content:space-between;align-self:start}
+.p8bottom .gap8{min-height:64px}
+.notice8 button,.linked8 button{font-weight:650;color:var(--indigo)}
+.linked8,.matched8{color:#206653;background:#e3f2ea}
+.linked8 button:first-of-type,.notice8 button{margin-left:auto}
+.bridge8{padding:16px 24px;gap:16px;justify-content:space-between;font-size:var(--label-size)}
+.bridge8 button[aria-pressed=true]:not(.absent8){background:#e0e4f0;color:var(--indigo)}
+.bridge8 button:hover:not(.attach8){text-decoration:underline}
+.bridge8>button:not(.attach8,.p8link){display:flex;align-items:center;justify-content:center;gap:16px;flex:1;padding:8px;border-radius:12px;min-height:40px}
+.bridge8>svg{color:var(--sub)}
+.bridge8 .absent8 small{color:#895514}
+.bridge8 b{white-space:nowrap}
+.linkDialog8,.config8,.black8{display:grid;gap:16px}
+.linkDialog8 p,.config8 p,.black8 p{margin:0;line-height:1.6}
+.linkDialog8 button[aria-pressed]{text-align:left;gap:16px;padding:16px;border-radius:16px;border:1px solid var(--hair)}
+.linkDialog8 button[aria-pressed=true]{background:#e0e4f0;color:#35426d}
+.linkDialog8 button[aria-pressed] span{flex:1}
+.linkDialog8 small{display:block;color:var(--sub)}
+.linkDialog8 .matched8,.linkDialog8 .absent8{padding:16px;border-radius:16px}
+.linkDialog8 .attach8,.config8 .attach8{justify-self:end}
+.black8{padding:24px}
+.black8 summary{cursor:pointer;color:var(--indigo);font-weight:600}
+.black8 pre{margin-top:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:1350px),(max-height:850px){
+.bridge8{padding:8px 16px;gap:8px}
+}
+@media(max-width:1150px){
+ .bridge8>button:not(.attach8,.p8link){flex-direction:column;gap:0}
+}
+@media(max-width:900px){
+ .gap8{gap:8px}
+ .bridge8{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:4px;padding:16px 8px}
+ .bridge8 .attach8,.bridge8 .p8link{grid-column:1/-1;justify-self:center;margin-top:8px}
+ .bridge8>button:not(.attach8,.p8link){padding:8px 0}
+.bridge8 b,.bridge8 small{font-size:var(--sm)}
+}
+@media(max-width:680px){
+ .gap8,.linked8,.notice8{gap:8px}
+.black8{padding:16px}
+ .linkDialog8 button[aria-pressed]{gap:8px;padding:8px}
+ .linkDialog8,.config8{gap:8px}
+ .linked8 button:first-of-type{margin-left:0}
+}

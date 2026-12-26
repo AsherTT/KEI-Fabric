@@ -2,9 +2,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { LoginLink } from '../auth/SessionAccess'
-import { cancelRun, ProjectRequestError, readRun, runRecordQuery, submitRun, type EvaluationRun } from '@/api/client'
+import { cancelRun, ProjectRequestError, readRun, runRecordQuery, type EvaluationRun } from '@/api/client'
 import { CopyValue } from '@/components/CopyButton'
-import { runHistoryHref, type Draft, type LocalDraftTarget } from './shared'
+import { runHistoryHref } from './shared'
 
 export const runStatusLabels: Record<EvaluationRun['status'], string> = {
   queued: '已排队',
@@ -21,6 +21,9 @@ export function runIsActive(run: Pick<EvaluationRun, 'status'> | undefined) {
 export function RunError({ error }: { error: Error }) {
   let message = '运行服务暂不可用，请重试。'
   if (error instanceof ProjectRequestError) {
+    if (error.code === 'FORBIDDEN_READONLY_ROLE') {
+      return <p className="failure-msg" role="alert">当前项目为只读，无法提交运行。</p>
+    }
     if (error.status === 401 || error.status === 403) {
       return <p className="failure-msg" role="alert">
         请登录后继续操作。 <LoginLink className="text-link" />
@@ -33,25 +36,15 @@ export function RunError({ error }: { error: Error }) {
   return <p className="failure-msg" role="alert">{message}</p>
 }
 
-export function LocalDraftSubmit({ draft, target, onSubmitted }: {
-  draft: Draft
-  target: LocalDraftTarget
-  onSubmitted: (run: EvaluationRun) => void
+export function LocalDraftSubmit({ pending, error, submit }: {
+  pending: boolean; error?: Error; submit: () => void
 }) {
-  const cache = useQueryClient()
-  const submission = useMutation({
-    mutationFn: () => submitRun(target.projectId, {
-      agent_id: target.agentId, version_id: target.versionId,
-      input_text: draft.input, submission_key: draft.id,
-    }),
-    onSuccess: () => cache.invalidateQueries({ queryKey: ['run-history', target.projectId] }),
-  })
+  const readOnly = error instanceof ProjectRequestError && error.code === 'FORBIDDEN_READONLY_ROLE'
 
   return <div className="dialog-actions">
-    {submission.error ? <RunError error={submission.error} /> : null}
-    <button className="primary" type="button" disabled={submission.isPending}
-      onClick={() => submission.mutate(undefined, { onSuccess: onSubmitted })}>
-      {submission.isPending ? '正在提交…' : submission.isError ? '重试提交' : '提交本地运行'}
+    {error && <RunError error={error} />}
+    <button className="primary" type="button" disabled={pending || readOnly} onClick={submit}>
+      {readOnly ? '只读项目' : pending ? '正在提交…' : error ? '重试提交' : '提交本地运行'}
     </button>
   </div>
 }

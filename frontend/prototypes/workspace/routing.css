@@ -1,0 +1,43 @@
+.paths12 button,.history12,.flag12,.routed12 b,.foot12,.foot12 button,.intro12{display:flex;align-items:center;gap:8px}
+.rvRouting .rvOrig{flex-wrap:wrap}
+.rvRouting .history12{color:var(--indigo);font-size:var(--sm);font-weight:600}
+.flag12{font-size:var(--sm);color:var(--amber);white-space:nowrap}
+.flag12 svg,.history12 svg,.paths12 svg,.foot12 svg,.routed12 b svg{width:16px;height:16px;flex-shrink:0}
+.paths12{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;gap:8px}
+.paths12 button{padding:8px;justify-content:center;font-size:var(--label-size);font-weight:600;min-height:40px;color:var(--indigo);border:1px solid #44558b22;background:#fcfbfabf;border-radius:16px}
+.paths12 button:not(:disabled):hover,.paths12 button[aria-pressed=true]{background:#e0e4f0;border-color:#44558b55}
+.paths12 button:disabled{color:var(--sub)}
+.inline12,.editor12,.routed12,.trail12{display:flex;flex-direction:column;gap:16px;min-width:0}
+.inline12,.routed12{border-top:var(--rule);padding-top:16px}
+.rvMix .inline12 .rvForm{margin:0;padding:0;border:none;flex:auto;gap:16px}
+.rvMix .rvSplit .inline12{margin-top:auto}
+.rvMix .rvOpen :is(.inline12,.routed12){padding-top:0;border:0}
+.rvMix .rvOpen .paths12,.rvMix .rvSide .paths12{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rvMix .rvSide .inline12{flex:1}
+.routed12 b{color:var(--indigo)}
+.trail12 section{padding:16px;border-radius:16px;background:#e0e4f070}
+.trail12 p,.routed12 p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;line-height:1.6}
+.editor12 label,.editor12 textarea{display:block;width:100%;font-size:var(--label-size)}
+.editor12 label span{font-weight:600}
+.editor12 textarea{margin-top:8px;padding:8px 16px;border:1px solid #30323a30;background:var(--paper);border-radius:16px;min-height:80px;resize:vertical;line-height:1.6}
+.editor12 textarea:focus-visible{outline:2px solid var(--indigo)}
+.editor12 .intro12,.foot12{justify-content:space-between;flex-wrap:wrap;font-size:var(--label-size)}
+.editor12 small,.trail12 small,.routed12 small{font-size:var(--sm);color:var(--sub)}
+.error12{color:var(--red);font-size:var(--label-size)}
+.foot12 button{min-height:40px;color:var(--indigo);font-weight:600}
+.foot12 button.send12{background:var(--ink);color:white;padding:8px 16px;border-radius:24px}
+@media(max-height:850px),(max-width:1350px){
+ .inline12,.editor12,.routed12,.trail12,.rvMix .inline12 .rvForm{gap:8px}
+ .inline12,.routed12{padding-top:8px}
+ .paths12 button{min-height:32px;padding:4px 8px}
+}
+@media(max-width:1100px){
+ .rvRouting .rvFoot{flex-wrap:wrap;gap:8px}
+}
+@media(max-width:720px){
+ .paths12{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .paths12 button{min-height:40px}
+ .rvRouting .rvOrig{font-size:var(--sm);gap:4px}
+ .rvRouting .rvOrig .history12{font-size:var(--sm)}
+ .foot12 button.send12{padding-inline:8px}
+}

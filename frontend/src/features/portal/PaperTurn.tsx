@@ -1,7 +1,7 @@
 import { Component, createRef, type ReactNode } from 'react'
 import { wantsLessMotion } from './Motion'
 
-type Props = { page: string; order: number; children: ReactNode }
+type Props = { page: string; order: number; children: ReactNode; suppressCopy?: boolean; privatePage?: boolean; liveOnly?: boolean; authorization?: object }
 type Paint = { mask: string; position: string }
 type Snapshot = { copy: HTMLElement; height: number; old?: Paint; live?: Paint }
 const timing = { duration: 470, easing: 'cubic-bezier(.38,.05,.20,1)', fill: 'both' } as const
@@ -49,7 +49,9 @@ export class PaperTurn extends Component<Props, {}, Snapshot | null> {
   }
 
   getSnapshotBeforeUpdate(prev: Props): Snapshot | null {
-    if (prev.page === this.props.page || wantsLessMotion() || document.hidden || typeof this.live.current?.animate !== 'function') return null
+    if (this.props.suppressCopy || this.props.privatePage || prev.privatePage || this.props.liveOnly || prev.liveOnly ||
+      prev.authorization !== this.props.authorization || prev.page === this.props.page ||
+      wantsLessMotion() || document.hidden || typeof this.live.current?.animate !== 'function') return null
     const ink = this.ink.current!
     const copy = ink.cloneNode(true) as HTMLElement
     const originals = ink.querySelectorAll<HTMLElement>('select,.table-scroll')
@@ -68,7 +70,21 @@ export class PaperTurn extends Component<Props, {}, Snapshot | null> {
   }
 
   componentDidUpdate(prev: Props, _: {}, snapshot: Snapshot | null) {
+    if (this.props.suppressCopy || this.props.privatePage || prev.privatePage ||
+      prev.authorization !== this.props.authorization) { this.finish(); return }
     if (prev.page === this.props.page) return
+    if (this.props.liveOnly || prev.liveOnly) {
+      this.finish()
+      if (wantsLessMotion() || document.hidden || typeof this.ink.current?.animate !== 'function') return
+      const forward = this.props.order >= prev.order
+      const stage = this.stage.current!
+      stage.dataset.travel = forward ? 'forward' : 'back'
+      const offset = Math.round(stage.clientWidth * .16) * (forward ? 1 : -1)
+      const effect = this.ink.current.animate([{ transform: `translateX(${offset}px)` }, { transform: 'none' }], timing)
+      this.effects = [effect]
+      void effect.finished.then(() => { if (this.effects.includes(effect)) this.finish() }, () => {})
+      return
+    }
     if (!snapshot) { this.finish(); return }
     const stage = this.stage.current!, ghost = this.ghost.current!, live = this.live.current!
     const ink = this.ink.current!, seam = this.seam.current!

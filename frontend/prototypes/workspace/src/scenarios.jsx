@@ -1,7 +1,8 @@
+import { Rules, Options } from './rules'
 import { useLiquidSwitch } from './liquid-switch'
 import React, { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowUpRight, BookOpen, BookOpenCheck, CalendarDays, ChevronDown, ChevronRight,
-  CircleCheck, CircleX, Coins, FileQuestion, FileText, History, Layers, Pencil, Plus, Save, Scale, Scan, Search } from 'lucide-react'
+  Coins, FileText, History, Layers, Pencil, Plus, Save, Scale, Scan, Search } from 'lucide-react'
 import { Input } from './input'
 
 function scenarios(cases, extra, t) {
@@ -47,11 +48,11 @@ function scenarios(cases, extra, t) {
   }
   return cases.filter(c=>definitions[c.id]).map(c=>{
     const [Icon,category,scope,pass,fail,proof,missing,yes,whyYes,no,whyNo,old] = definitions[c.id]
-    return {...c, Icon, category, base:[scope,pass,fail,proof,missing], yes,whyYes,no,whyNo,old, published:true}
+    return {...c, Icon, category, base:[scope,pass,fail,proof,missing,t('重复检索只提示耗时风险，不影响本题结论。','Repeated searches flag a delay without changing the verdict.')], yes,whyYes,no,whyNo,old, published:true}
   }).concat(extra.map(c=>({...c, Icon:BookOpen, category:t('未分类','Unclassified'), base:[c.q,c.rule,'','','']})))
 }
 
-const ruleIcons=[Scan,CircleCheck,CircleX,FileText,FileQuestion]
+
 function Stamp({item}) {
   return <span className="stamp4"><item.Icon /></span>
 }
@@ -66,8 +67,9 @@ export function ScenarioLibrary({t,cases,extra,detail,navigate,create,drafts,sav
   const [notice,report]=useState('')
   const scroll=useRef(0)
   const sample=useRef(null)
+  const [sampleMode,setSampleMode]=useState('ready')
   const items=scenarios(cases,extra,t)
-  const fields=[t('适用范围','Scope'),t('通过条件','Pass criteria'),t('不通过条件','Fail criteria'),t('证据要求','Evidence required'),t('证据不足时','Missing evidence')]
+  const fields=[t('适用范围','Scope'),t('通过条件','Pass criteria'),t('不通过条件','Fail criteria'),t('证据要求','Evidence required'),t('证据不足时','Missing evidence'),t('仅诊断 · 执行效率','Diagnostic · efficiency')]
   const [mode,...parts]=detail.split('-')
   const item=items.find(s=>s.id===parts.join('-'))
   const live=items.filter(s=>s.published)
@@ -147,28 +149,7 @@ export function ScenarioLibrary({t,cases,extra,detail,navigate,create,drafts,sav
   }
   function detailView(s) {
     const next=live[(live.indexOf(s)+1)%live.length]
-    return <div className="detailGrid">
-      <div className="pane4 standard">
-        <div className="flex4"><Stamp item={s}/><h2>{t('判定标准','Decision rules')}</h2></div>
-        {fields.map((name,n)=>{
-          const Icon=ruleIcons[n]
-          return <div className="ruleline" key={n}>{heading(name,<Icon/>)}<div className="ruletext">{s.base[n]}</div></div>
-        })}
-      </div>
-      <div ref={sample} className="pane4 examplePane">
-        <div className="between"><h2>{t('关联样例','Example')}</h2><small>{s.id}　·　{suite}</small></div>
-        <h3>{s.q}</h3>
-        {evidence(s)}
-        {[true,false].map(ok=><details key={String(ok)} open className={'answer '+(ok?'yes':'no')}>
-          <summary><b className="flex4">{ok?<CircleCheck/>:<CircleX/>}{ok?t('通过示例','Pass example'):t('不通过示例','Fail example')}</b><ChevronDown/></summary>
-          <p>{ok?s.yes:s.no}</p><small>{ok?s.whyYes:s.whyNo}</small>
-        </details>)}
-        <div className="between samplefoot">
-          <small>{t('示例回答仅用于解释规则','Illustrative answers only')}</small>
-          <button className="go4" onClick={()=>open(next)}>{t('下一场景','Next')} · {next.title}<ChevronRight/></button>
-        </div>
-      </div>
-    </div>
+    return <Rules key={s.id} {...{s,t,sampleMode,setSampleMode,Stamp,next,open,suite,sample,evidence}}/>
   }
   function persist(e) {
     e.preventDefault()
@@ -201,7 +182,7 @@ export function ScenarioLibrary({t,cases,extra,detail,navigate,create,drafts,sav
           {s.published&&<button type="button" className="go4" onClick={()=>show('example')}><BookOpen/>{t('查看样例','Example')} {s.id}</button>}</div>
         <p className="legend5">{t('刷新后草稿清空，已发布版本与历史评测保持不变。','Drafts clear on reload. Published rules and previous evaluations are unchanged.')}</p>
         {!s.published&&<p className="legend5">{s.q} · {t('尚未关联样例和证据','No example or evidence linked')}</p>}
-        {fields.map((name,n)=><label className="field5" key={n}><b>{name}</b>
+        {fields.slice(0,current.length).map((name,n)=><label className="field5" key={n}><b>{name}{(n===1||n===3)&&<span className="required5">{t('必过','Required')}</span>}</b>
           <textarea rows="1" maxLength={300} required value={current[n]} onChange={e=>{
             change({...edits,[s.id]:{...edits[s.id],[n]:e.target.value}})
             report('')
@@ -226,7 +207,7 @@ export function ScenarioLibrary({t,cases,extra,detail,navigate,create,drafts,sav
     return <>
       {editing&&item.published?back(t('返回场景详情','Back to details'),()=>open(item)):toLibrary}
       <div className="between head4">
-        <div><div className="flex4"><h1>{item.title}</h1>{status(editing)}</div>
+        <div><div className="flex4"><h1>{item.title}</h1>{status(editing)}{!editing&&<Options {...{t,sampleMode,setSampleMode,Choice}}/>}</div>
           <div className="meta">{item.category}{item.published&&<>　/　{editing?t('基于场景 v2','Based on v2'):t('场景 v2','Rule v2')}　/　{suite}</>}</div>
         </div>
         {item.published&&<div className="flex4">

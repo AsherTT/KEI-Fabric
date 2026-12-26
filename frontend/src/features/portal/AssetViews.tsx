@@ -3,9 +3,10 @@ import { useState, type ReactNode } from 'react'
 import type { UseQueryResult } from '@tanstack/react-query'
 import { PaperTurn } from './PaperTurn'
 import { ArrowRight, ArrowUpRight, Braces, CheckCheck, ChevronRight, CircleDot, Clock3, Database, FileText, Layers3, Network, Search } from 'lucide-react'
-import type { CurrentUser, EvaluationRun } from '@/api/client'
+import type { CurrentUser } from '@/api/client'
 import { SessionAccess } from '../auth/SessionAccess'
 import { LocalDraftSubmit, LocalRunStatus } from './LocalRuns'
+import type { DraftRunActions } from './useDraftRuns'
 import { cases, codes, Empty, exampleRuns, href, Modal, projectTitles, Status, titles, useNarrow, type Asset, type Draft, type LocalDraftTarget, type Row, type Run } from './shared'
 
 export function Catalog({ search = '', close }: { search?: string; close?: () => void }) {
@@ -222,7 +223,7 @@ export function TaskForm({ asset, request, save, close }: { asset: Asset; reques
     (request.retest ? '修复后' : asset === 'finance' ? '改动后' : '客服质检示例'))
   const [input, setInput] = useState(request.run?.input ||
     (request.retest ? '重新回答本期收入题，再答一遍原本正确的本期支出题。' : '')), [fail, setFail] = useState(false), [error, setError] = useState('')
-  return <Modal title={request.retest ? '建立复测草稿' : '新建任务草稿'} close={close}>
+  return <Modal title={request.retest ? '建立复测草稿' : '新建任务草稿'} close={close} resumeOnAccess={Boolean(target)}>
     <form className="task" onSubmit={e => {
       e.preventDefault(); if (!title.trim() || !version.trim() || !input.trim()) { setError('请填写任务名称、使用的版本和任务输入。'); return }
       if (fail) { setFail(false); setError('模拟保存失败，输入已保留。'); return }
@@ -246,20 +247,14 @@ export function TaskForm({ asset, request, save, close }: { asset: Asset; reques
     </form>
   </Modal>
 }
-export function Drafts({ rows, asset, newTask, session }: {
-  rows: Draft[]; asset: Asset; newTask: () => void; session: UseQueryResult<CurrentUser>
+export function Drafts({ rows, asset, newTask, session, runs }: {
+  rows: Draft[]; asset: Asset; newTask: () => void; session: UseQueryResult<CurrentUser>; runs: DraftRunActions
 }) {
-  const [id, setId] = useState('')
-  const [params, setParams] = useSearchParams()
+  const [params] = useSearchParams()
   const drafts = rows.filter(draft => draft.project === asset)
-  const row = drafts.find(draft => draft.id === id)
+  const row = drafts.find(draft => draft.id === runs.selectedId)
   const runProject = params.get('runProject')
   const runId = params.get('run')
-
-  function openRun(run: EvaluationRun) {
-    setId('')
-    setParams({ runProject: run.project_id, run: run.id })
-  }
 
   return <>
     <div className="section-top">
@@ -269,7 +264,7 @@ export function Drafts({ rows, asset, newTask, session }: {
     {runProject && runId && <SessionAccess session={session}>
       <LocalRunStatus key={runProject + '/' + runId} project={runProject} id={runId} />
     </SessionAccess>}
-    {drafts.length ? drafts.map(x => <button key={x.id} className="asset-result draft" onClick={() => setId(x.id)}>
+    {drafts.length ? drafts.map(x => <button key={x.id} className="asset-result draft" onClick={() => runs.open(x)}>
       <CheckCheck size={18} />
       <span>
         <b>{x.title}</b>
@@ -277,7 +272,7 @@ export function Drafts({ rows, asset, newTask, session }: {
       </span>
       <ChevronRight size={16} />
     </button>) : <Empty title="当前没有草稿" text="可以从单题详情里建立复测草稿。" />}
-    {row && <Modal title={row.title} close={() => setId('')}>
+    {row && <Modal title={row.title} close={runs.close} startDismiss={runs.dismiss}>
       <div className="inner">
         <dl className="details">
           <div>
@@ -295,7 +290,8 @@ export function Drafts({ rows, asset, newTask, session }: {
               </Link>
             </dd>
           </div>}</dl>
-        {row.target ? <LocalDraftSubmit draft={row} target={row.target} onSubmitted={openRun} /> : null}
+        {row.target && <LocalDraftSubmit pending={runs.outcome?.status === 'pending'}
+          error={runs.outcome?.status === 'error' ? runs.outcome.error : undefined} submit={() => void runs.submit(row)} />}
       </div>
     </Modal>}</>
 }
