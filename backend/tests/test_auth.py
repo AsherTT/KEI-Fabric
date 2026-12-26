@@ -2,6 +2,7 @@ import os
 import secrets
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
+from http.cookies import SimpleCookie
 from uuid import uuid4
 
 import pytest
@@ -104,7 +105,7 @@ def test_register_login_logout_and_storage(client, database, monkeypatch):
     header = created.headers["set-cookie"].lower()
     assert all(
         flag in header
-        for flag in ("kei_session=", "httponly", "samesite=lax", "path=/", "max-age=604800")
+        for flag in ("kei_session=", "httponly", "samesite=lax", "path=/", "max-age=86400")
     )
     assert "secure" not in header and created.headers["cache-control"] == "no-store"
     token = client.cookies[COOKIE_NAME]
@@ -115,7 +116,7 @@ def test_register_login_logout_and_storage(client, database, monkeypatch):
             .one()
         )
         assert row.token_hash == token_hash(token) and token not in row.values()
-        assert row.expires_at - row.created_at == timedelta(days=7)
+        assert row.expires_at - row.created_at == timedelta(hours=24)
         stored = conn.scalar(sa.select(users.c.password_hash).where(users.c.id == user["id"]))
         assert raw["password"] not in stored and verify_password(raw["password"], stored)
     assert client.get(PREFIX + "/me").json() == {"authenticated": True, "user": user}
@@ -148,6 +149,36 @@ def test_register_login_logout_and_storage(client, database, monkeypatch):
     )
     assert logged.status_code == 200 and logged.json() == user
     assert "Secure" in logged.headers["set-cookie"] and client.cookies[COOKIE_NAME] != token
+
+
+def test_session_revision_changes_without_authorizing_any_request(client):
+    credentials = account()
+    login = {"email": credentials["email"], "password": credentials["password"]}
+    registered = client.post(PREFIX + "/register", json=credentials)
+    assert registered.status_code == 201
+    cookie = SimpleCookie()
+    for header in registered.headers.get_list("set-cookie"):
+        cookie.load(header)
+    revision = "kei_auth_revision"
+    initial = cookie[revision]
+    assert not initial["httponly"] and initial["path"] == "/" and initial["samesite"] == "lax"
+    assert cookie[COOKIE_NAME]["httponly"]
+
+    assert client.post(PREFIX + "/login", json={**login, "password": "incorrect"}).status_code == 401
+    assert client.cookies[revision] == initial.value
+    client.cookies.delete(revision)
+    assert client.get(PREFIX + "/me").json()["authenticated"]
+
+    logged = client.post(PREFIX + "/login", json=login)
+    assert logged.status_code == 200 and logged.json() == registered.json()
+    renewed = client.cookies[revision]
+    assert renewed != initial.value
+    with TestClient(client.app) as visitor:
+        visitor.cookies.set(revision, renewed)
+        assert not visitor.get(PREFIX + "/me").json()["authenticated"]
+    assert client.post(PREFIX + "/logout").status_code == 204
+    assert COOKIE_NAME not in client.cookies and client.cookies[revision] != renewed
+    assert not client.get(PREFIX + "/me").json()["authenticated"]
 
 
 @pytest.mark.parametrize(
@@ -289,3 +320,35 @@ def test_cookie_writes_require_same_origin(client):
     assert (
         client.post(PREFIX + "/logout", headers={"Origin": "http://testserver"}).status_code == 204
     )
+
+
+def test_configurable_session_ttl_hours(client, database, monkeypatch):
+    from kei_hub.modules.auth import DEFAULT_SESSION_TTL_HOURS, SESSION_LIFETIME, session_lifetime
+
+    assert DEFAULT_SESSION_TTL_HOURS == 24
+    assert SESSION_LIFETIME == timedelta(hours=24)
+
+    monkeypatch.delenv("KEI_HUB_SESSION_TTL_HOURS", raising=False)
+    assert session_lifetime() == timedelta(hours=24)
+
+    for invalid in ("", "   ", "0", "-4", "0.5", "721", "abc", "nan", "inf"):
+        monkeypatch.setenv("KEI_HUB_SESSION_TTL_HOURS", invalid)
+        assert session_lifetime() == timedelta(hours=24)
+
+    monkeypatch.setenv("KEI_HUB_SESSION_TTL_HOURS", "12.5")
+    assert session_lifetime() == timedelta(hours=12.5)
+
+    monkeypatch.setenv("KEI_HUB_SESSION_TTL_HOURS", "48")
+    raw = account()
+    created = client.post(PREFIX + "/register", json=raw)
+    assert created.status_code == 201
+    set_cookies = [h.lower() for h in created.headers.get_list("set-cookie")]
+    assert any("kei_session=" in h and "max-age=172800" in h for h in set_cookies)
+    assert any("kei_auth_revision=" in h and "max-age=172800" in h for h in set_cookies)
+    with database.connect() as conn:
+        row = (
+            conn.execute(sa.select(sessions).where(sessions.c.user_id == created.json()["id"]))
+            .mappings()
+            .one()
+        )
+        assert row.expires_at - row.created_at == timedelta(hours=48)

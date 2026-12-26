@@ -5,7 +5,7 @@ from typing import Literal
 from sqlalchemy.engine import Connection
 
 from kei_hub.modules.assessment_inputs import EvidenceId, MaterialSteps, RecordedAnswer
-from kei_hub.modules.assessment_runs import FrozenAssessmentRun, Source, Step
+from kei_hub.modules.assessment_runs import FrozenAssessmentRun, RunOrigin, Source, Step, run_origin
 from kei_hub.modules.assessment_trials import read_trial
 from kei_hub.modules.assessments import AssessmentManifest
 from kei_hub.modules.experiments import ManifestIntegrityError
@@ -34,7 +34,7 @@ class StepEvidenceLink(Record):
 
 
 class FindingTrace(Record):
-    origin: Literal["product_execution", "import_declaration", "unverified_record"]
+    origin: RunOrigin
     source: Source
     collector: EvidenceId | None
     framework: FrameworkCapture | None
@@ -124,8 +124,10 @@ def build_trace(
             location_state=location_state, location=location, missing=missing_observations(step, answer),
         ))
     return FindingTrace(
-        origin="product_execution" if record.execution else "import_declaration"
-        if record.framework_capture or record.source == "imported" else "unverified_record",
+        origin=run_origin(
+            record.source, has_execution=record.execution is not None,
+            has_framework_capture=record.framework_capture is not None,
+        ),
         source=record.source, collector=record.collector, framework=record.framework_capture,
         registered_build_sha256=plan.version.build_sha256, missing_step_ids=record.missing_step_ids,
         trial_path=trial_path, material_steps=material_steps, steps=links,

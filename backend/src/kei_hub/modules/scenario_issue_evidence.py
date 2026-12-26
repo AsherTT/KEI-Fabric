@@ -307,6 +307,10 @@ def _missing_evidence(load_run, pair):
     )
 
 
+def retest_pair_has_missing_evidence(conn, subject, project, pair):
+    return _missing_evidence(cache(partial(load_run_evidence, conn, subject, project)), pair)
+
+
 def _repaired_findings(load_diagnostics, original, case):
     for round_ in case.rounds:
         check = next((item for item in round_.checks if item.id == original.finding.id), None)

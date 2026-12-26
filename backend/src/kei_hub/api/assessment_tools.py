@@ -87,5 +87,5 @@ def read_query(
     operator: AssessmentOperator,
     response: Response,
 ) -> FrozenToolLookup:
-    with _transaction(operator, response) as conn:
+    with _transaction(operator, response, snapshot=True) as conn:
         return get_tool_lookup(conn, operator.subject, project_id, query_id)

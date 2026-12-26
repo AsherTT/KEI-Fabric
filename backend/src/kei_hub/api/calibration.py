@@ -24,6 +24,7 @@ from kei_hub.modules.calibration import (
     CalibrationIntake,
     CalibrationRequest,
     CalibrationSample,
+    CalibrationSummary,
     ExpertAdjudication,
     ExpertVote,
     ExpertVoteRequest,
@@ -37,6 +38,7 @@ from kei_hub.modules.calibration import (
     cast_vote,
     create_calibration,
     freeze_calibration,
+    list_calibrations,
     read_sample,
     validate_holdout,
 )
@@ -45,11 +47,12 @@ from kei_hub.modules.projects import Key
 from kei_hub.modules.scenario_library import MAX_SCENARIO_REVISION
 
 router = APIRouter(
-    prefix="/api/v1/projects/{project_id}/calibrations/{calibration_id}",
+    prefix="/api/v1/projects/{project_id}/calibrations",
     responses={**assessment_responses, 503: {"model": ErrorDetail}},
 )
 PreviewVersion = Annotated[int | None, Query(ge=1, le=MAX_SCENARIO_REVISION)]
-sample_path = "/samples/{sample_id}"
+item_path = "/{calibration_id}"
+sample_path = item_path + "/samples/{sample_id}"
 
 
 @contextmanager
@@ -68,7 +71,17 @@ def _calibration_transaction(operator, response, write_project=None, *, snapshot
         yield conn
 
 
-@router.put("", operation_id="createCalibration", responses=write_responses)
+@router.get("", operation_id="listCalibrations")
+def read_calibrations(
+    project_id: Key,
+    operator: AssessmentOperator,
+    response: Response,
+) -> list[CalibrationSummary]:
+    with _calibration_transaction(operator, response, snapshot=True) as conn:
+        return list_calibrations(conn, operator.subject, project_id)
+
+
+@router.put(item_path, operation_id="createCalibration", responses=write_responses)
 def write_calibration(
     project_id: Key, calibration_id: UUID, body: CalibrationRequest,
     operator: AssessmentOperator, response: Response,
@@ -77,7 +90,7 @@ def write_calibration(
         return create_calibration(conn, operator.subject, project_id, calibration_id, body)
 
 
-@router.get("", operation_id="getCalibration", responses={409: write_responses[409]})
+@router.get(item_path, operation_id="getCalibration", responses={409: write_responses[409]})
 def read_calibration(
     project_id: Key, calibration_id: UUID, operator: AssessmentOperator, response: Response,
     preview_version: PreviewVersion = None,
@@ -114,7 +127,7 @@ def read_calibration_sample(
         return read_sample(conn, operator.subject, project_id, calibration_id, sample_id)
 
 
-@router.get("/review-samples", operation_id="listBlindCalibrationSamples")
+@router.get(item_path + "/review-samples", operation_id="listBlindCalibrationSamples")
 def read_blind_samples(
     project_id: Key, calibration_id: UUID, operator: AssessmentOperator, response: Response,
 ) -> list[BlindReviewSample]:
@@ -123,7 +136,7 @@ def read_blind_samples(
 
 
 @router.put(
-    "/review-samples/{sample_id}/vote", operation_id="castCalibrationVote", responses=write_responses,
+    item_path + "/review-samples/{sample_id}/vote", operation_id="castCalibrationVote", responses=write_responses,
 )
 def write_vote(
     project_id: Key, calibration_id: UUID, sample_id: UUID, body: ExpertVoteRequest,
@@ -150,7 +163,7 @@ def write_adjudication(
         return adjudicate(conn, operator.subject, project_id, calibration_id, sample_id, body)
 
 
-@router.put("/freeze", operation_id="freezeCalibration", responses=write_responses)
+@router.put(item_path + "/freeze", operation_id="freezeCalibration", responses=write_responses)
 def write_freeze(
     project_id: Key, calibration_id: UUID, body: FreezeCalibrationRequest,
     operator: AssessmentOperator, response: Response,
@@ -159,7 +172,7 @@ def write_freeze(
         return freeze_calibration(conn, operator.subject, project_id, calibration_id, body)
 
 
-@router.put("/holdout-validation", operation_id="validateCalibrationHoldout", responses=write_responses)
+@router.put(item_path + "/holdout-validation", operation_id="validateCalibrationHoldout", responses=write_responses)
 def write_holdout_validation(
     project_id: Key, calibration_id: UUID, operator: AssessmentOperator, response: Response,
 ) -> HoldoutValidation:

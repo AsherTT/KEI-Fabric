@@ -414,7 +414,7 @@ def _compare(project, subject, request, legacy, scenario):
     )
 
 
-def _read_if_visible(conn, subject, row) -> FrozenDualReadComparison:
+def _read_if_visible(conn, subject, row, *, require_visible_plan=False) -> FrozenDualReadComparison:
     snapshot = DualReadSnapshot.model_validate(row["snapshot"])
     project, request = row["project_id"], snapshot.request
     if (snapshot.project_id, request.id) != (project, row["id"]) or snapshot_digest(
@@ -425,7 +425,7 @@ def _read_if_visible(conn, subject, row) -> FrozenDualReadComparison:
         get_assessment_run(conn, subject, project, request.legacy.run_id)
     else:
         get_experiment(conn, subject, project, request.legacy.experiment_id)
-    get_scenario_report(conn, subject, project, request.scenario_report_id)
+    get_scenario_report(conn, subject, project, request.scenario_report_id, require_visible_plan=require_visible_plan)
     for report in (snapshot.legacy, snapshot.scenario):
         for saved in report.issues:
             issue = readable_issue(conn, subject, project, saved.issue_id)
@@ -442,7 +442,7 @@ def get_dual_read(conn, subject, project, identifier) -> FrozenDualReadCompariso
     )
     if row is None:
         raise EvaluationNotFound
-    return _read_if_visible(conn, subject, row)
+    return _read_if_visible(conn, subject, row, require_visible_plan=True)
 
 
 def list_dual_reads(conn, subject, project) -> list[FrozenDualReadComparison]:
@@ -452,7 +452,7 @@ def list_dual_reads(conn, subject, project) -> list[FrozenDualReadComparison]:
     )
     for row in conn.execute(query).mappings():
         try:
-            comparisons.append(_read_if_visible(conn, subject, row))
+            comparisons.append(_read_if_visible(conn, subject, row, require_visible_plan=True))
         except EvaluationNotFound:
             continue
     return comparisons

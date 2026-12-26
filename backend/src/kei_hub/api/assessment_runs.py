@@ -1,13 +1,23 @@
 """Import sanitized scenario evidence and reopen it without dispatching an execution."""
 
+import re
+from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute
 
 from kei_hub.api.experiments import _transaction, assessment_responses
-from kei_hub.api.projects import AssessmentOperator, ErrorDetail, no_store, write_responses
+from kei_hub.api.projects import (
+    AssessmentOperator,
+    CodedError,
+    CookieUser,
+    ErrorDetail,
+    no_store,
+    require_same_origin,
+    write_responses,
+)
 from kei_hub.modules.assessment_reports import (
     AssessmentFinding,
     AssessmentReport,
@@ -28,6 +38,39 @@ from kei_hub.modules.assessment_runs import (
 from kei_hub.modules.projects import Key
 
 MAX_IMPORT_BYTES = 256 * 1024
+EXPECTED_USER = "X-KEI-Expected-User"
+EXPECTED_REVISION = "X-KEI-Expected-Auth-Revision"
+
+
+def require_import_confirmation(
+    request: Request,
+    user: CookieUser,
+    expected_user: Annotated[str | None, Header(alias=EXPECTED_USER)] = None,
+    expected_revision: Annotated[str | None, Header(alias=EXPECTED_REVISION)] = None,
+) -> None:
+    if expected_user is None and expected_revision is None:
+        return
+    if user:
+        require_same_origin(request)
+
+    revisions = [
+        part.partition("=")[2].strip()
+        for header in request.headers.getlist("cookie")
+        for part in header.split(";")
+        if part.partition("=")[0].strip() == "kei_auth_revision"
+    ]
+    revision_matches = (
+        not revisions if expected_revision == "unset" else
+        expected_revision is not None and re.fullmatch(r"[a-f0-9]{32}", expected_revision)
+        and revisions == [expected_revision]
+    )
+    if (
+        user and expected_user and expected_user == user.id and revision_matches
+        and len(request.headers.getlist(EXPECTED_USER)) == 1
+        and len(request.headers.getlist(EXPECTED_REVISION)) == 1
+    ):
+        return
+    raise CodedError(409, "IMPORT_CONFIRMATION_EXPIRED", "登录状态已变化，请重新核对并确认导入")
 
 
 class BoundedImportRequest(Request):
@@ -76,6 +119,7 @@ router = APIRouter(
     "/assessments/{assessment_id}/scenarios/{case_id}/run-records",
     status_code=201,
     operation_id="importAssessmentRun",
+    dependencies=[Depends(require_import_confirmation)],
     responses={
         **write_responses,
         413: {"model": ErrorDetail},
@@ -113,7 +157,7 @@ def read_runs(
 def read_run(
     project_id: Key, run_id: EvidenceId, operator: AssessmentOperator, response: Response
 ) -> FrozenAssessmentRun:
-    with _transaction(operator, response) as conn:
+    with _transaction(operator, response, snapshot=True) as conn:
         return get_assessment_run(conn, operator.subject, project_id, run_id)
 
 

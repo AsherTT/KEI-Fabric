@@ -14,6 +14,7 @@ from test_run_queue import enrollment
 
 from kei_hub.api.projects import PASSWORD
 from kei_hub.modules import assessment_trials
+from kei_hub.modules.holdout_access import calibrations, holdout_evidence
 from kei_hub.modules.projects import enroll, memberships
 from kei_hub.modules.run_worker import execute_once
 from kei_hub.modules.trial_execution import trial_effects
@@ -43,6 +44,34 @@ def run_all(engine):
         if execute_once(engine) is None:
             return
     pytest.fail("local trial work did not terminate")
+
+
+def test_batch_summaries_respect_held_child_run(pilot, database):
+    collection = create_plan(pilot)
+    held_path, held = batch(pilot, collection, planned=1)
+    ordinary_path, ordinary = batch(pilot, collection, planned=1)
+    run_all(database)
+    held_round = pilot.get(held_path + "/trials/1").raise_for_status().json()
+    ordinary_report = pilot.get(ordinary_path).raise_for_status().json()
+    study_id = uuid4()
+    with database.begin() as conn:
+        conn.execute(calibrations.insert().values(
+            project_id=PILOT, id=study_id,
+            header={"created_by": MEMBER, "setup": {"holdout_curator": "fixture-curator"}},
+        ))
+        conn.execute(holdout_evidence.insert().values(
+            project_id=PILOT, run_id=held_round["run_id"], calibration_id=study_id, legacy=True,
+        ))
+    activity = pilot.get(PROJECT_URL + "/overview/runs").raise_for_status().json()["items"]
+    listings = pilot.get(collection).raise_for_status().json()
+    assert (
+        {row["id"] for row in listings},
+        {row["id"] for row in activity if row["kind"] == "trial"},
+        pilot.get(held_path).status_code,
+        pilot.get(held_path + "/trials/1").status_code,
+    ) == ({ordinary["id"]}, {ordinary["id"]}, 404, 404)
+    assert held["id"] not in {row["id"] for row in activity}
+    assert pilot.get(ordinary_path).raise_for_status().json() == ordinary_report
 
 
 def test_trials_recovery_context_and_metering(pilot, database):

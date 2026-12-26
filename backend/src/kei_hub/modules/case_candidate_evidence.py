@@ -121,9 +121,9 @@ def resolve_feedback_evidence(conn, subject, project, reference):
     )
 
 
-def authorize_feedback(conn, subject, project, reference):
+def authorize_feedback(conn, subject, project, reference, *, require_visible_plan=False):
     if isinstance(reference, ReportIssueSource):
-        get_scenario_report(conn, subject, project, reference.report_id)
+        get_scenario_report(conn, subject, project, reference.report_id, require_visible_plan=require_visible_plan)
     elif isinstance(reference, ComparisonIssueSource):
         read_scenario_comparison(conn, subject, project, reference.comparison_id)
     elif reference.run_id is not None:

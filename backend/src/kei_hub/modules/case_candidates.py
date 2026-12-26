@@ -201,7 +201,7 @@ def _candidate_row(conn, project, identifier, *, lock=False):
     return row
 
 
-def _view(conn, subject, row):
+def _view(conn, subject, row, *, require_visible_plan=False):
     project = row["project_id"]
     query = select(case_candidate_sources).filter_by(project_id=project, candidate_id=row["id"])
     sources, digests = [], []
@@ -216,7 +216,7 @@ def _view(conn, subject, row):
             or entry.evidence.run_id != row["run_id"]
         ):
             raise ManifestIntegrityError
-        authorize_feedback(conn, subject, project, entry.reference)
+        authorize_feedback(conn, subject, project, entry.reference, require_visible_plan=require_visible_plan)
         sources.append(entry)
         digests.append(saved["sha256"])
     if not sources:
@@ -231,7 +231,7 @@ def _require_reader(conn, subject, project):
 
 def read_case_candidate(conn, subject, project, identifier):
     _require_reader(conn, subject, project)
-    return _view(conn, subject, _candidate_row(conn, project, identifier))
+    return _view(conn, subject, _candidate_row(conn, project, identifier), require_visible_plan=True)
 
 
 def _visible_cases(conn, subject, query):
@@ -239,7 +239,7 @@ def _visible_cases(conn, subject, query):
     visible = []
     for row in conn.execute(query.order_by(cols.created_at.desc(), cols.id)).mappings():
         try:
-            visible.append(_view(conn, subject, row))
+            visible.append(_view(conn, subject, row, require_visible_plan=True))
         except EvaluationNotFound:
             continue
     return visible

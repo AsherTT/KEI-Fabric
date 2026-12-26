@@ -19,8 +19,10 @@ from kei_hub.api.configuration_trials import router as configuration_trials_rout
 from kei_hub.api.cutover import router as cutover_router
 from kei_hub.api.experiments import router as experiments_router
 from kei_hub.api.operations import router as operations_router
+from kei_hub.api.project_overview import router as project_overview_router
 from kei_hub.api.projects import CodedError, coded_error_response, configure_registry
 from kei_hub.api.projects import router as projects_router
+from kei_hub.api.quality_workspace import router as quality_workspace_router
 from kei_hub.api.runs import router as runs_router
 from kei_hub.api.scenario_comparisons import router as scenario_comparisons_router
 from kei_hub.api.scenario_library import router as scenario_library_router
@@ -46,6 +48,8 @@ def create_app(web_dir: Path | None = None) -> FastAPI:
     api.include_router(scenario_library_router)
     api.include_router(scenario_reports_router)
     api.include_router(scenario_comparisons_router)
+    api.include_router(project_overview_router)
+    api.include_router(quality_workspace_router)
     api.include_router(calibration_router)
     api.include_router(case_candidates_router)
     api.include_router(configuration_trials_router)

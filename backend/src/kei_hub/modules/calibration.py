@@ -216,6 +216,8 @@ class ExpertResolution(Record):
 class SampleReview(Record):
     sample: CalibrationSample
     sample_sha256: Digest
+    question: CaseText
+    actual_answer: RecordedAnswer | None = None
     votes: list[ExpertVote]
     adjudication: ExpertAdjudication | None
     resolution: ExpertResolution | None
@@ -309,6 +311,48 @@ class CalibrationDetail(Record):
     preview: CalibrationComparison | None
     frozen: FrozenCalibration | None
     validation: HoldoutValidation | None
+
+
+CalibrationAccessRole = Literal[
+    "owner", "holdout_curator", "reviewer", "project_member", "project_readonly",
+]
+CalibrationPhase = Literal["calibrating", "frozen", "validated"]
+
+
+class BlindReviewProgress(Record):
+    visible_samples: int
+    voted_samples: int
+    open_samples: int
+
+
+class CalibrationSummary(Record):
+    id: UUID
+    project_id: Key
+    created_at: AwareDatetime
+    access_role: CalibrationAccessRole
+    phase: CalibrationPhase
+    can_view_detail: bool
+    can_blind_review: bool
+    can_manage: bool
+    restricted_reason: str | None = None
+    created_by: Key | None = None
+    holdout_curator: Key | None = None
+    reviewer_count: int
+    baseline: CalibrationStandard | None = None
+    candidate: CalibrationStandard | None = None
+    calibration_sample_count: int | None = None
+    calibration_resolved_count: int | None = None
+    calibration_disagreement_count: int | None = None
+    holdout_sample_count: int | None = None
+    holdout_resolved_count: int | None = None
+    holdout_disagreement_count: int | None = None
+    calibration_before: CalibrationCounts | None = None
+    calibration_after: CalibrationCounts | None = None
+    validation_before: CalibrationCounts | None = None
+    validation_after: CalibrationCounts | None = None
+    frozen_at: AwareDatetime | None = None
+    validated_at: AwareDatetime | None = None
+    blind_review: BlindReviewProgress | None = None
 
 
 def _study(conn: Connection, project_id, calibration_id, *, lock=False, required=True):
@@ -657,9 +701,11 @@ def _reviews(conn, header, rows):
             if scope is None:
                 raise ManifestIntegrityError
             origin = "legacy_public" if scope["legacy"] else "protected_intake"
+        snapshot = _snapshot(row)
         result.append(SampleReview(
-            sample=_snapshot(row).sample, sample_sha256=row["sha256"], votes=original,
-            adjudication=adjudication, resolution=final, holdout_origin=origin,
+            sample=snapshot.sample, sample_sha256=row["sha256"],
+            question=snapshot.blind.question, actual_answer=snapshot.blind.actual_answer,
+            votes=original, adjudication=adjudication, resolution=final, holdout_origin=origin,
         ))
     return result
 
@@ -814,3 +860,156 @@ def validate_holdout(conn: Connection, subject, project_id, calibration_id):
     )
     _update_study(conn, header, validation=validation.model_dump(mode="json"))
     return validation
+
+
+def _cohort_progress(conn: Connection, header: CalibrationHeader, rows) -> tuple[int, int, int]:
+    if not rows:
+        return 0, 0, 0
+    by_sample = _votes(conn, header, rows)
+    total = len(rows)
+    resolved = 0
+    disagreements = 0
+    needed = len(header.setup.reviewers)
+    for row in rows:
+        if row["adjudication"]:
+            resolved += 1
+            continue
+        ballots = by_sample[row["id"]]
+        if len(ballots) == needed:
+            if len({vote.ballot.verdict for vote in ballots}) == 1:
+                resolved += 1
+            else:
+                disagreements += 1
+    return total, resolved, disagreements
+
+
+def list_calibrations(conn: Connection, subject: str, project_id: str) -> list[CalibrationSummary]:
+    member_role = conn.scalar(
+        select(memberships.c.role).where(
+            memberships.c.project_id == project_id,
+            memberships.c.subject == subject,
+        )
+    )
+    rows = conn.execute(
+        select(calibrations).where(calibrations.c.project_id == project_id)
+    ).mappings().all()
+    parsed = []
+    for row in rows:
+        header = CalibrationHeader.model_validate(row["header"])
+        if (header.project_id, header.id) != (project_id, row["id"]):
+            raise ManifestIntegrityError
+        parsed.append((row, header))
+    parsed.sort(key=lambda item: (item[1].created_at, item[1].id), reverse=True)
+
+    if member_role is None:
+        assigned = [(row, header) for row, header in parsed if subject in header.setup.reviewers]
+        if not assigned:
+            raise EvaluationNotFound
+        summaries: list[CalibrationSummary] = []
+        for row, header in assigned:
+            frozen_obj = FrozenCalibration.model_validate(row["frozen"]) if row["frozen"] is not None else None
+            validation_obj = HoldoutValidation.model_validate(row["validation"]) if row["validation"] is not None else None
+            purposes = ("calibration", "holdout") if frozen_obj is not None else ("calibration",)
+            visible_rows = _cohort_rows(conn, header, purposes)
+            own_votes = _votes(conn, header, visible_rows, subject)
+            voted_count = sum(1 for item in visible_rows if own_votes[item["id"]])
+            open_count = sum(1 for item in visible_rows if _open_for_voting(row, item["purpose"]))
+            phase: CalibrationPhase = "validated" if validation_obj else "frozen" if frozen_obj else "calibrating"
+            summaries.append(CalibrationSummary(
+                id=header.id,
+                project_id=header.project_id,
+                created_at=header.created_at,
+                access_role="reviewer",
+                phase=phase,
+                can_view_detail=False,
+                can_blind_review=True,
+                can_manage=False,
+                restricted_reason="当前账号为独立盲评专家，仅展示分配给本人的盲评样本，不显示机器判定、规则标准或他人投票。",
+                reviewer_count=len(header.setup.reviewers),
+                frozen_at=frozen_obj.frozen_at if frozen_obj else None,
+                validated_at=validation_obj.validated_at if validation_obj else None,
+                blind_review=BlindReviewProgress(
+                    visible_samples=len(visible_rows),
+                    voted_samples=voted_count,
+                    open_samples=open_count,
+                ),
+            ))
+        return summaries
+
+    can_write = member_role in {"admin", "member"}
+    summaries = []
+    for row, header in parsed:
+        frozen_obj = FrozenCalibration.model_validate(row["frozen"]) if row["frozen"] is not None else None
+        validation_obj = HoldoutValidation.model_validate(row["validation"]) if row["validation"] is not None else None
+        phase = "validated" if validation_obj else "frozen" if frozen_obj else "calibrating"
+        is_owner = header.created_by == subject
+        is_curator = header.setup.holdout_curator == subject
+        if is_owner:
+            access_role: CalibrationAccessRole = "owner"
+        elif is_curator:
+            access_role = "holdout_curator"
+        elif member_role == "readonly":
+            access_role = "project_readonly"
+        else:
+            access_role = "project_member"
+
+        cal_rows = _cohort_rows(conn, header, ("calibration",))
+        cal_total, cal_resolved, cal_disagreements = _cohort_progress(conn, header, cal_rows)
+
+        hold_total: int | None = None
+        hold_resolved: int | None = None
+        hold_disagreements: int | None = None
+        val_before: CalibrationCounts | None = None
+        val_after: CalibrationCounts | None = None
+        if is_owner and frozen_obj is not None:
+            hold_rows = _cohort_rows(conn, header, ("holdout",))
+            hold_total, hold_resolved, hold_disagreements = _cohort_progress(conn, header, hold_rows)
+            if validation_obj is not None:
+                val_before = validation_obj.comparison.before
+                val_after = validation_obj.comparison.after
+        elif is_curator:
+            hold_rows = _cohort_rows(conn, header, ("holdout",))
+            hold_total = len(hold_rows)
+
+        restricted_reason: str | None = None
+        if is_owner and not can_write:
+            restricted_reason = "当前项目成员角色为只读，仅可查看校准详情与留出结果，无权执行裁定、冻结或留出验证。"
+        elif is_curator:
+            restricted_reason = "当前账号为留出登记人，仅可核对留出样本登记数量，不能查看校准维护明细或参与盲评。"
+        elif not is_owner:
+            restricted_reason = (
+                "当前账号为只读成员且非本项校准维护人，仅可查看公开校准概要；留出材料、样本明细与写入操作均受限。"
+                if member_role == "readonly"
+                else "当前账号非本项校准维护人，仅可查看公开校准概要；完整样本明细、留出材料与裁定/冻结仅限维护人。"
+            )
+
+        summaries.append(CalibrationSummary(
+            id=header.id,
+            project_id=header.project_id,
+            created_at=header.created_at,
+            access_role=access_role,
+            phase=phase,
+            can_view_detail=is_owner,
+            can_blind_review=False,
+            can_manage=is_owner and can_write,
+            restricted_reason=restricted_reason,
+            created_by=header.created_by,
+            holdout_curator=header.setup.holdout_curator,
+            reviewer_count=len(header.setup.reviewers),
+            baseline=header.baseline,
+            candidate=frozen_obj.comparison.candidate if frozen_obj else None,
+            calibration_sample_count=cal_total,
+            calibration_resolved_count=cal_resolved,
+            calibration_disagreement_count=cal_disagreements,
+            holdout_sample_count=hold_total,
+            holdout_resolved_count=hold_resolved,
+            holdout_disagreement_count=hold_disagreements,
+            calibration_before=frozen_obj.comparison.before if frozen_obj else None,
+            calibration_after=frozen_obj.comparison.after if frozen_obj else None,
+            validation_before=val_before,
+            validation_after=val_after,
+            frozen_at=frozen_obj.frozen_at if frozen_obj else None,
+            validated_at=validation_obj.validated_at if validation_obj else None,
+            blind_review=None,
+        ))
+    return summaries

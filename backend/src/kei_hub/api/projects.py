@@ -17,14 +17,15 @@ from sqlalchemy.engine import Connection, Engine, make_url
 from sqlalchemy.exc import ArgumentError, SQLAlchemyError
 
 from kei_hub.modules.auth import (
-    SESSION_LIFETIME,
     AuthUser,
     issue_session,
     local_user,
+    session_lifetime,
     session_user,
     users,
 )
 from kei_hub.modules.cutover_guard import Writer, guard_policy
+from kei_hub.modules.experiments import EvaluationNotFound
 from kei_hub.modules.project_connections import (
     ConnectionCheck,
     ConnectionCheckConflict,
@@ -34,6 +35,20 @@ from kei_hub.modules.project_connections import (
     VersionConnection,
     check_version_connection,
     get_version_connection,
+)
+from kei_hub.modules.project_settings import (
+    ProjectMemberDirectory,
+    ProjectMemberItem,
+    ProjectSettingsView,
+    SettingsConflictError,
+    SettingsPermissionError,
+    SettingsReferenceNotFound,
+    UpdateProjectMemberRoleRequest,
+    UpdateProjectSettingsRequest,
+    get_project_settings,
+    list_project_members,
+    update_project_member_role,
+    update_project_settings,
 )
 from kei_hub.modules.projects import (
     Key,
@@ -192,11 +207,25 @@ def secure_cookie(request: Request) -> bool:
     return os.getenv("KEI_HUB_COOKIE_SECURE") == "1" or request.url.scheme == "https"
 
 
-def set_session_cookie(response: Response, request: Request, token: str) -> None:
+def set_session_revision_cookie(
+    response: Response, request: Request, *, max_age: int | None = None
+) -> None:
+    # Browser reads use this only to detect changes while /auth/me is in flight.
+    effective_max_age = int(session_lifetime().total_seconds()) if max_age is None else max_age
     response.set_cookie(
-        COOKIE_NAME, token, max_age=int(SESSION_LIFETIME.total_seconds()),
+        "kei_auth_revision", secrets.token_hex(16),
+        max_age=effective_max_age,
+        samesite="lax", path="/", secure=secure_cookie(request),
+    )
+
+
+def set_session_cookie(response: Response, request: Request, token: str) -> None:
+    max_age = int(session_lifetime().total_seconds())
+    response.set_cookie(
+        COOKIE_NAME, token, max_age=max_age,
         httponly=True, samesite="lax", path="/", secure=secure_cookie(request),
     )
+    set_session_revision_cookie(response, request, max_age=max_age)
 
 
 def cookie_identity(request: Request, token: SessionToken) -> AuthUser | None:
@@ -401,3 +430,104 @@ def version_connection_check(
 
 
 router.include_router(connection_router)
+
+settings_responses = {
+    401: {"model": ErrorDetail},
+    403: {"model": CodedErrorDetail | ErrorDetail},
+    404: {"model": ErrorDetail},
+    409: {"model": CodedErrorDetail},
+    503: {"model": ErrorDetail},
+}
+
+
+@router.get(
+    "/api/v1/projects/{project_id}/settings",
+    operation_id="getProjectSettings",
+    responses=settings_responses,
+)
+def read_project_settings(
+    project_id: Key,
+    operator: AssessmentOperator,
+    response: Response,
+) -> ProjectSettingsView:
+    try:
+        with project_transaction(operator, response, snapshot=True) as connection:
+            return get_project_settings(connection, operator.subject, project_id)
+    except EvaluationNotFound:
+        raise HTTPException(404, "项目不存在或无权访问", headers=no_store) from None
+    except SQLAlchemyError:
+        raise HTTPException(503, "项目设置服务暂不可用", headers=no_store) from None
+
+
+@router.put(
+    "/api/v1/projects/{project_id}/settings",
+    operation_id="updateProjectSettings",
+    responses={**settings_responses, 422: {"model": ErrorDetail}},
+)
+def write_project_settings(
+    project_id: Key,
+    body: UpdateProjectSettingsRequest,
+    operator: AssessmentOperator,
+    response: Response,
+) -> ProjectSettingsView:
+    try:
+        with project_transaction(operator, response) as connection:
+            return update_project_settings(connection, operator.subject, project_id, body)
+    except EvaluationNotFound:
+        raise HTTPException(404, "项目不存在或无权访问", headers=no_store) from None
+    except SettingsReferenceNotFound as exc:
+        raise HTTPException(404, str(exc), headers=no_store) from None
+    except SettingsPermissionError as exc:
+        raise CodedError(403, exc.code, exc.detail) from None
+    except SettingsConflictError as exc:
+        raise CodedError(409, exc.code, exc.detail) from None
+    except SQLAlchemyError:
+        raise HTTPException(503, "项目设置服务暂不可用", headers=no_store) from None
+
+
+@router.get(
+    "/api/v1/projects/{project_id}/members",
+    operation_id="listProjectMembers",
+    responses=settings_responses,
+)
+def read_project_members(
+    project_id: Key,
+    operator: AssessmentOperator,
+    response: Response,
+) -> ProjectMemberDirectory:
+    try:
+        with project_transaction(operator, response, snapshot=True) as connection:
+            return list_project_members(connection, operator.subject, project_id)
+    except EvaluationNotFound:
+        raise HTTPException(404, "项目不存在或无权访问", headers=no_store) from None
+    except SQLAlchemyError:
+        raise HTTPException(503, "项目成员服务暂不可用", headers=no_store) from None
+
+
+@router.put(
+    "/api/v1/projects/{project_id}/members/{member_subject}",
+    operation_id="updateProjectMemberRole",
+    responses={**settings_responses, 422: {"model": ErrorDetail}},
+)
+def write_project_member_role(
+    project_id: Key,
+    member_subject: Key,
+    body: UpdateProjectMemberRoleRequest,
+    operator: AssessmentOperator,
+    response: Response,
+) -> ProjectMemberItem:
+    try:
+        with project_transaction(operator, response) as connection:
+            return update_project_member_role(
+                connection, operator.subject, project_id, member_subject, body
+            )
+    except EvaluationNotFound:
+        raise HTTPException(404, "项目不存在或无权访问", headers=no_store) from None
+    except SettingsReferenceNotFound as exc:
+        raise HTTPException(404, str(exc), headers=no_store) from None
+    except SettingsPermissionError as exc:
+        raise CodedError(403, exc.code, exc.detail) from None
+    except SettingsConflictError as exc:
+        raise CodedError(409, exc.code, exc.detail) from None
+    except SQLAlchemyError:
+        raise HTTPException(503, "项目成员服务暂不可用", headers=no_store) from None

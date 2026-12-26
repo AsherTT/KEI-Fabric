@@ -4,10 +4,21 @@ from datetime import UTC, datetime, timedelta, timezone
 from typing import Literal
 from uuid import UUID
 
-from sqlalchemy import Column, DateTime, ForeignKeyConstraint, String, Table, Uuid, func, select
+from sqlalchemy import (
+    Column,
+    DateTime,
+    ForeignKeyConstraint,
+    String,
+    Table,
+    Uuid,
+    cast,
+    func,
+    select,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.engine import Connection
 
+from kei_hub.modules.assessment_batch_queue import trial_batches, trial_calls
 from kei_hub.modules.assessment_inputs import (
     AccessObservation,
     MaterialRef,
@@ -18,6 +29,7 @@ from kei_hub.modules.assessment_inputs import (
 from kei_hub.modules.assessment_runs import (
     AssessmentRunBinding,
     ToolObservation,
+    assessment_runs,
     bind_assessment_run,
 )
 from kei_hub.modules.assessments import FrozenAssessment, assessments, get_assessment
@@ -34,6 +46,7 @@ from kei_hub.modules.experiments import (
     snapshot_digest,
     source_excerpts,
 )
+from kei_hub.modules.holdout_access import has_holdout_table, restricted_evidence
 from kei_hub.modules.projects import Digest, EnrollmentConflict, Key, Record, add_record, metadata
 
 tool_lookup_receipts = Table(
@@ -237,7 +250,44 @@ def get_tool_lookup(
     stored = _stored_lookup(conn, subject, project_id, query_id)
     if stored is None:
         raise EvaluationNotFound
-    return stored[0]
+    receipt = stored[0]
+    if not has_holdout_table(conn):
+        return receipt
+
+    binding = receipt.snapshot.binding
+    private = restricted_evidence(subject, project_id).cte("restricted_receipt_evidence")
+    parent_restricted = select(1).select_from(private).where(
+        private.c.private_assessment_id == binding.assessment_id,
+    ).exists()
+    run, batch, call = assessment_runs.c, trial_batches.c, trial_calls.c
+    evidence = run.snapshot["evidence"]
+    link = evidence["execution"]
+    round_snapshot = batch.trials[call.round_number - 1]
+    lookup = call.result["execution"]["lookup"]
+    held_receipt = select(1).select_from(private.join(
+        assessment_runs, (run.project_id == project_id) & (run.run_id == private.c.run_id),
+    ).join(
+        trial_batches, (batch.project_id == run.project_id) & (batch.assessment_id == run.assessment_id)
+        & (cast(batch.id, String) == link["batch_id"].astext),
+    ).join(
+        trial_calls, (call.project_id == batch.project_id) & (call.batch_id == batch.id)
+        & (cast(call.round_number, String) == link["trial"].astext),
+    )).where(
+        run.assessment_id == binding.assessment_id,
+        run.snapshot["binding"] == binding.model_dump(mode="json"),
+        batch.plan["binding"] == run.snapshot["binding"],
+        evidence["run_id"].astext == run.run_id,
+        round_snapshot["run_id"].astext == run.run_id,
+        round_snapshot["run_sha256"].astext == run.sha256,
+        round_snapshot["trial_plan_sha256"].astext == batch.plan_sha256,
+        link["trial_plan_sha256"].astext == batch.plan_sha256,
+        call.result["id"].astext == call.call_id,
+        lookup["id"].astext == str(query_id),
+        lookup["sha256"].astext == receipt.sha256,
+    ).exists()
+    if conn.scalar(select(parent_restricted | held_receipt)):
+        raise EvaluationNotFound
+    return receipt
 
 
 def save_tool_lookup(

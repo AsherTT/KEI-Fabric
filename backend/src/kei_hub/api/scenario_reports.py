@@ -55,8 +55,8 @@ def write_report(
 def read_report(
     project_id: Key, report_id: UUID, operator: AssessmentOperator, response: Response
 ) -> FrozenScenarioReport:
-    with _transaction(operator, response) as conn:
-        return get_scenario_report(conn, operator.subject, project_id, report_id)
+    with _transaction(operator, response, snapshot=True) as conn:
+        return get_scenario_report(conn, operator.subject, project_id, report_id, require_visible_plan=True)
 
 
 @router.get("/reports/v2/{report_id}/checks/{criterion_id}/evidence", operation_id="getScenarioCheckEvidence")

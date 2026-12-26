@@ -58,22 +58,33 @@ holdout_evidence = Table(
 )
 
 
-def visible_evidence(conn, subject, project_id, *, run_id=None, assessment_id=None):
+def has_holdout_table(conn):
     # The current API also reopens ordinary plans on pre-calibration migration fixtures.
     if conn.scalar(select(func.to_regclass(holdout_evidence.name))) is None:
         revision = conn.exec_driver_sql("SELECT version_num FROM alembic_version").scalar_one()
         if revision.startswith(tuple(f"{number:04d}_" for number in range(1, 22))):
-            return true()
+            return False
         raise ManifestIntegrityError
+    return True
+
+
+def restricted_evidence(subject, project_id):
     scope, study = holdout_evidence.c, calibrations.c
-    target = scope.run_id == run_id if run_id is not None else scope.private_assessment_id == assessment_id
     allowed = or_(
         study.header["setup"]["holdout_curator"].astext == subject,
         study.frozen.is_not(None) & (study.header["created_by"].astext == subject),
     )
-    return ~select(1).select_from(holdout_evidence.join(
+    return select(scope.run_id, scope.private_assessment_id).select_from(holdout_evidence.join(
         calibrations, (study.project_id == scope.project_id) & (study.id == scope.calibration_id),
-    )).where(scope.project_id == project_id, target, allowed.is_not(true())).exists()
+    )).where(scope.project_id == project_id, allowed.is_not(true()))
+
+
+def visible_evidence(conn, subject, project_id, *, run_id=None, assessment_id=None, has_table=None):
+    if not (has_holdout_table(conn) if has_table is None else has_table):
+        return true()
+    scope = holdout_evidence.c
+    target = scope.run_id == run_id if run_id is not None else scope.private_assessment_id == assessment_id
+    return ~restricted_evidence(subject, project_id).where(target).exists()
 
 
 def require_visible_evidence(conn, subject, project_id, **identity):

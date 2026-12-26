@@ -21,6 +21,7 @@ from kei_hub.api.projects import (
     require_same_origin,
     secure_cookie,
     set_session_cookie,
+    set_session_revision_cookie,
 )
 from kei_hub.modules import auth
 
@@ -137,6 +138,8 @@ def logout(request: Request, response: Response, token: SessionToken) -> None:
     response.delete_cookie(
         COOKIE_NAME, httponly=True, samesite="lax", path="/", secure=secure_cookie(request)
     )
+    # Renew on logout too, including when an older session had no revision cookie.
+    set_session_revision_cookie(response, request)
 
 
 @router.get("/me", operation_id="getCurrentUser", openapi_extra={"security": [{}]})

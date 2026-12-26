@@ -6,7 +6,7 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import AfterValidator, AwareDatetime, Field, model_validator
-from sqlalchemy import Column, ForeignKeyConstraint, String, Table, Uuid, select
+from sqlalchemy import Column, ForeignKeyConstraint, String, Table, Uuid, func, select
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.engine import Connection
 
@@ -58,7 +58,22 @@ assessment_runs = Table(
 )
 
 Source = Literal["synthetic", "imported"]
+RunOrigin = Literal["product_execution", "import_declaration", "unverified_record"]
 Status = Literal["completed", "failed", "running", "unknown"]
+
+
+def run_origin(source: Source, *, has_execution: bool, has_framework_capture: bool) -> RunOrigin:
+    if has_execution:
+        return "product_execution"
+    if has_framework_capture or source == "imported":
+        return "import_declaration"
+    return "unverified_record"
+
+
+def delivered_answer_text(
+    *, has_execution: bool, final_output: str | None, annotated_answer: str | None,
+) -> str | None:
+    return final_output if has_execution else annotated_answer
 
 
 def utc_time(value: datetime) -> datetime:
@@ -239,12 +254,15 @@ class AssessmentRunEvidence(AssessmentRunImport):
 
     def delivered_answer(self) -> RecordedAnswer | None:
         answer = self.annotations.answer if self.annotations else None
-        if self.execution is None:
-            return answer
-
-        text = self.final_output_summary
+        has_execution = self.execution is not None
+        text = delivered_answer_text(
+            has_execution=has_execution, final_output=self.final_output_summary,
+            annotated_answer=answer.text if answer else None,
+        )
         if text is None:
             return None
+        if not has_execution:
+            return answer
         # Earlier financial trials could annotate a model reply from a failed attempt.
         if self.status == "completed" and answer and answer.text == text:
             model = next((step for step in reversed(self.steps) if step.id.endswith("-model")), None)
@@ -273,6 +291,10 @@ class AssessmentRunSummary(ObservationWindow):
     coverage: Coverage
     status: Status
     sha256: Digest
+    origin: RunOrigin = Field(json_schema_extra={"readOnly": True})
+    step_count: int = Field(ge=0, json_schema_extra={"readOnly": True})
+    has_recorded_answer: bool = Field(json_schema_extra={"readOnly": True})
+    build_match: bool | None = Field(json_schema_extra={"readOnly": True})
 
 
 def import_assessment_run(
@@ -338,6 +360,7 @@ def get_assessment_run(
                 cols.run_id == run_id,
                 can_access_project(subject, project_id),
                 visible_evidence(conn, subject, project_id, run_id=run_id),
+                visible_evidence(conn, subject, project_id, assessment_id=cols.assessment_id),
             )
         )
         .mappings()
@@ -377,6 +400,13 @@ def list_assessment_runs(
     cols = assessment_runs.c
     binding = cols.snapshot["binding"]
     evidence = cols.snapshot["evidence"]
+    capture = evidence["framework_capture"]
+    plan = assessments.c
+    frozen_plan = assessment_runs.outerjoin(
+        assessments,
+        (plan.project_id == cols.project_id) & (plan.id == cols.assessment_id)
+        & (plan.manifest_sha256 == binding["plan_sha256"].astext),
+    )
     query = select(
         binding.label("binding"),
         cols.run_id,
@@ -385,15 +415,33 @@ def list_assessment_runs(
             evidence[name].astext.label(name)
             for name in ("source", "coverage", "status", "started_at", "ended_at")
         ),
-    ).where(
+        evidence["execution"].astext.is_not(None).label("has_execution"),
+        capture.astext.is_not(None).label("has_framework_capture"),
+        evidence["final_output_summary"].astext.label("final_output"),
+        evidence["annotations"]["answer"]["text"].astext.label("annotated_answer"),
+        func.jsonb_array_length(evidence["steps"]).label("step_count"),
+        (capture["build_sha256"].astext == plan.manifest["version"]["build_sha256"].astext).label("build_match"),
+    ).select_from(frozen_plan).where(
         cols.project_id == project_id,
         visible_evidence(conn, subject, project_id, run_id=cols.run_id),
+        visible_evidence(conn, subject, project_id, assessment_id=cols.assessment_id),
     )
     if assessment_id is not None:
         query = query.where(cols.assessment_id == assessment_id)
     if case_id is not None:
         query = query.where(binding["case_id"].astext == case_id)
-    return [
-        AssessmentRunSummary.model_validate(row)
-        for row in conn.execute(query.order_by(cols.run_id)).mappings()
-    ]
+    summaries = []
+    for row in conn.execute(query.order_by(cols.run_id)).mappings():
+        summary = dict(row)
+        has_execution = summary.pop("has_execution")
+        summary["origin"] = run_origin(
+            summary["source"], has_execution=has_execution,
+            has_framework_capture=summary.pop("has_framework_capture"),
+        )
+        text = delivered_answer_text(
+            has_execution=has_execution, final_output=summary.pop("final_output"),
+            annotated_answer=summary.pop("annotated_answer"),
+        )
+        summary["has_recorded_answer"] = bool(text and text.strip())
+        summaries.append(AssessmentRunSummary.model_validate(summary))
+    return summaries

@@ -9,9 +9,13 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
+    Integer,
     MetaData,
     String,
     Table,
+    Text,
+    UniqueConstraint,
+    Uuid,
     and_,
     case,
     func,
@@ -34,6 +38,86 @@ memberships = Table(
     Column("subject", String(64), primary_key=True),
     Column("role", String(24), nullable=False, server_default="member"),
     CheckConstraint("role IN ('readonly','member','admin')", name="ck_project_memberships_role"),
+)
+review_facts = Table(
+    "evaluation_review_facts", metadata,
+    Column("project_id", String(64), ForeignKey("projects.id"), primary_key=True),
+    Column("event_id", String(64), primary_key=True),
+    Column("item_id", Uuid, nullable=False),
+    Column("revision", Integer, nullable=False),
+    Column("action", String(16), nullable=False),
+    Column("state", String(16), nullable=False),
+    Column("actor", String(64), nullable=False),
+    Column("assignee", String(64)),
+    Column("confirmation", String(64), nullable=False),
+    Column("fact_sha256", String(64), nullable=False),
+    Column("received_at", DateTime(timezone=True), nullable=False),
+    Column("anchor", JSONB(none_as_null=True)),
+    Column("assessment_id", Uuid),
+    Column("case_title", Text),
+    UniqueConstraint("project_id", "item_id", "revision", name="uq_review_item_revision"),
+    CheckConstraint(
+        "(action = 'connect' AND state = 'connected' AND revision = 0 "
+        "AND anchor IS NULL AND assessment_id IS NULL AND case_title IS NULL AND assignee IS NULL) "
+        "OR (action IN ('open', 'assign', 'close', 'revoke', 'reopen') AND revision > 0 "
+        "AND state IN ('open', 'closed', 'revoked') "
+        "AND anchor IS NOT NULL AND assessment_id IS NOT NULL AND case_title IS NOT NULL)",
+        name="ck_review_event_shape",
+    ),
+)
+review_actions = Table(
+    "evaluation_review_actions", metadata,
+    Column("project_id", String(64), primary_key=True),
+    Column("item_id", Uuid, primary_key=True),
+    Column("position", Integer, primary_key=True),
+    Column("fact_revision", Integer, nullable=False),
+    Column("event_id", Uuid, nullable=False),
+    Column("request_id", Uuid, nullable=False),
+    Column("request_sha256", String(64), nullable=False),
+    Column("actor", String(64), nullable=False),
+    Column("received_at", DateTime(timezone=True), nullable=False),
+    Column("action", String(16), nullable=False),
+    Column("reason", Text, nullable=False),
+    Column("destination", String(24)),
+    Column("target_position", Integer),
+    Column("outcome", String(16)),
+    Column("close_revision", Integer),
+    UniqueConstraint("project_id", "event_id", name="uq_review_action_event"),
+    UniqueConstraint("project_id", "request_id", name="uq_review_action_request"),
+    UniqueConstraint("project_id", "item_id", "fact_revision", "position", name="uq_review_action_epoch"),
+    UniqueConstraint("project_id", "item_id", "target_position", name="uq_review_action_withdrawal"),
+    UniqueConstraint("project_id", "item_id", "close_revision", name="uq_review_action_close"),
+    ForeignKeyConstraint(
+        ("project_id", "item_id", "fact_revision"),
+        ("evaluation_review_facts.project_id", "evaluation_review_facts.item_id", "evaluation_review_facts.revision"),
+        name="fk_review_action_fact",
+    ),
+    ForeignKeyConstraint(
+        ("project_id", "item_id", "close_revision"),
+        ("evaluation_review_facts.project_id", "evaluation_review_facts.item_id", "evaluation_review_facts.revision"),
+        name="fk_review_action_close",
+    ),
+    ForeignKeyConstraint(
+        ("project_id", "item_id", "fact_revision", "target_position"),
+        ("evaluation_review_actions.project_id", "evaluation_review_actions.item_id",
+         "evaluation_review_actions.fact_revision", "evaluation_review_actions.position"),
+        name="fk_review_action_target",
+    ),
+    CheckConstraint(
+        "position > 0 AND fact_revision > 0 AND char_length(btrim(reason)) BETWEEN 1 AND 2000 "
+        "AND request_sha256 ~ '^[a-f0-9]{64}$'",
+        name="ck_review_action_fields",
+    ),
+    CheckConstraint(
+        "(action = 'route' AND destination IS NOT NULL "
+        "AND destination IN ('collect_evidence', 'question_error', 'challenge_score', 'development') "
+        "AND target_position IS NULL AND outcome IS NULL AND close_revision IS NULL) "
+        "OR (action = 'withdraw' AND destination IS NULL AND target_position = position - 1 "
+        "AND target_position IS NOT NULL AND outcome IS NULL AND close_revision IS NULL) "
+        "OR (action = 'opinion' AND destination IS NULL AND target_position IS NULL AND outcome IS NOT NULL "
+        "AND outcome IN ('pass', 'fail') AND close_revision IS NOT NULL AND close_revision = fact_revision + 1)",
+        name="ck_review_action_shape",
+    ),
 )
 environments = Table(
     "project_environments",
@@ -144,6 +228,7 @@ class ProjectDetail(ProjectInfo):
     environments: list[ProjectInfo]
     agents: list[AgentInfo]
     versions: list[ProjectVersion]
+    member_role: Literal["admin", "member", "readonly"] | None = None
 
 
 class Enrollment(Record):
@@ -273,7 +358,10 @@ def list_projects(
 
 def get_project(connection: Connection, subject: str, project_id: str) -> ProjectDetail | None:
     project = connection.execute(
-        permitted_projects(subject).where(projects.c.id == project_id)
+        permitted_projects(subject).where(projects.c.id == project_id).add_columns(
+            # Physical registries before 0009 do not have the role column.
+            func.to_jsonb(memberships.table_valued()).op("->>")("role").label("member_role")
+        )
     ).mappings().one_or_none()
     if project is None:
         return None

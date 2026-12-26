@@ -130,17 +130,25 @@ def _stored_report(
     subject: str,
     project_id: str,
     report_id: UUID,
+    *,
+    require_visible_plan: bool = False,
 ) -> tuple[FrozenScenarioReport, str] | None:
     cols = scenario_reports.c
+    query = select(scenario_reports).where(
+        cols.project_id == project_id,
+        cols.id == report_id,
+        can_access_project(subject, project_id),
+        visible_evidence(conn, subject, project_id, run_id=cols.run_id),
+    )
+    if require_visible_plan:
+        run = assessment_runs.c
+        query = query.where(select(1).where(
+            run.project_id == cols.project_id,
+            run.run_id == cols.run_id,
+            visible_evidence(conn, subject, project_id, assessment_id=run.assessment_id),
+        ).exists())
     row = (
-        conn.execute(
-            select(scenario_reports).where(
-                cols.project_id == project_id,
-                cols.id == report_id,
-                can_access_project(subject, project_id),
-                visible_evidence(conn, subject, project_id, run_id=cols.run_id),
-            )
-        )
+        conn.execute(query)
         .mappings()
         .one_or_none()
     )
@@ -166,8 +174,10 @@ def get_scenario_report(
     subject: str,
     project_id: str,
     report_id: UUID,
+    *,
+    require_visible_plan: bool = False,
 ) -> FrozenScenarioReport:
-    stored = _stored_report(conn, subject, project_id, report_id)
+    stored = _stored_report(conn, subject, project_id, report_id, require_visible_plan=require_visible_plan)
     if stored is None:
         raise EvaluationNotFound
     return stored[0]
@@ -176,7 +186,7 @@ def get_scenario_report(
 def get_scenario_check_evidence(
     conn: Connection, subject: str, project_id: str, report_id: UUID, criterion_id: str,
 ) -> ScenarioCheckEvidence:
-    report = get_scenario_report(conn, subject, project_id, report_id)
+    report = get_scenario_report(conn, subject, project_id, report_id, require_visible_plan=True)
     score = report.snapshot.score
     check = next((item for item in score.checks if item.criterion_id == criterion_id), None)
     if check is None:
@@ -300,10 +310,13 @@ def _import_run(
     return run, case
 
 
-def _replay(stored: tuple[FrozenScenarioReport, str], request_sha256: str) -> FrozenScenarioReport:
+def _replay(conn, subject, project_id, stored: tuple[FrozenScenarioReport, str], request_sha256: str) -> FrozenScenarioReport:
     report, previous_request = stored
     if previous_request != request_sha256:
         raise EnrollmentConflict("同一报告编号已用于其他请求")
+    visible = get_scenario_report(conn, subject, project_id, report.snapshot.id, require_visible_plan=True)
+    if visible.sha256 != report.sha256:
+        raise ManifestIntegrityError
     return report
 
 
@@ -333,7 +346,7 @@ def create_scenario_report(
     if stored is not None:
         if require_new:
             raise EnrollmentConflict("登记留出须使用新报告")
-        return _replay(stored, request_sha256)
+        return _replay(conn, subject, project_id, stored, request_sha256)
 
     original_report_path = None
     if isinstance(body, ImportScenarioReport):
@@ -391,4 +404,4 @@ def create_scenario_report(
     stored = _stored_report(conn, subject, project_id, report_id)
     if stored is None:
         raise ManifestIntegrityError
-    return _replay(stored, request_sha256)
+    return _replay(conn, subject, project_id, stored, request_sha256)

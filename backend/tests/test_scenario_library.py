@@ -15,7 +15,7 @@ from test_run_queue import enrollment
 from kei_hub.api.app import create_app
 from kei_hub.api.projects import OPERATOR, PASSWORD
 from kei_hub.modules.experiments import snapshot_digest
-from kei_hub.modules.projects import enroll, memberships
+from kei_hub.modules.projects import enroll, memberships, projects
 from kei_hub.modules.scenario_library import scenario_versions
 
 database = test_s4_0c_hardening.database
@@ -54,6 +54,60 @@ def api(database, monkeypatch):
             client.auth = (SUBJECT, os.environ[PASSWORD])
             read(client.put(f"{SUITE_URL}/v1", json=initial_suite()))
             yield client
+    finally:
+        app.state.auth_engine.dispose()
+
+
+def test_project_detail_roles_without_an_assistant_and_before_role_column(database, monkeypatch):
+    monkeypatch.setenv(OPERATOR, SUBJECT)
+    migrate("upgrade", "0008_auth_users_sessions")
+    with database.begin() as conn:
+        conn.execute(projects.insert().values(id=PROJECT, name="Project without an assistant"))
+        conn.execute(memberships.insert().values(project_id=PROJECT, subject=SUBJECT))
+    app = create_app()
+    try:
+        with TestClient(app) as client:
+            client.auth = (SUBJECT, os.environ[PASSWORD])
+            legacy = read(client.get(PROJECT_URL))
+            assert legacy["versions"] == []
+            assert "member_role" not in legacy
+    finally:
+        app.state.auth_engine.dispose()
+
+    migrate("upgrade", "head")
+    app = create_app()
+    try:
+        with TestClient(app) as cookie:
+            user = read(cookie.post("/api/v1/auth/register", json=account()), 201)
+            match = memberships.c.project_id == PROJECT, memberships.c.subject == user["subject"]
+            with database.begin() as conn:
+                conn.execute(memberships.insert().values(project_id=PROJECT, subject=user["subject"], role="member"))
+            assert read(cookie.get(PROJECT_URL)) == {**legacy, "member_role": "member"}
+            assert read(cookie.get("/api/v1/projects")) == [{"id": PROJECT, "name": legacy["name"]}]
+            assert read(cookie.get("/api/v1/auth/me"))["user"]["default_role"] == "readonly"
+            read(cookie.put(f"{SUITE_URL}/v1", json=initial_suite()))
+            draft = read(cookie.post(SCENARIOS, json=body()), 201)
+            path = f"{SCENARIOS}/{draft['id']}"
+            preview = read(cookie.post(path + "/versions", json={"expected_revision": 1}), 201)
+            with database.begin() as conn:
+                assert conn.execute(memberships.update().where(*match).values(role="readonly")).rowcount == 1
+            assert read(cookie.get(PROJECT_URL)) == {**legacy, "member_role": "readonly"}
+            changes = body(goal="Updated draft only", expected_revision=1)
+            assert read(cookie.put(path, json=changes), 403)["code"] == "FORBIDDEN_READONLY_ROLE"
+            assert read(cookie.get(path)) == draft
+            assert read(cookie.get(path + "/versions/1")) == preview
+            with database.begin() as conn:
+                assert conn.execute(memberships.update().where(*match).values(role="member")).rowcount == 1
+            assert read(cookie.get(PROJECT_URL)) == {**legacy, "member_role": "member"}
+            assert read(cookie.put(path, json=changes))["revision"] == 2
+            with database.begin() as conn:
+                assert conn.execute(memberships.update().where(*match).values(role="admin")).rowcount == 1
+            assert read(cookie.get(PROJECT_URL)) == {**legacy, "member_role": "admin"}
+            with database.begin() as conn:
+                assert conn.execute(memberships.delete().where(*match)).rowcount == 1
+            read(cookie.get(PROJECT_URL), 404)
+            assert read(cookie.get("/api/v1/projects")) == []
+            read(cookie.put(path, json=changes), 404)
     finally:
         app.state.auth_engine.dispose()
 

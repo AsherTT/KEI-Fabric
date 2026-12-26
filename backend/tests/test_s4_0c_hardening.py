@@ -633,6 +633,31 @@ def test_readonly_member_admin_and_nonmember_routes(database, http):
                 f"/issues/{uuid4()}/retests/{uuid4()}/decision",
                 {"choice": "hold", "reason": "待复核"},
             ),
+            ("POST", f"/quality/reviews/{uuid4()}/actions", {
+                "action": "route", "destination": "collect_evidence", "request_id": str(uuid4()),
+                "expected_revision": 1, "expected_position": 0, "reason": "核对权限", "confirmed": True,
+                "anchor": {
+                    "source": "report", "id": str(uuid4()), "sha256": "1" * 64, "variant": None,
+                    "case_id": "income", "round": 1, "criterion": "amount", "standard_sha256": "2" * 64,
+                    "run_id": "permission-matrix", "run_sha256": "3" * 64,
+                    "answer_step": "reply", "answer_sha256": "4" * 64,
+                },
+            }),
+            ("POST", f"/quality/issues/{uuid4()}/retests", {
+                "issue_sha256": "1" * 64, "confirmed": True,
+                "source": {"id": str(uuid4()), "repair_version_id": "v2", "control_case_id": "profit",
+                           "original_control": report, "repair_cases": {"income": report}},
+            }),
+            ("PUT", "/settings", {
+                "expected_revision": 0,
+                "connection_mode": "test_environment",
+                "retrieval_policy": "readonly_pinned",
+                "budget_currency": "CNY",
+                "trace_capture_mode": "redacted_steps",
+                "trace_retention_days": 30,
+                "diagnostic_rule_replay": "once",
+            }),
+            ("PUT", f"/members/{SUBJECT}", {"role": "admin"}),
         ]
         # Exercise every currently published project mutation with a valid request body.
         published = {

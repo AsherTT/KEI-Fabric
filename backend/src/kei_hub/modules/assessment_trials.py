@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import func, literal_column, select, true
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.engine import Connection, Engine
 
@@ -26,9 +26,10 @@ from kei_hub.modules.assessment_batch_queue import (
     batch_active_calls,
     trial_batches,
 )
-from kei_hub.modules.assessment_runs import bind_assessment_run, get_assessment_run
+from kei_hub.modules.assessment_runs import assessment_runs, bind_assessment_run, get_assessment_run
 from kei_hub.modules.assessments import assessments, get_assessment
 from kei_hub.modules.experiments import EvaluationNotFound, ManifestIntegrityError, snapshot_digest
+from kei_hub.modules.holdout_access import has_holdout_table, restricted_evidence
 from kei_hub.modules.projects import (
     Digest,
     EnrollmentConflict,
@@ -181,12 +182,28 @@ def _replay(conn, frozen, row, body) -> BatchSummary:
     return summary(conn, row, plan)
 
 
+def visible_batch_trials(conn, subject, project_id, *, has_table=None):
+    if not (has_holdout_table(conn) if has_table is None else has_table):
+        return true()
+    held = restricted_evidence(subject, project_id).subquery()
+    run = assessment_runs.c
+    trial_ids = func.jsonb_path_query_array(
+        trial_batches.c.trials, literal_column("'$[*].run_id'"),
+    )
+    restricted_trial = select(1).select_from(held.join(
+        assessment_runs, (run.project_id == project_id)
+        & ((run.run_id == held.c.run_id) | (run.assessment_id == held.c.private_assessment_id)),
+    )).where(func.jsonb_exists(trial_ids, run.run_id)).correlate(trial_batches)
+    return ~restricted_trial.exists()
+
+
 def list_batches(conn, subject, project_id, assessment_id) -> list[BatchSummary]:
     frozen = get_assessment(conn, subject, project_id, assessment_id)
     cols = trial_batches.c
     rows = conn.execute(
         select(*(col for col in cols if col.name != "trials"))
         .filter_by(project_id=project_id, assessment_id=assessment_id)
+        .where(visible_batch_trials(conn, subject, project_id))
         .order_by(cols.created_at.desc(), cols.id.desc())
         .limit(50)
     ).mappings()
@@ -202,12 +219,14 @@ def plan_for_assessment(row, plan_sha256):
 
 def load_batch(
     conn: Connection, subject: str, project_id: str, assessment_id: UUID, batch_id: UUID,
-    *, lock: bool = False,
+    *, lock: bool = False, require_visible_trials: bool = False,
 ):
     frozen = get_assessment(conn, subject, project_id, assessment_id)
     query = select(trial_batches).filter_by(
         project_id=project_id, assessment_id=assessment_id, id=batch_id,
     )
+    if require_visible_trials:
+        query = query.where(visible_batch_trials(conn, subject, project_id))
     if lock:
         query = query.with_for_update(of=trial_batches, key_share=True)
     row = conn.execute(query).mappings().one_or_none()
@@ -234,7 +253,7 @@ def cancel_batch(conn, subject, project_id, assessment_id, batch_id) -> Executio
 
 
 def read_report(conn, subject, project_id, assessment_id, batch_id) -> TrialReport:
-    row, plan = load_batch(conn, subject, project_id, assessment_id, batch_id)
+    row, plan = load_batch(conn, subject, project_id, assessment_id, batch_id, require_visible_trials=True)
     return build_batch_report(conn, row, plan)
 
 
@@ -286,11 +305,17 @@ def build_batch_report(conn, row, plan) -> TrialReport:
 
 
 def read_trial(conn, subject, project_id, assessment_id, batch_id, number) -> TrialDetail:
-    row, plan = load_batch(conn, subject, project_id, assessment_id, batch_id)
+    row, plan = load_batch(conn, subject, project_id, assessment_id, batch_id, require_visible_trials=True)
     if number > len(row["trials"]):
         raise EvaluationNotFound
     trial = TrialDetail.model_validate(row["trials"][number - 1])
     source = get_assessment_run(conn, subject, project_id, trial.run_id)
+    verify_trial_source(row, plan, trial, source, number)
+    return trial
+
+
+def verify_trial_source(row, plan, trial, source, number):
+    batch_id = row["id"]
     if (trial.number, trial.batch_id, trial.trial_plan_sha256, trial.run_sha256) != (
         number, batch_id, row["plan_sha256"], source.sha256,
     ) or source.snapshot.binding != plan.binding:
@@ -301,7 +326,6 @@ def read_trial(conn, subject, project_id, assessment_id, batch_id, number) -> Tr
             number, batch_id, row["plan_sha256"], execution_batch_path(plan),
         ):
             raise ManifestIntegrityError
-    return trial
 
 
 def execute_trial_once(engine: Engine) -> UUID | None:

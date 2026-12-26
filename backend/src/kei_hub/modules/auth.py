@@ -2,6 +2,8 @@
 
 import hashlib
 import hmac
+import math
+import os
 import re
 import secrets
 from datetime import timedelta
@@ -44,7 +46,24 @@ sessions = sa.Table(
     sa.Column("last_seen_at", sa.DateTime(timezone=True), nullable=False),
 )
 
-SESSION_LIFETIME = timedelta(days=7)
+SESSION_TTL_ENV = "KEI_HUB_SESSION_TTL_HOURS"
+DEFAULT_SESSION_TTL_HOURS = 24
+MIN_SESSION_TTL_HOURS = 1.0
+MAX_SESSION_TTL_HOURS = 720.0
+SESSION_LIFETIME = timedelta(hours=DEFAULT_SESSION_TTL_HOURS)
+
+
+def session_lifetime() -> timedelta:
+    raw = os.getenv(SESSION_TTL_ENV)
+    if raw is None or not raw.strip():
+        return timedelta(hours=DEFAULT_SESSION_TTL_HOURS)
+    try:
+        hours = float(raw.strip())
+    except ValueError:
+        return timedelta(hours=DEFAULT_SESSION_TTL_HOURS)
+    if not math.isfinite(hours) or hours < MIN_SESSION_TTL_HOURS or hours > MAX_SESSION_TTL_HOURS:
+        return timedelta(hours=DEFAULT_SESSION_TTL_HOURS)
+    return timedelta(hours=hours)
 SCRYPT_N, SCRYPT_R, SCRYPT_P = 2**15, 8, 3
 HASH_FORMAT = f"scrypt$v1$n={SCRYPT_N},r={SCRYPT_R},p={SCRYPT_P}"
 _DUMMY_HASH = f"{HASH_FORMAT}${'00' * 16}${'00' * 32}"
@@ -190,18 +209,15 @@ def local_user(
     return AuthUser(**{col.name: row[col] for col in PUBLIC_COLUMNS}, auth_method=method)
 
 
-def password_user(conn: Connection, email: str, password: str) -> AuthUser | None:
-    row = (
-        conn.execute(
-            sa.select(*PUBLIC_COLUMNS, users.c.password_hash).where(
-                users.c.email == email,
-                users.c.is_active,
-                ~users.c.id.startswith("local-"),
-            )
-        )
-        .mappings()
-        .first()
+def password_user(conn: Connection, email: str, password: str, *, lock=False) -> AuthUser | None:
+    query = sa.select(*PUBLIC_COLUMNS, users.c.password_hash).where(
+        users.c.email == email,
+        users.c.is_active,
+        ~users.c.id.startswith("local-"),
     )
+    if lock:
+        query = query.with_for_update(read=True)
+    row = conn.execute(query).mappings().first()
     if not verify_password(password, row.password_hash if row else _DUMMY_HASH) or row is None:
         return None
     return AuthUser(**{col.name: row[col] for col in PUBLIC_COLUMNS}, auth_method="cookie")
@@ -220,7 +236,7 @@ def issue_session(conn: Connection, user_id: str) -> str:
             user_id=user_id,
             created_at=now,
             last_seen_at=now,
-            expires_at=now + SESSION_LIFETIME,
+            expires_at=now + session_lifetime(),
         )
     )
     return token

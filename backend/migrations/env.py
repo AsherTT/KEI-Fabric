@@ -19,6 +19,7 @@ from kei_hub.modules import (  # noqa: F401 - register metadata
     operations,
     project_connections,
     project_cutover,
+    project_settings,
     run_queue,
     scenario_comparisons,
     scenario_issues,
